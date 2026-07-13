@@ -280,11 +280,13 @@ def get_predicted_data(
         )),
         columns=["timepoint", "sex", "age"]
     )
+    df["timepoint"] = df["timepoint"].apply(convert_timepoint_to_numeric)
 
     # Predictions are held constant after the stabilization year
     df_model = df.assign(timepoint=df["timepoint"].clip(upper=STABILIZATION_YEAR))
     df[pred_col] = np.exp(model.predict(df_model, which="linear"))
     df["sex"] = df["sex"].apply(convert_numeric_to_sex)
+    df["timepoint"] = df["timepoint"].apply(convert_numeric_to_timepoint)
     return df
 
 
