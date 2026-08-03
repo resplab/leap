@@ -465,10 +465,10 @@ contains the predicted incidence and prevalence for each timepoint, sex, and age
 `alpha_incidence` and `alpha_prevalence` columns are set to `0` until the calibration below is run.
 This will also create 4 figures:
 
-1. `leap/data_generation/figures/asthma_incidence_comparison.png`
-2. `leap/data_generation/figures/asthma_incidence_predicted.png`
-3. `leap/data_generation/figures/asthma_prevalence_comparison.png`
-4. `leap/data_generation/figures/asthma_prevalence_predicted.png`
+1. `leap/data_generation/figures/{time_delta_tag}/occurrence/asthma_incidence_comparison.png`
+2. `leap/data_generation/figures/{time_delta_tag}/occurrence/asthma_incidence_predicted.png`
+3. `leap/data_generation/figures/{time_delta_tag}/occurrence/asthma_prevalence_comparison.png`
+4. `leap/data_generation/figures/{time_delta_tag}/occurrence/asthma_prevalence_predicted.png`
 
 The `--time-delta` argument must be in **ISO 8601** format:
 
