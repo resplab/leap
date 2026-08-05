@@ -363,6 +363,8 @@ where:
      - :math:`k \in \{1, \ldots, 5\}`, :math:`\ell \in \{1, 2\}`
      - :math:`(a^{(i)})^k \cdot (t^{(i)})^\ell \cdot s^{(i)}`
 
+and :math:`a_i` is the age, :math:`t_i` is the timepoint, :math:`s_i` is the sex of individual :math:`i`.
+
 There are :math:`(1 + 1 + 5 + 5) + (2 + 2 + 10 + 10) = 36` coefficients in the prevalence model.
 
 .. info:: Math: Prevalence Formula
