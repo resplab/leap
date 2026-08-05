@@ -388,8 +388,8 @@ Processed Data
 
 The processed data produced by this model is stored in ``asthma_occurrence_predictions.csv``
 (under the ``time_delta_<days>`` directory, where ``<days>`` is the number of days in the
-simulation's time step — e.g. ``time_delta_365`` for yearly intervals). The data contains predicted asthma incidence and
-prevalence at 1-year age intervals, for each timepoint and sex. The variables are:
+simulation's time step — e.g. ``time_delta_365`` for yearly intervals). The data contains predicted
+asthma incidence and prevalence at 1-year age intervals, for each timepoint and sex. The variables are:
 
 .. list-table::
    :widths: 20 15 65
