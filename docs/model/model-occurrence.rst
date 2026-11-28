@@ -376,8 +376,6 @@ This is done in two phases:
   population-weighted average of the risk-factor-adjusted probabilities still matches the
   target rates :math:`\bar{p}_{\text{prev}}` and :math:`\bar{p}_{\text{inc}}` from
   :ref:`Model 1 <occurrence-model-1>`.
-  The results are saved to
-  ``asthma_occurrence_correction.csv``.
 
 * **Simulation** (at runtime): each agent's individual risk factors are combined with
   :math:`\alpha` from the lookup table to produce a personalised asthma probability on every
