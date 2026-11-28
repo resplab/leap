@@ -361,12 +361,13 @@ prevalence at 1-year age intervals, for each timepoint and sex. The variables ar
 Occurrence Model 2: Risk Factors
 =================================
 
-:ref:`Model 1 <occurrence-model-1>` produces age-, sex-, and timepoint-specific rates for the general
-population, but it treats everyone in a stratum identically. In reality, individuals differ in ways
-that affect their asthma risk — most notably whether a parent has asthma, and whether they received
-antibiotics in early life. Model 2 builds on :ref:`Model 1 <occurrence-model-1>` by incorporating
-these risk factors, so that the simulation can assign each agent an individualised probability of
-asthma incidence or prevalence rather than a population average.
+:ref:`Model 1 <occurrence-model-1>` produces incidence / prevalence predictions for each
+age, sex, and timepoint, but it does not account for individual risk factors within those strata.
+In reality, individuals differ in ways that affect their asthma risk — most notably whether a parent
+has asthma, and whether they received antibiotics in early life. Model 2 builds on
+:ref:`Model 1 <occurrence-model-1>` by incorporating these risk factors, so that the simulation can
+assign each agent an individualised probability of asthma incidence or prevalence rather than a
+population average.
 
 This is done in two phases:
 
