@@ -7,11 +7,20 @@ Asthma Occurrence Model
 This document describes the asthma occurrence model, which is used to predict the incidence and
 prevalence of asthma in British Columbia. The model is divided into two parts:
 
-1. :ref:`occurrence-model-1`: A ``Generalized Linear Model (GLM)`` that predicts asthma incidence
-   and prevalence based on age, sex, and timepoint.
-2. :ref:`occurrence-model-2`: A model that incorporates risk factors such as family history and
-   antibiotic use during infancy to predict asthma incidence and prevalence, along with the
-   results from the first model.
+.. list-table::
+   :widths: 33 67
+   :header-rows: 1
+
+   * - Model
+     - Description
+   * - :ref:`occurrence-model-1`
+     - A ``Generalized Linear Model (GLM)`` that predicts asthma incidence
+       and prevalence based on age, sex, and timepoint.
+   * - :ref:`occurrence-model-2`
+     - A model that incorporates risk factors such as family history and
+       antibiotic use during infancy to predict asthma incidence and prevalence, along with the
+       results from the first model.
+
 
 .. _occurrence-model-1:
 
