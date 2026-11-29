@@ -122,3 +122,12 @@ div.nboutput.container div.prompt {
     width: 0ex;
     padding-top: 0px;
 }
+
+/* Material UI Tab Styles */
+
+.md-typeset .tabbed-set.lp-tab-set {
+    border: 1px solid var(--md-primary-fg-color);
+    border-radius: 10px;
+    padding: 0 0.8rem 0.4rem;
+    margin-top: 1rem;
+}
