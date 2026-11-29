@@ -371,56 +371,74 @@ population average.
 
 This is done in two phases:
 
-* **Data Generation** (run once, before simulation): for every combination of age,
-  sex, and timepoint, a calibration term :math:`\alpha` is computed that ensures the
-  population-weighted average of the risk-factor-adjusted probabilities still matches the
-  target rates :math:`\phi_{\text{prev}}` and :math:`\phi_{\text{inc}}` from
-  :ref:`Model 1 <occurrence-model-1>`.
+.. md-tab-set::
+    :class: lp-tab-set
+    :name: ref_this_tab_set
 
-* **Simulation** (at runtime): each agent's individual risk factors are combined with
-  :math:`\alpha` from the lookup table to produce a personalised asthma probability on every
-  simulated timepoint of life.
+    .. md-tab-item:: **1. Data Generation** (run once, before simulation)
 
-Within the data generation phase, there is a fixed order of operations across three steps.
-Computing :math:`\alpha` requires knowing :math:`\log(\omega_{\text{fhx}})` and
-:math:`\log(\omega_{\text{abx}})` for each risk factor combination :math:`\lambda` at each
-(age, sex, timepoint) stratum, since these determine the individual-level probabilities that must be
-population-weighted to match the :ref:`Model 1 <occurrence-model-1>` targets :math:`\phi_{\text{prev}}` and
-:math:`\phi_{\text{inc}}`. The log-odds ratios depend on age-dependent slope parameters
-:math:`\beta_{\lambda,\text{age}}`, which are known from the literature for prevalence but
-must be estimated for incidence — which creates the following sequence:
+        For every combination of age,
+        sex, and timepoint, a calibration term :math:`\alpha` is computed that ensures the
+        population-weighted average of the risk-factor-adjusted probabilities still matches the
+        target rates :math:`\phi_{\text{prev}}` and :math:`\phi_{\text{inc}}` from
+        :ref:`Model 1 <occurrence-model-1>`.
 
-1. **Prevalence Calibration.** The age-dependent odds ratio beta coefficients
-   (:math:`\beta_{\text{fhx,age}}`, :math:`\beta_{\text{abx,age}}`) for prevalence are
-   derived directly from the literature, so :math:`\log(\omega_{\text{fhx}})` and
-   :math:`\log(\omega_{\text{abx}})` are fully determined at each age. 
-   ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` then solves for
-   :math:`\alpha_{\text{prev}}` per stratum as the value that makes the population-weighted
-   average of the individual prevalence probabilities match the Model 1 target
-   :math:`\phi_{\text{prev}}`.
+        Within the data generation phase, there is a fixed order of operations across 3 steps.
+        Computing :math:`\alpha` requires knowing :math:`\log(\omega_{\text{fhx}})` and
+        :math:`\log(\omega_{\text{abx}})` for each risk factor combination :math:`\lambda` at each
+        (age, sex, timepoint) stratum, since these determine the individual-level probabilities that must be
+        population-weighted to match the :ref:`Model 1 <occurrence-model-1>` targets :math:`\phi_{\text{prev}}` and
+        :math:`\phi_{\text{inc}}`. The log-odds ratios depend on age-dependent slope parameters
+        :math:`\beta_{\lambda,\text{age}}`, which are known from the literature for prevalence but
+        must be estimated for incidence — which creates the following sequence:
 
-2. **Incidence** :math:`\beta_{\lambda,\text{age}}` **estimation.** Because no published
-   studies provide age-dependent odds ratio slopes for incidence, these are estimated by optimisation
-   under two constraining assumptions: the intercept :math:`\beta_0` and antibiotic dose
-   coefficient :math:`\beta_{\text{abx,dose}}` in the incidence odds ratio equations are inherited
-   directly from the prevalence values and held fixed — only the age slopes
-   :math:`\beta_{\text{fhx,age}}` and :math:`\beta_{\text{abx,age}}` are free to vary; and
-   the prevalence and incidence odds ratio equations are equal at age 3, which is guaranteed by the
-   shared intercepts. The optimiser is initialised from the prevalence slope values and finds
-   the age slopes that simultaneously satisfy two conditions: (i) the average incidence
-   across risk factor combinations :math:`\lambda`, weighted by their population proportions
-   :math:`\text{prop}(\lambda)` within each (age, sex, timepoint) stratum, matches :math:`\phi_{\text{inc}}`
-   from :ref:`Model 1 <occurrence-model-1>`; and (ii) the odds ratios implied by
-   the :ref:`contingency tables <optimizing-beta-parameters>` simulated forward one timepoint
-   from the calibrated prevalence distribution at age :math:`t-1` match the
-   literature-derived prevalence odds ratios across age groups. The converged slopes are saved to
-   ``occurrence_calibration_parameters.json``.
+        1. **Prevalence Calibration:** 
+            The age-dependent odds ratio beta coefficients
+            (:math:`\beta_{\text{fhx,age}}`, :math:`\beta_{\text{abx,age}}`) for prevalence are
+            derived directly from the literature, so :math:`\log(\omega_{\text{fhx}})` and
+            :math:`\log(\omega_{\text{abx}})` are fully determined at each age. 
+            ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` then solves for :math:`\alpha_{\text{prev}}`
+            per stratum as the value that makes the population-weighted average of the individual
+            prevalence probabilities match the :ref:`Model 1 <occurrence-model-1>` target
+            :math:`\phi_{\text{prev}}`.
 
-3. **Incidence calibration.** With the estimated :math:`\beta_{\lambda,\text{age}}` slopes
-   from step 2, :math:`\log(\omega_{\text{fhx}})` and :math:`\log(\omega_{\text{abx}})` for
-   incidence are fully determined. BFGS then solves for :math:`\alpha_{\text{inc}}` per
-   stratum: the value that makes the population-weighted average of the at-risk incidence
-   probabilities match the :ref:`Model 1 <occurrence-model-1>` target :math:`\phi_{\text{inc}}`.
+        2. **Incidence** :math:`\beta_{\lambda,\text{age}}` **Estimation:**
+            Because no published studies provide age-dependent odds ratio slopes for incidence,
+            these are estimated by optimisation
+            under two constraining assumptions: the intercept :math:`\beta_0` and antibiotic dose
+            coefficient :math:`\beta_{\text{abx,dose}}` in the incidence odds ratio equations are inherited
+            directly from the prevalence values and held fixed — only the age slopes
+            :math:`\beta_{\text{fhx,age}}` and :math:`\beta_{\text{abx,age}}` are free to vary; and
+            the prevalence and incidence odds ratio equations are equal at age 3, which is guaranteed by the
+            shared intercepts. The optimiser is initialised from the prevalence slope values and finds
+            the age slopes that simultaneously satisfy two conditions: 
+
+            (i) the average incidence across risk factor combinations :math:`\lambda`, weighted
+                by their population proportions :math:`\text{prop}(\lambda)` within each
+                (age, sex, timepoint) stratum, matches :math:`\phi_{\text{inc}}` from
+                :ref:`Model 1 <occurrence-model-1>`; and
+            (ii) the odds ratios implied by the :ref:`contingency tables <optimizing-beta-parameters>`
+                 simulated forward one timepoint from the calibrated prevalence distribution at age
+                 :math:`t-1` match the literature-derived prevalence odds ratios across age groups.
+                
+            The converged :math:`\beta` coefficients are saved to ``occurrence_calibration_parameters.json``.
+
+        3. **Incidence Calibration:** 
+            With the estimated :math:`\beta_{\lambda,\text{age}}` coefficients
+            from **Step 2**, :math:`\log(\omega_{\text{fhx}})` and :math:`\log(\omega_{\text{abx}})` for
+            incidence are fully determined. BFGS then solves for :math:`\alpha_{\text{inc}}` per
+            stratum: the value that makes the population-weighted average of the at-risk incidence
+            probabilities match the :ref:`Model 1 <occurrence-model-1>` target :math:`\phi_{\text{inc}}`.
+
+    .. md-tab-item::  **2. Simulation** (at runtime)
+
+        Each agent's individual risk factors are combined with
+        :math:`\alpha` from the lookup table to produce a personalised asthma probability on every
+        simulated timepoint of life. 
+
+
+
+
 
 The diagram below summarises how the components relate, from the :ref:`Model 1 <occurrence-model-1>`
 targets through the calibration steps to the personalised probabilities used at runtime.
