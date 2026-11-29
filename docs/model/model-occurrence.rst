@@ -427,6 +427,13 @@ targets through the offline calibration steps to the personalised probabilities 
 
 .. md-mermaid::
 
+    ---
+    config:
+      flowchart:
+        wrappingWidth: 450
+        padding: 5
+    ---
+
     flowchart TD
         M1["<b>Model 1 population targets</b><br/>$$\overline{\vphantom{b}p}_{\text{prev}} \text{ and } \overline{\vphantom{b}p}_{\text{inc}}$$"]
         LIT["<b>Literature ORs (prevalence)</b>"]
