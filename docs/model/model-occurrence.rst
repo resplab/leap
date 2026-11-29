@@ -1533,7 +1533,9 @@ prediction and the correction together for each agent at each timepoint of life.
         <td><code class="notranslate">incidence</code></td>
         <td><code class="notranslate">float</code></td>
         <td>
-          The predicted asthma incidence from <a href="#occurrence-model-1">Model 1</a>
+          The calibration term \(\alpha\) for this stratum. Subtracted from the log-odds
+          in the simulation to ensure the population-weighted average probability matches
+          \(\phi_{\text{prev}}\) or \(\phi_{\text{inc}}\) from <a href="#occurrence-model-1">Model 1</a>.
         </td>
       </tr>
       <tr>
