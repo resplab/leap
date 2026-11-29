@@ -1411,14 +1411,15 @@ Solving for the Correction Term
 
 The correction term :math:`\alpha` is solved once, prior to runtime, using the
 ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to find the value that minimises the
-difference between the population-weighted average asthma incidence and the
-:ref:`Model 1 <occurrence-model-1>` target asthma incidence:
+difference between the population-weighted average asthma incidence :math:`\varphi` and the
+:ref:`Model 1 <occurrence-model-1>` target asthma incidence :math:`\phi`:
 
 .. math::
 
-  \sum_{\lambda} \text{prop}_{\text{no asthma},\lambda}(t-1) \cdot p_{\text{inc},\lambda} = \bar{p}_{\text{inc}}
+  \varphi_{\text{inc}}(t) = \sum_{\lambda} p(\lambda, A = 0 \mid t-1)
+    \cdot \varphi_{\text{inc}, \lambda}(t)
 
-where :math:`\text{prop}_{\text{no asthma},\lambda}(t-1)` is the proportion of the population who
+where :math:`p(\lambda, A = 0 \mid t-1)` is the proportion of the population who
 are asthma-free at :math:`t-1` and have risk factor combination :math:`\lambda`. Only
 asthma-free agents are included because incidence counts new diagnoses only.
 
@@ -1486,12 +1487,6 @@ asthma-free agents are included because incidence counts new diagnoses only.
     * - :math:`p(\lambda, A = 0 \mid t-1)`
       - the joint probability of the risk factor combination indexed by :math:`\lambda`, for a
         person who did not have asthma at time :math:`t-1`
-
-
-  We again want to find a correction term :math:`\alpha` such that the predicted asthma incidence
-  :math:`\varphi` is as close as possible to the asthma incidence from the first model, :math:`\phi`.
-  To do this, we use the ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to minimize the
-  absolute difference between :math:`\varphi` and :math:`\phi`.
 
 
 .. _occurrence-model-2-processed-data:
