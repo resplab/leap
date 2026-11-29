@@ -371,10 +371,10 @@ population average.
 
 This is done in two phases:
 
-* **Data generation** (run once, before simulation): for every combination of age,
+* **Data Generation** (run once, before simulation): for every combination of age,
   sex, and timepoint, a calibration term :math:`\alpha` is computed that ensures the
   population-weighted average of the risk-factor-adjusted probabilities still matches the
-  target rates :math:`\bar{p}_{\text{prev}}` and :math:`\bar{p}_{\text{inc}}` from
+  target rates :math:`\phi_{\text{prev}}` and :math:`\phi_{\text{inc}}` from
   :ref:`Model 1 <occurrence-model-1>`.
 
 * **Simulation** (at runtime): each agent's individual risk factors are combined with
@@ -385,19 +385,19 @@ Within the data generation phase, there is a fixed order of operations across th
 Computing :math:`\alpha` requires knowing :math:`\log(\omega_{\text{fhx}})` and
 :math:`\log(\omega_{\text{abx}})` for each risk factor combination :math:`\lambda` at each
 (age, sex, timepoint) stratum, since these determine the individual-level probabilities that must be
-population-weighted to match the :ref:`Model 1 <occurrence-model-1>` targets :math:`\bar{p}_{\text{prev}}` and
-:math:`\bar{p}_{\text{inc}}`. The log-odds ratios depend on age-dependent slope parameters
+population-weighted to match the :ref:`Model 1 <occurrence-model-1>` targets :math:`\phi_{\text{prev}}` and
+:math:`\phi_{\text{inc}}`. The log-odds ratios depend on age-dependent slope parameters
 :math:`\beta_{\lambda,\text{age}}`, which are known from the literature for prevalence but
 must be estimated for incidence — which creates the following sequence:
 
-1. **Prevalence calibration.** The age-dependent odds ratio slope coefficients
+1. **Prevalence Calibration.** The age-dependent odds ratio beta coefficients
    (:math:`\beta_{\text{fhx,age}}`, :math:`\beta_{\text{abx,age}}`) for prevalence are
    derived directly from the literature, so :math:`\log(\omega_{\text{fhx}})` and
    :math:`\log(\omega_{\text{abx}})` are fully determined at each age. 
    ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` then solves for
    :math:`\alpha_{\text{prev}}` per stratum as the value that makes the population-weighted
    average of the individual prevalence probabilities match the Model 1 target
-   :math:`\bar{p}_{\text{prev}}`.
+   :math:`\phi_{\text{prev}}`.
 
 2. **Incidence** :math:`\beta_{\lambda,\text{age}}` **estimation.** Because no published
    studies provide age-dependent odds ratio slopes for incidence, these are estimated by optimisation
@@ -409,7 +409,7 @@ must be estimated for incidence — which creates the following sequence:
    shared intercepts. The optimiser is initialised from the prevalence slope values and finds
    the age slopes that simultaneously satisfy two conditions: (i) the average incidence
    across risk factor combinations :math:`\lambda`, weighted by their population proportions
-   :math:`\text{prop}(\lambda)` within each (age, sex, timepoint) stratum, matches :math:`\bar{p}_{\text{inc}}`
+   :math:`\text{prop}(\lambda)` within each (age, sex, timepoint) stratum, matches :math:`\phi_{\text{inc}}`
    from :ref:`Model 1 <occurrence-model-1>`; and (ii) the odds ratios implied by
    the :ref:`contingency tables <optimizing-beta-parameters>` simulated forward one timepoint
    from the calibrated prevalence distribution at age :math:`t-1` match the
@@ -420,10 +420,10 @@ must be estimated for incidence — which creates the following sequence:
    from step 2, :math:`\log(\omega_{\text{fhx}})` and :math:`\log(\omega_{\text{abx}})` for
    incidence are fully determined. BFGS then solves for :math:`\alpha_{\text{inc}}` per
    stratum: the value that makes the population-weighted average of the at-risk incidence
-   probabilities match the :ref:`Model 1 <occurrence-model-1>` target :math:`\bar{p}_{\text{inc}}`.
+   probabilities match the :ref:`Model 1 <occurrence-model-1>` target :math:`\phi_{\text{inc}}`.
 
 The diagram below summarises how the components relate, from the :ref:`Model 1 <occurrence-model-1>`
-targets through the offline calibration steps to the personalised probabilities used at runtime.
+targets through the calibration steps to the personalised probabilities used at runtime.
 
 .. md-mermaid::
 
@@ -435,38 +435,47 @@ targets through the offline calibration steps to the personalised probabilities 
     ---
 
     flowchart TD
-        M1["<b>Model 1 population targets</b><br/>$$\overline{\vphantom{b}p}_{\text{prev}} \text{ and } \overline{\vphantom{b}p}_{\text{inc}}$$"]
+        M1["<b>Model 1 Predicted Occurrence</b><br/>$$\phi_{\text{prev}} \text{ and } \phi_{\text{inc}}$$"]
         LIT["<b>Literature ORs (prevalence)</b>"]
 
         subgraph OFFLINE["Data generation (run once)"]
             direction TB
-            S1["<b>Step 1 — Prevalence calibration</b><br/>
-            $$\sum_\lambda \text{prop}(\lambda) \cdot p_{\text{prev},\lambda} = \overline{\vphantom{b}p}_{\text{prev}}$$"]
-            S2["<b>Step 2 — Incidence β_age estimation</b><br/>optimise $$\quad \beta_{fhx_{age}}, \beta_{abx_{age}}$$"]
-            S3["<b>Step 3 — Incidence calibration</b><br/>
-            $$\sum_\lambda \text{prop}(\lambda) \cdot p_{\text{inc},\lambda} = \overline{\vphantom{b}p}_{\text{inc}}$$"]
+            S1["<b>Step 1 — Prevalence Calibration</b><br/>
+            $$\varphi_{\text{prev}} = \sum_{\lambda} p(\lambda) \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha) $$"]
+            S2["<b>Step 2 — Incidence β_age Estimation</b><br/>optimise $$\quad \beta_{fhx_{age}}, \beta_{abx_{age}}$$"]
+            S3["<b>Step 3 — Incidence Calibration</b><br/>
+            $$\varphi_{\text{inc}} = \sum_\lambda p(\lambda) \cdot \varphi_{\text{inc},\lambda}$$"]
             S1 -->|"calibrated prevalence at age $$~ t-1$$"| S2
             S2 -->|"$$\beta_{fhx_{age}}, \beta_{abx_{age}}$$"| S3
         end
 
-        SIM["<b>Simulation (runtime)</b><br/>
-        $$\text{logit}(p) = \text{logit}(\overline{\vphantom{b}p}) + \log(\omega_{\text{fhx}}) + \log(\omega_{\text{abx}}) - \alpha$$
+        direction LR
+        SIMP["<b>Simulation: Prevalence</b><br/>
+        $$\text{logit}(\varphi_{\text{prev}}) = \text{logit}(\phi_{\text{prev}}) + \log(\omega_{\text{fhx}}) + \log(\omega_{\text{abx}}) - \alpha_{\text{prev}}$$
+        "]
+        SIMI["<b>Simulation: Incidence</b><br/>
+        $$\text{logit}(\varphi_{\text{inc}}) = \text{logit}(\phi_{\text{inc}}) + \log(\omega_{\text{fhx}}) + \log(\omega_{\text{abx}}) - \alpha_{\text{inc}}$$
         "]
 
-        M1 -->|"$$\overline{\vphantom{b}p}_{\text{prev}}$$"| S1
+        M1 -->|"$$\phi_{\text{prev}}$$"| S1
         LIT --> S1
-        M1 -->|"$$\overline{\vphantom{b}p}_{\text{inc}}$$ target + literature prevalence ORs"| S2
-        M1 -->|"$$\overline{\vphantom{b}p}_{\text{inc}}$$"| S3
-        S1 -->|"$$\alpha_{\text{prev}}$$"| SIM
-        S3 -->|"$$\alpha_{\text{inc}}$$"| SIM
-        M1 -->|"$$\overline{\vphantom{b}p}_{\text{prev}}, \overline{\vphantom{b}p}_{\text{inc}}$$"| SIM
+        M1 -->|"$$\phi_{\text{inc}}$$ target + literature prevalence ORs"| S2
+        M1 -->|"$$\phi_{\text{inc}}$$"| S3
+        S1 -->|"$$\alpha_{\text{prev}}$$"| SIMP
+        S3 -->|"$$\alpha_{\text{inc}}$$"| SIMI
+        M1 -->|"$$\phi_{\text{inc}}$$"| SIMI
+        M1 -->|"$$\phi_{\text{prev}}$$"| SIMP
+        S3 ~~~ SIMP
+        S3 ~~~ SIMI
 
         classDef target fill:#e3f2fd,stroke:#1565c0,color:#0d2b45;
         classDef lit fill:#fff3e0,stroke:#e65100,color:#3a2400;
         classDef sim fill:#e8f5e9,stroke:#2e7d32,color:#10300f;
         class M1 target;
         class LIT lit;
-        class SIM sim;
+        class SIMP sim;
+        class SIMI sim;
+
 
 Model: Risk Factors
 ******************************
