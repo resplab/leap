@@ -139,10 +139,12 @@ Formula
 -----------------
 
 Now that we have our distribution and link function, we need to decide on a formula for the
-linear predictor. The log link means we are modelling :math:`\log(\bar{p}_{\text{inc}})` for
-incidence and :math:`\log(\bar{p}_{\text{prev}})` for prevalence. The scaling of the data
-(rates per 100 people) is absorbed into the intercept :math:`\beta_0`. We are permitted to
+linear predictor, :math:`\eta^{(i)}`. The log link means we are modelling :math:`\log(\phi_{\text{inc}})` for
+incidence and :math:`\log(\phi_{\text{prev}})` for prevalence. We are permitted to
 use linear combinations of functions of the features in our dataset.
+
+Incidence
+^^^^^^^^^^
 
 Let's start with ``incidence``. We want a formula using ``age``, ``sex``, and ``timepoint``.
 Since asthma depends on factors such as pollution and antibiotic use, and these factors change
@@ -155,68 +157,87 @@ in asthma incidence, so we should include sex in our formula.
 
 .. math::
 
-    \log(\bar{p}_{\text{inc},i}) = \beta_0 + \beta_{\text{sex}} \cdot s_i + \beta_{\text{time}} \cdot t_i + \beta_{\text{time,sex}} \cdot t_i \cdot s_i
-        + \sum_{k=1}^{5} \left( \beta_{\text{age},k} \cdot a_i^k + \beta_{\text{age,sex},k} \cdot a_i^k \cdot s_i \right)
+    \log(\phi_{\text{inc}}^{(i)}) = \beta_0 + \beta_{\text{sex}} \cdot s^{(i)} 
+      + \beta_{\text{time}} \cdot t^{(i)} + \beta_{\text{time,sex}} \cdot t^{(i)} \cdot s^{(i)}
+      + \sum_{k=1}^{5} \left(
+          \beta_{\text{age},k} \cdot (a^{(i)})^k + \beta_{\text{age,sex},k} \cdot (a^{(i)})^k \cdot s^{(i)}
+        \right)
 
 
 where:
 
 .. list-table::
-   :widths: 20 20 20 40
+   :class: long-table
    :header-rows: 1
 
-   * - Coefficient
+   * - Variable
+     - Description
      - Indices
      - Term
-     - Description
-   * - :math:`\beta_0`
-     - 
-     - :math:`1`
-     - intercept
-   * - :math:`\beta_{\text{sex}}`
-     -  
-     - :math:`s_i`
-     - sex main effect
-   * - :math:`\beta_{\text{time}}`
+   * - :math:`\phi_{\text{inc}}^{(i)}`
+     - predicted incidence for individual :math:`i`
      -
-     - :math:`t_i`
+     -
+   * - :math:`a^{(i)}`
+     - the age of individual :math:`i`
+     -
+     -
+   * - :math:`t^{(i)}`
+     - the timepoint of individual :math:`i`
+     -
+     -
+   * - :math:`s^{(i)}`
+     - the sex of individual :math:`i`
+     -
+     -
+   * - :math:`\beta_0`
+     - intercept
+     -
+     - :math:`1`
+   * - :math:`\beta_{\text{sex}}`
+     - sex main effect
+     -
+     - :math:`s^{(i)}`
+   * - :math:`\beta_{\text{time}}`
      - timepoint main effect
+     -
+     - :math:`t^{(i)}`
    * - :math:`\beta_{\text{time,sex}}`
-     -  
-     - :math:`t_i \cdot s_i`
-     - timepoint × sex interaction
+     - timepoint :math:`\times` sex interaction
+     -
+     - :math:`t^{(i)} \cdot s^{(i)}`
    * - :math:`\beta_{\text{age},k}`
-     - :math:`k \in \{1, \ldots, 5\}`
-     - :math:`a_i^k`
      - age polynomial terms
-   * - :math:`\beta_{\text{age,sex},k}`
      - :math:`k \in \{1, \ldots, 5\}`
-     - :math:`a_i^k \cdot s_i`
-     - age × sex interaction terms
+     - :math:`(a^{(i)})^k`
+   * - :math:`\beta_{\text{age,sex},k}`
+     - age :math:`\times` sex interaction terms
+     - :math:`k \in \{1, \ldots, 5\}`
+     - :math:`(a^{(i)})^k \cdot s^{(i)}`
 
-And :math:`a_i` is the age, :math:`t_i` is the timepoint, :math:`s_i` is the sex of individual :math:`i`.
+
 
 There are :math:`4 + 5 + 5 = 14` coefficients in the incidence model.
 
 .. info:: Math: Incidence Formula
   :collapsible:
 
+  Using a more compact notation, we can express the incidence model as follows:
+
   .. math::
 
-      \phi^{(i)} = 
-          \sum_{m=0}^1 \beta_{01m} t^{(i)} \cdot (s^{(i)})^m +
+      \log(\phi_{\text{inc}}^{(i)}) = 
+          \sum_{m=0}^1 \beta_{01m} \cdot t^{(i)} \cdot (s^{(i)})^m +
           \sum_{k=0}^{5} \sum_{m=0}^{1} \beta_{k0m} \cdot (a^{(i)})^k \cdot (s^{(i)})^m
 
 
-  where:
+  where :math:`\beta_{k\ell m}` is the coefficient for the feature
+  :math:`(a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m`
 
-  * :math:`\beta_{k\ell m}` is the coefficient for the feature :math:`(a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m`
-  * :math:`a^{(i)}` is the age
-  * :math:`t^{(i)}` is the timepoint
-  * :math:`s^{(i)}` is the sex
 
-  There are :math:`2 + 6 * 2 = 14` coefficients in the incidence model.
 
+Prevalence
+^^^^^^^^^^^
 
 Next we have the ``prevalence``. We again want a formula using ``age``, ``sex``, and ``timepoint``.
 Since asthma prevalence depends on the number of people who have asthma, and this number changes
@@ -228,77 +249,90 @@ in asthma incidence and hence prevalence, so we should include sex in our formul
 .. math::
 
     \begin{align}
-    \log(\bar{p}_{\text{prev},i}) &= \beta_0 + \beta_{\text{sex}} \cdot s_i \\
-        &+ \sum_{k=1}^{5} \left( \beta_{\text{age},k} \cdot a_i^k + \beta_{\text{age,sex},k} \cdot a_i^k \cdot s_i \right) \\
-        &+ \sum_{\ell=1}^{2} \left( \beta_{\text{time},\ell} \cdot t_i^\ell + \beta_{\text{time,sex},\ell} \cdot t_i^\ell \cdot s_i \right) \\
-        &+ \sum_{\ell=1}^{2} \sum_{k=1}^{5} \left( \beta_{\text{age,time},k,\ell} \cdot a_i^k \cdot t_i^\ell
-        + \beta_{\text{age,time,sex},k,\ell} \cdot a_i^k \cdot t_i^\ell \cdot s_i \right)
+    \log(\phi_{\text{prev}}^{(i)}) &= \beta_0 + \beta_{\text{sex}} \cdot s^{(i)} \\
+        &+ \sum_{k=1}^{5} \left( 
+            \beta_{\text{age},k} \cdot (a^{(i)})^k 
+            + \beta_{\text{age,sex},k} \cdot (a^{(i)})^k  \cdot s^{(i)}  
+        \right) \\
+        &+ \sum_{\ell=1}^{2} \left( \beta_{\text{time},\ell} \cdot (t^{(i)})^\ell + \beta_{\text{time,sex},\ell} \cdot (t^{(i)})^\ell \cdot s^{(i)} \right) \\
+        &+ \sum_{\ell=1}^{2} \sum_{k=1}^{5} \left( \beta_{\text{age,time},k,\ell} \cdot (a^{(i)})^k  \cdot (t^{(i)})^\ell
+        + \beta_{\text{age,time,sex},k,\ell} \cdot (a^{(i)})^k  \cdot (t^{(i)})^\ell \cdot s^{(i)} \right)
     \end{align}
 
 
 where:
 
 .. list-table::
-   :widths: 20 20 20 40
+   :class: long-table
    :header-rows: 1
 
-   * - Coefficient
+   * - Variable
+     - Description
      - Indices
      - Term
-     - Description
+   * - :math:`\phi_{\text{prev}}^{(i)}`
+     - predicted prevalence for individual :math:`i`
+     -
+     -
+   * - :math:`a^{(i)}`
+     - the age of individual :math:`i`
+     -
+     -
+   * - :math:`t^{(i)}`
+     - the timepoint of individual :math:`i`
+     -
+     -
+   * - :math:`s^{(i)}`
+     - the sex of individual :math:`i`
+     -
+     -
    * - :math:`\beta_0`
-     - 
-     - :math:`1`
      - intercept
+     -
+     - :math:`1`
    * - :math:`\beta_{\text{sex}}`
-     - 
-     - :math:`s_i`
      - sex main effect
+     -
+     - :math:`s^{(i)}`
    * - :math:`\beta_{\text{age},k}`
-     - :math:`k \in \{1, \ldots, 5\}`
-     - :math:`a_i^k`
      - age polynomial terms
-   * - :math:`\beta_{\text{age,sex},k}`
      - :math:`k \in \{1, \ldots, 5\}`
-     - :math:`a_i^k \cdot s_i`
-     - age × sex interactions
+     - :math:`(a^{(i)})^k`
+   * - :math:`\beta_{\text{age,sex},k}`
+     - age :math:`\times` sex interactions
+     - :math:`k \in \{1, \ldots, 5\}`
+     - :math:`(a^{(i)})^k \cdot s^{(i)}`
    * - :math:`\beta_{\text{time},\ell}`
-     - :math:`\ell \in \{1, 2\}`
-     - :math:`(t_i)^\ell`
      - timepoint polynomial terms
-   * - :math:`\beta_{\text{time,sex},\ell}`
      - :math:`\ell \in \{1, 2\}`
-     - :math:`(t_i)^\ell \cdot s_i`
-     - timepoint × sex interactions
+     - :math:`(t^{(i)})^\ell`
+   * - :math:`\beta_{\text{time,sex},\ell}`
+     - timepoint :math:`\times` sex interactions
+     - :math:`\ell \in \{1, 2\}`
+     - :math:`(t^{(i)})^\ell \cdot s^{(i)}`
    * - :math:`\beta_{\text{age,time},k,\ell}`
+     - age :math:`\times` timepoint interactions
      - :math:`k \in \{1, \ldots, 5\}`, :math:`\ell \in \{1, 2\}`
-     - :math:`a_i^k \cdot (t_i)^\ell`
-     - age × timepoint interactions
+     - :math:`(a^{(i)})^k \cdot (t^{(i)})^\ell`
    * - :math:`\beta_{\text{age,time,sex},k,\ell}`
+     - age :math:`\times` timepoint :math:`\times` sex interactions
      - :math:`k \in \{1, \ldots, 5\}`, :math:`\ell \in \{1, 2\}`
-     - :math:`a_i^k \cdot (t_i)^\ell \cdot s_i`
-     - age × timepoint × sex interactions
-
-and :math:`a_i` is the age, :math:`t_i` is the timepoint, :math:`s_i` is the sex of individual :math:`i`.
+     - :math:`(a^{(i)})^k \cdot (t^{(i)})^\ell \cdot s^{(i)}`
 
 There are :math:`(1 + 1 + 5 + 5) + (2 + 2 + 10 + 10) = 36` coefficients in the prevalence model.
 
 .. info:: Math: Prevalence Formula
   :collapsible:
 
+  Using a more compact notation, the prevalence formula can be written as:
+
   .. math::
 
-      \phi^{(i)} = \sum_{k=0}^{5} \sum_{\ell=0}^2 \sum_{m=0}^1 \beta_{k \ell m} 
+      \log(\phi^{(i)}) = \sum_{k=0}^{5} \sum_{\ell=0}^2 \sum_{m=0}^1 \beta_{k \ell m} 
           \cdot (a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m
 
-  where:
-
-  * :math:`\beta_{k\ell m}` is the coefficient for the feature :math:`(a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m`
-  * :math:`a^{(i)}` is the age
-  * :math:`t^{(i)}` is the timepoint
-  * :math:`s^{(i)}` is the sex
-
-  There are :math:`6 * 3 * 2 = 36` coefficients in the prevalence model.
+  where :math:`\beta_{k\ell m}` is the coefficient for the feature
+  :math:`(a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m`
 
 
 Assumptions
