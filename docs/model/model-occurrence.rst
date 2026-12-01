@@ -86,7 +86,7 @@ The data is formatted as follows:
           <code class="notranslate">float</code>
         </td>
         <td>
-          The incidence of asthma in BC for a given year, age group, and sex, per 100 people
+          The incidence of asthma in BC for a given year, age group, and sex
         </td>
       </tr>
       <tr>
@@ -95,12 +95,33 @@ The data is formatted as follows:
           <code class="notranslate">float</code>
         </td>
         <td>
-          The prevalence of asthma in BC for a given year, age group, and sex, per 100 people
+          The prevalence of asthma in BC for a given year, age group, and sex
         </td>
       </tr>
     </tbody>
     </table>
 
+The ``incidence`` is defined for a given year, age group, and sex (in BC):
+
+.. math::
+
+    y_{\text{inc}}
+        := \dfrac{
+            \text{# people diagnosed with asthma during the year}
+        }{
+            \text{# people who did not have asthma at beginning of year}
+        }
+
+and the ``prevalence`` is defined for a given year, age group, and sex (in BC):
+
+.. math::
+
+    y_{\text{prev}}
+        := \dfrac{
+            \text{# people living with asthma during the year}
+        }{
+            \text{# people in the population at the beginning of the year}
+        }
 
 
 Model: Generalized Linear Model - Poisson
