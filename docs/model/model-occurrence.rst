@@ -296,7 +296,7 @@ The following assumptions are applied when generating predictions from the fitte
 
 
 Processed Data
------------------
+*****************
 
 The processed data produced by this model is stored in ``asthma_occurrence_predictions.csv``
 (under the ``time_delta_<days>`` directory, where ``<days>`` is the number of days in the
