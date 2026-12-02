@@ -124,6 +124,25 @@ and the ``prevalence`` is defined for a given year, age group, and sex (in BC):
         }
 
 
+Assumptions
+****************
+
+.. list-table::
+   :widths: 20 80
+   :header-rows: 1
+
+   * - Assumption
+     - Description
+   * - **Age**
+     - The training data contains 5-year age bands up to a maximum midpoint of 63 years.
+       For ages :math:`> 63`, incidence and prevalence are assumed to remain constant at the
+       rates predicted for age 63.
+   * - **Timepoint**
+     - Incidence and prevalence trends are predicted for all timepoints using the
+       fitted GLM. At runtime, the timepoint is capped at ``2026-01-01`` so that incidence and
+       prevalence remain constant at the ``2026`` rates for all subsequent timepoints.
+
+
 Model: Generalized Linear Model
 ****************************************************
 
@@ -376,21 +395,6 @@ There are :math:`(1 + 1 + 5 + 5) + (2 + 2 + 10 + 10) = 36` coefficients in the p
 
   where :math:`\beta_{k\ell m}` is the coefficient for the feature
   :math:`(a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m`
-
-
-Assumptions
------------------
-
-The following assumptions are applied when generating predictions from the fitted model:
-
-* **Age**: The training data contains 5-year age bands up to a maximum midpoint of 63 years.
-  For ages greater than 63, incidence and prevalence are assumed to remain constant at the
-  rates predicted for age 63.
-
-* **Timepoint**: Incidence and prevalence trends are predicted for all timepoints using the
-  fitted GLM. At runtime, the timepoint is capped at ``2026-01-01`` — the maximum timepoint in
-  ``asthma_occurrence_correction.csv`` — so that incidence and prevalence remain constant at
-  the ``2026`` rates for all subsequent timepoints.
 
 
 Processed Data
