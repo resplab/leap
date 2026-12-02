@@ -104,6 +104,8 @@ The random component is the Gaussian distribution:
 
     p(y_i;\, \mu_i) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-\frac{(y_i - \mu_i)^2}{2\sigma^2}}
 
+.. _glm-example-poisson-log-link:
+
 Example 2: Poisson Distribution with Log Link
 -----------------------------------------------
 
