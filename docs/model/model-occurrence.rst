@@ -14,7 +14,7 @@ prevalence of asthma in British Columbia. The model is divided into two parts:
    * - Model
      - Description
    * - :ref:`occurrence-model-1`
-     - A ``Generalized Linear Model (GLM)`` that predicts asthma incidence
+     - A :ref:`Generalized Linear Model <generalized-linear-models>` that predicts asthma incidence
        and prevalence based on age, sex, and timepoint.
    * - :ref:`occurrence-model-2`
      - A model that incorporates risk factors such as family history and
@@ -29,7 +29,7 @@ Occurrence Model 1: Crude Occurrence
 
 In the first model, we will use data collected from the ``BC Ministry of Health`` on the
 incidence and prevalence of asthma in British Columbia. We will use this data to fit a 
-``Generalized Linear Model (GLM)`` to predict the incidence and prevalence of asthma
+:ref:`Generalized Linear Model <generalized-linear-models>` to predict the incidence and prevalence of asthma
 based on the age, sex, and timepoint. However, asthma occurrence doesn't just depend on someone's age or
 sex, but it also depends on risk factors such as family history and antibiotic use during
 infancy. We will address these in the second model: :ref:`occurrence-model-2`.
@@ -129,7 +129,7 @@ Model: Generalized Linear Model - Poisson
 
 Since our model projects into the future, we would like to be able to extend this data beyond
 ``2019``. Our model also makes predictions at customized age intervals, not 5-year age intervals.
-To obtain these projections, we use a ``Generalized Linear Model (GLM)`` with a
+To obtain these projections, we use a :ref:`Generalized Linear Model <generalized-linear-models>` with a
 ``Poisson distribution`` and ``log link function``. Incidence and prevalence are counts of
 people diagnosed with or living with asthma in a given time interval, making the Poisson distribution a
 natural choice. See :doc:`model-statistical-background` for more information on ``GLMs``, including the Poisson
