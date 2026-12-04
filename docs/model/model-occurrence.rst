@@ -219,7 +219,7 @@ in asthma incidence, so we should include sex in our formula.
 
 .. math::
 
-    \log(\phi_{\text{inc}}^{(i)}) = \beta_0 + \beta_{\text{sex}} \cdot s^{(i)} 
+    \log(:anchor:`phi-inc` \phi_{\text{inc}}^{(i)}) = \beta_0 + \beta_{\text{sex}} \cdot s^{(i)} 
       + \beta_{\text{time}} \cdot t^{(i)} + \beta_{\text{time,sex}} \cdot t^{(i)} \cdot s^{(i)}
       + \sum_{k=1}^{5} \left(
           \beta_{\text{age},k} \cdot (a^{(i)})^k + \beta_{\text{age,sex},k} \cdot (a^{(i)})^k \cdot s^{(i)}
@@ -311,7 +311,7 @@ in asthma incidence and hence prevalence, so we should include sex in our formul
 .. math::
 
     \begin{align}
-    \log(\phi_{\text{prev}}^{(i)}) &= \beta_0 + \beta_{\text{sex}} \cdot s^{(i)} \\
+        :anchor:`phi-prev` \log(\phi_{\text{prev}}^{(i)}) &= \beta_0 + \beta_{\text{sex}} \cdot s^{(i)} \\
         &+ \sum_{k=1}^{5} \left( 
             \beta_{\text{age},k} \cdot (a^{(i)})^k 
             + \beta_{\text{age,sex},k} \cdot (a^{(i)})^k  \cdot s^{(i)}  
@@ -482,17 +482,18 @@ This is done in two phases:
         For every combination of age,
         sex, and timepoint, a calibration term :math:`\alpha` is computed that ensures the
         population-weighted average of the risk-factor-adjusted probabilities still matches the
-        target rates :math:`\phi_{\text{prev}}` and :math:`\phi_{\text{inc}}` from
-        :ref:`Model 1 <occurrence-model-1>`.
+        target rates :mref:`\phi_{\text{prev}} <phi-prev>` and :mref:`\phi_{\text{inc}} <phi-inc>`
+        from :ref:`Model 1 <occurrence-model-1>`.
 
         Within the data generation phase, there is a fixed order of operations across 3 steps.
         Computing :math:`\alpha` requires knowing :math:`\log(\omega_{\text{fhx}})` and
         :math:`\log(\omega_{\text{abx}})` for each risk factor combination :math:`\lambda` at each
         (age, sex, timepoint) stratum, since these determine the individual-level probabilities that must be
-        population-weighted to match the :ref:`Model 1 <occurrence-model-1>` targets :math:`\phi_{\text{prev}}` and
-        :math:`\phi_{\text{inc}}`. The log-odds ratios depend on age-dependent slope parameters
-        :math:`\beta_{\lambda,\text{age}}`, which are known from the literature for prevalence but
-        must be estimated for incidence — which creates the following sequence:
+        population-weighted to match the :ref:`Model 1 <occurrence-model-1>` targets
+        :mref:`\phi_{\text{prev}} <phi-prev>` and :mref:`\phi_{\text{inc}} <phi-inc>`. The log-odds
+        ratios depend on age-dependent slope parameters :math:`\beta_{\lambda,\text{age}}`, which
+        are known from the literature for prevalence but must be estimated for incidence — which
+        creates the following sequence:
 
         1. **Prevalence Calibration:** 
             The age-dependent odds ratio beta coefficients
@@ -502,7 +503,7 @@ This is done in two phases:
             ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` then solves for :math:`\alpha_{\text{prev}}`
             per stratum as the value that makes the population-weighted average of the individual
             prevalence probabilities match the :ref:`Model 1 <occurrence-model-1>` target
-            :math:`\phi_{\text{prev}}`.
+            :mref:`\phi_{\text{prev}} <phi-prev>`.
 
         2. **Incidence** :math:`\beta_{\lambda,\text{age}}` **Estimation:**
             Because no published studies provide age-dependent odds ratio slopes for incidence,
@@ -517,7 +518,7 @@ This is done in two phases:
 
             (i) the average incidence across risk factor combinations :math:`\lambda`, weighted
                 by their population proportions :math:`\text{prop}(\lambda)` within each
-                (age, sex, timepoint) stratum, matches :math:`\phi_{\text{inc}}` from
+                (age, sex, timepoint) stratum, matches :mref:`\phi_{\text{inc}} <phi-inc>` from
                 :ref:`Model 1 <occurrence-model-1>`; and
             (ii) the odds ratios implied by the :ref:`contingency tables <optimizing-beta-parameters>`
                  simulated forward one timepoint from the calibrated prevalence distribution at age
@@ -530,7 +531,7 @@ This is done in two phases:
             from **Step 2**, :math:`\log(\omega_{\text{fhx}})` and :math:`\log(\omega_{\text{abx}})` for
             incidence are fully determined. BFGS then solves for :math:`\alpha_{\text{inc}}` per
             stratum: the value that makes the population-weighted average of the at-risk incidence
-            probabilities match the :ref:`Model 1 <occurrence-model-1>` target :math:`\phi_{\text{inc}}`.
+            probabilities match the :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{inc}} <phi-inc>`.
 
     .. md-tab-item::  **2. Simulation** (at runtime)
 
@@ -765,10 +766,10 @@ Prevalence
 --------------------------------------------
 
 Applying individual risk factor odds ratios directly to the :ref:`Model 1 <occurrence-model-1>` log-odds would shift the
-population-weighted average probability away from the target :math:`\phi_{\text{prev}}`. The calibration
+population-weighted average probability away from the target :mref:`\phi_{\text{prev}} <phi-prev>`. The calibration
 term :math:`\alpha` corrects for this: it is a single scalar per (age, sex, timepoint) stratum that
 shifts the baseline log-odds so that the population-weighted average of :math:`\varphi_{\text{prev}}`
-across all 8 risk factor combinations matches :math:`\phi_{\text{prev}}`. It plays the same role as an
+across all 8 risk factor combinations matches :mref:`\phi_{\text{prev}} <phi-prev>`. It plays the same role as an
 intercept correction in a regression model.
 
 The predicted prevalence for an individual agent is:
@@ -806,7 +807,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
      - probability :math:`\in [0, 1]`
      - Output
      - predicted asthma prevalence for an individual agent; we want this to be as close as
-       possible to the prevalence from :ref:`Model 1 <occurrence-model-1>`, :math:`\phi_{\text{prev}}`.
+       possible to the prevalence from :ref:`Model 1 <occurrence-model-1>`, :mref:`\phi_{\text{prev}} <phi-prev>`.
    * - :math:`p(\lambda)`
      - probability :math:`\in [0, 1]`
      - Input
@@ -977,7 +978,8 @@ Solving for the Correction Term
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The only quantity calibrated for prevalence is the correction term :math:`\alpha`, which shifts the
-population-weighted average onto the :ref:`Model 1 <occurrence-model-1>` target :math:`\bar{p}_{\text{prev}}`.
+population-weighted average onto the :ref:`Model 1 <occurrence-model-1>` target
+:mref:`\phi_{\text{prev}}^{(i)} <phi-prev>`.
 We want to find a correction term :math:`\alpha` such that the predicted population-weighted
 average asthma prevalence :math:`\varphi` is as close as possible to the target asthma prevalence
 :math:`\phi` from :ref:`Model 1 <occurrence-model-1>`. To do this,
@@ -1039,7 +1041,7 @@ individual agent is:
      - Domain
      - Role
      - Description
-   * - :math:`\bar{p}_{\text{inc}}`
+   * - :mref:`\phi_{\text{inc}} <phi-inc>`
      - probability :math:`\in [0, 1]`
      - Input
      - predicted incidence from :ref:`Model 1 <occurrence-model-1>` for this (age, sex, timepoint) stratum
@@ -1117,7 +1119,7 @@ simultaneously satisfy two conditions:
 
 1. The average incidence across risk factor combinations :math:`\lambda`, weighted by their
    population proportions :math:`\text{prop}(\lambda)` within each (age, sex, timepoint) stratum, matches
-   the :ref:`Model 1 <occurrence-model-1>` target :math:`\bar{p}_{\text{inc}}`.
+   the :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{inc}} <phi-inc>`.
 2. The odds ratios implied by the contingency tables — simulated forward one timepoint from the calibrated
    prevalence distribution at age :math:`t-1` — match the literature-derived prevalence odds ratios
    across age groups.
