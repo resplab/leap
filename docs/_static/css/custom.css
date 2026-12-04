@@ -195,3 +195,25 @@ div.nboutput.container div.prompt {
     -webkit-mask-size: contain;
     mask-size: contain;
 }
+
+/* :anchor: targets (_ext/mathtips.py): land below the header, and briefly highlight the
+   table row the anchor sits in so it's clear where the link went. */
+
+.md-typeset span.anchor {
+    scroll-margin-top: 4rem;
+}
+
+.md-typeset div.math mjx-container [id] {
+    scroll-margin-top: 6rem;
+}
+
+.md-typeset div.math:has(mjx-container :target),
+.md-typeset div.math.anchor-flash,
+.md-typeset tr:has(span.anchor:target) {
+    animation: anchor-flash 2s ease-out;
+}
+
+@keyframes anchor-flash {
+    0%, 30% { background-color: rgba(0, 184, 212, 0.2); }
+    100%    { background-color: transparent; }
+}

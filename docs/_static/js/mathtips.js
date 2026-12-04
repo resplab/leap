@@ -63,5 +63,15 @@ window.addEventListener("load", function () {
       tip.addEventListener("mouseleave", hide);
     });
     if (tips.length) MathJax.typesetPromise(tips);
+
+    // An :anchor: inside math only exists once MathJax has rendered it, after the browser has
+    // already handled the link's #target (so neither the scroll nor :target took effect).
+    // Scroll to it and flash the equation now.
+    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && target.closest("mjx-container")) {
+      target.scrollIntoView();
+      var equation = target.closest("div.math");
+      if (equation) equation.classList.add("anchor-flash");
+    }
   });
 });
