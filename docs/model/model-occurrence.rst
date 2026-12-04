@@ -180,7 +180,7 @@ Link Function
   :collapsible:
 
   We also need to choose a ``link function``. Recall that the link function :math:`g(\mu^{(i)})`
-  is used to relate the mean to the predicted value :math:`\phi^{(i)}`:
+  is used to relate the mean to the predicted value :math:`\eta^{(i)}`:
 
   .. math::
 
@@ -190,7 +190,7 @@ Link Function
   How do we choose a link function? Well, we are free to choose any link function we like, but there
   are some constraints. For example, in the Poisson distribution, the mean is always positive.
   However, :math:`\eta^{(i)}` can be any real number. Therefore, we need a link function that maps
-  real numbers to positive numbers. The ``log link function`` is a good choice for this:
+  positive numbers to real numbers. The ``log link function`` is a good choice for this:
 
   .. math::
 
@@ -201,9 +201,9 @@ Formula
 -----------------
 
 Now that we have our distribution and link function, we need to decide on a formula for the
-linear predictor, :math:`\eta^{(i)}`. The log link means we are modelling :math:`\log(\phi_{\text{inc}})` for
-incidence and :math:`\log(\phi_{\text{prev}})` for prevalence. We are permitted to
-use linear combinations of functions of the features in our dataset.
+linear predictor, :math:`\eta^{(i)} = \log(\phi^{(i)})`. The log link means we are modelling
+:math:`\log(\phi_{\text{inc}})` for incidence and :math:`\log(\phi_{\text{prev}})` for prevalence.
+We are permitted to use linear combinations of functions of the features in our dataset.
 
 Incidence
 ^^^^^^^^^^
