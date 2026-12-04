@@ -122,3 +122,98 @@ div.nboutput.container div.prompt {
     width: 0ex;
     padding-top: 0px;
 }
+
+/* Material UI Tab Styles */
+
+.md-typeset .tabbed-set.lp-tab-set {
+    border: 1px solid var(--md-primary-fg-color);
+    border-radius: 10px;
+    padding: 0 0.8rem 0.4rem;
+    margin-top: 1rem;
+}
+/* MathJax \texttip hover boxes (built by _static/js/mathtips.js).
+   Styled like the theme's "info" admonitions: teal border, tinted background, info icon. */
+
+.mathtip-target {
+    border-radius: 0.15rem;
+    transition: background-color 150ms;
+}
+
+.mathtip-target:hover {
+    background-color: rgba(0, 184, 212, 0.1);
+}
+
+.mathtip {
+    position: absolute;
+    z-index: 10;
+    width: max-content;
+    padding: 0.4rem 0.6rem 0.4rem 2rem;
+    border: 0.075rem solid #00b8d4;
+    border-radius: 0.2rem;
+    background: linear-gradient(rgba(0, 184, 212, 0.1), rgba(0, 184, 212, 0.1)), var(--md-default-bg-color);
+    color: var(--md-default-fg-color);
+    box-shadow: var(--md-shadow-z1, 0 0.2rem 0.5rem rgba(0, 0, 0, 0.05));
+    font-family: var(--md-text-font-family);
+    font-size: 0.64rem;
+    line-height: 1.5;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.2rem);
+    transition: opacity 150ms, transform 150ms, visibility 0s 150ms;
+}
+
+.mathtip--visible {
+    pointer-events: auto;
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 150ms 100ms, transform 150ms 100ms, visibility 0s 100ms;
+}
+
+.mathtip a {
+    color: var(--md-typeset-a-color);
+}
+
+.mathtip a:hover {
+    text-decoration: underline;
+}
+
+/* the info icon */
+.mathtip::before {
+    content: "";
+    position: absolute;
+    left: 0.6rem;
+    top: 0.5rem;
+    width: 1rem;
+    height: 1rem;
+    background-color: #00b8d4;
+    -webkit-mask-image: var(--md-admonition-icon--info);
+    mask-image: var(--md-admonition-icon--info);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+/* :anchor: targets (_ext/mathtips.py): land below the header, and briefly highlight the
+   table row the anchor sits in so it's clear where the link went. */
+
+.md-typeset span.anchor {
+    scroll-margin-top: 4rem;
+}
+
+.md-typeset div.math mjx-container [id] {
+    scroll-margin-top: 6rem;
+}
+
+.md-typeset div.math:has(mjx-container :target),
+.md-typeset div.math.anchor-flash,
+.md-typeset tr:has(span.anchor:target) {
+    animation: anchor-flash 2s ease-out;
+}
+
+@keyframes anchor-flash {
+    0%, 30% { background-color: rgba(0, 184, 212, 0.2); }
+    100%    { background-color: transparent; }
+}
