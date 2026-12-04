@@ -758,26 +758,43 @@ log-odds contributions. Because independent odds ratios are multiplicative, thei
     \log(\omega_{\lambda}) = \log(\omega(f = f_{\lambda})) +
       \log(\omega(d = d_{\lambda}))
 
+
 .. _occurrence-model-2-prevalence:
 
 Prevalence
 --------------------------------------------
 
 Applying individual risk factor odds ratios directly to the :ref:`Model 1 <occurrence-model-1>` log-odds would shift the
-population-weighted average probability away from the target :math:`\bar{p}_{\text{prev}}`. The calibration
+population-weighted average probability away from the target :math:`\phi_{\text{prev}}`. The calibration
 term :math:`\alpha` corrects for this: it is a single scalar per (age, sex, timepoint) stratum that
-shifts the baseline log-odds so that the population-weighted average of :math:`p_{\text{prev}}`
-across all 8 risk factor combinations matches :math:`\bar{p}_{\text{prev}}`. It plays the same role as an
+shifts the baseline log-odds so that the population-weighted average of :math:`\varphi_{\text{prev}}`
+across all 8 risk factor combinations matches :math:`\phi_{\text{prev}}`. It plays the same role as an
 intercept correction in a regression model.
 
 The predicted prevalence for an individual agent is:
 
 .. math::
 
-  \text{logit}(p_{\text{prev}}) = \text{logit}(\bar{p}_{\text{prev}}) + \log(\omega_{\text{fhx}}) + \log(\omega_{\text{abx}}) - \alpha
+    \texttip{\varphi_{\text{prev}}^{(i)}}{predicted prevalence for individual agent} 
+    = \sum_{\lambda} \texttip{p(\lambda)}{probability of risk factor combination :math:`\lambda`} 
+    \texttip{\varphi_{\lambda}^{(i)}}{predicted prevalence for risk factor combination :math:`\lambda`}
+
+
+where :math:`\varphi_{\lambda}^{(i)}` is given by:
+
+.. math::
+
+  \text{logit}(\texttip{\varphi_{\lambda}^{(i)}}{predicted prevalence for risk factor combination :math:`\lambda`})
+  = \text{logit}(\texttip{\phi_{\text{prev}}^{(i)}}{
+    predicted prevalence from :ref:`Model 1 <occurrence-model-1>` for individual agent
+  }) 
+  + \log(\omega_{\text{fhx}}) 
+  + \log(\omega_{\text{abx}}) 
+  - \texttip{\alpha}{correction term}
 
 
 .. list-table::
+   :class: long-table
    :widths: 20 18 12 50
    :header-rows: 1
 
@@ -785,10 +802,25 @@ The predicted prevalence for an individual agent is:
      - Domain
      - Role
      - Description
-   * - :math:`\bar{p}_{\text{prev}}`
+   * - :math:`\varphi_{\text{prev}}^{(i)}`
+     - probability :math:`\in [0, 1]`
+     - Output
+     - predicted asthma prevalence for an individual agent; we want this to be as close as
+       possible to the prevalence from :ref:`Model 1 <occurrence-model-1>`, :math:`\phi_{\text{prev}}`.
+   * - :math:`p(\lambda)`
      - probability :math:`\in [0, 1]`
      - Input
-     - predicted prevalence from :ref:`Model 1 <occurrence-model-1>` for this (age, sex, timepoint) stratum
+     - the probability of the risk factor combination indexed by :math:`\lambda`
+   * - :math:`\varphi_{\lambda}^{(i)}`
+     - probability :math:`\in [0, 1]`
+     - Intermediate
+     - the predicted asthma incidence or prevalence from the model for the risk factor combination
+       indexed by :math:`\lambda`
+   * - :mref:`\phi_{\text{prev}}^{(i)} <phi-prev>`
+     - probability :math:`\in [0, 1]`
+     - Input
+     - predicted prevalence from :ref:`Model 1 <occurrence-model-1>` for this individual agent;
+       depends only on age, sex, and timepoint.
    * - :math:`\log(\omega_{\text{fhx}})`
      - log-odds :math:`\in \mathbb{R}`
      - Input
@@ -801,19 +833,22 @@ The predicted prevalence for an individual agent is:
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
      - per-stratum calibration term; looked up from ``asthma_occurrence_correction.csv`` at runtime
-   * - :math:`p_{\text{prev}}`
-     - probability :math:`\in [0, 1]`
-     - Output
-     - predicted asthma prevalence for an individual agent
+
 
 .. info:: Math: Prevalence Formula
   :collapsible:
 
-  We can now define our formula for the calibration model:
+  Solving for :math:`\varphi^{(i)}_{\lambda}`:
 
   .. math::
 
-    \varphi_{\lambda}^{(i)} = \sigma\left(\beta_{\phi} + \log(\omega_{\lambda}^{(i)}) + \alpha\right)
+    \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)}) + \log(\omega(f = f_{\lambda})) 
+    + \log(\omega(d = d_{\lambda})) - \alpha \\
+    \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)}) + \log(\omega(f = f_{\lambda})) 
+    + \log(\omega(d = d_{\lambda})) - \alpha\right) \\
+    \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi} + \log(\omega(f = f_{\lambda}) \cdot \omega(d = d_{\lambda})) - \alpha\right) \\
+    &= \sigma\left(\beta_{\phi} + \log(\omega(f = f_{\lambda},  d = d_{\lambda})) - \alpha\right) \\
+    &= \sigma\left(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha\right)
 
   where:
 
@@ -823,22 +858,12 @@ The predicted prevalence for an individual agent is:
 
     * - Variable
       - Description
-    * - :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})`
-      - determined by the output of the first model
-    * - :math:`\phi^{(i)}`
-      - the predicted incidence or prevalence from the first model
-    * - :math:`\sigma(x)`
+    * - :math:`\sigma(x) = \frac{1}{1 + e^{-x}}`
       - the logistic function
+    * - :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})`
+      - determined by the output of :ref:`Model 1 <occurrence-model-1>`
     * - :math:`\alpha = \sum_{\lambda=1}^{n} p(\lambda) \cdot \beta_{\lambda}`
       - the correction / calibration term for either the incidence or prevalence
-    * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda}^{(i)}`
-      - predicted asthma prevalence / incidence for the model. We want this to be as close as
-        possible to :math:`\phi^{(i)}`.
-    * - :math:`\varphi_{\lambda}^{(i)}`
-      - the predicted asthma incidence or prevalence from the model for the risk factor combination
-        indexed by :math:`\lambda`
-    * - :math:`p(\lambda)`
-      - the probability of the risk factor combination indexed by :math:`\lambda`
 
 
 Age-dependent Odds Ratios for Prevalence
