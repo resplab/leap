@@ -789,6 +789,7 @@ individual effects:
       \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
 
 
+
 .. _occurrence-model-2-prevalence:
 
 Prevalence
