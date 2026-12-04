@@ -792,11 +792,11 @@ The predicted prevalence for an individual agent is:
    * - :math:`\log(\omega_{\text{fhx}})`
      - log-odds :math:`\in \mathbb{R}`
      - Input
-     - log-odds ratio for family history of asthma; from Patrick et al. :cite:`patrick2020`
+     - log-odds ratio for family history of asthma; from :cite:`patrick2020`
    * - :math:`\log(\omega_{\text{abx}})`
      - log-odds :math:`\in \mathbb{R}`
      - Input
-     - log-odds ratio for antibiotic exposure in infancy; from Lee et al. :cite:`lee2024`
+     - log-odds ratio for antibiotic exposure in infancy; from :cite:`lee2024`
    * - :math:`\alpha`
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
@@ -852,7 +852,7 @@ studies.
 Antibiotic Exposure
 ~~~~~~~~~~~~~~~~~~~~
 
-The antibiotic log-odds ratio was derived by Lee et al. :cite:`lee2024` using a random effects
+The antibiotic log-odds ratio was derived in :cite:`lee2024` using a random effects
 meta-regression model. It applies only to children aged 7 or under who received antibiotics
 in infancy, and is zero otherwise:
 
@@ -901,7 +901,7 @@ as an explicit covariate.
 Family History
 ~~~~~~~~~~~~~~~~
 
-The family history log-odds ratio was derived from the ``CHILD Study`` by Patrick et al.
+The family history log-odds ratio was derived from the ``CHILD Study``
 :cite:`patrick2020` using logistic regression. See :ref:`family-history-model` for how the
 family history risk factor is assigned to agents and how :math:`p = 0.2927` is estimated from
 the same study. The log-odds ratio applies to all ages but the age-dependent component plateaus at age 5:
@@ -913,7 +913,7 @@ the same study. The log-odds ratio applies to all ages but the age-dependent com
     \beta_{\text{fhx}_\text{age}} \cdot (\min(a^{(i)}, 5) - 3) \cdot f^{(i)}
 
 
-Both coefficients are derived from the two empirical odds ratios reported by Patrick et al.
+Both coefficients are derived from the two empirical odds ratios reported in
 :cite:`patrick2020` at ages 3 and 5 — :math:`OR = 1.13` at age 3 and :math:`OR = 2.40` at age 5.
 The age-dependent :math:`\beta` coefficient is the linear interpolation between those two points on
 the log-odds ratio scale:
@@ -939,13 +939,13 @@ For ages above 5, the odds ratio is held constant at the age-5 value.
        0 = neither parent has asthma
    * - :math:`\beta_{\text{fhx}_0}`
      - :math:`0.122`
-     - constant coefficient from Patrick et al. :cite:`patrick2020`
+     - constant coefficient from :cite:`patrick2020`
    * - :math:`\beta_{\text{fhx}_\text{age}}`
      - :math:`0.377`
-     - constant coefficient from Patrick et al. :cite:`patrick2020`
+     - constant coefficient from :cite:`patrick2020`
    * - :math:`\log(\omega(f_{\lambda}))`
      - log-odds :math:`\in \mathbb{R}`
-     - log-odds ratio for family history of asthma; from Patrick et al. :cite:`patrick2020`
+     - log-odds ratio for family history of asthma; from :cite:`patrick2020`
 
 
 Solving for the Correction Term
@@ -1021,11 +1021,11 @@ individual agent is:
    * - :math:`\log(\omega_{\text{fhx}})`
      - log-odds :math:`\in \mathbb{R}`
      - Input
-     - log-odds ratio for family history of asthma; from Patrick et al. :cite:`patrick2020`
+     - log-odds ratio for family history of asthma; from :cite:`patrick2020`
    * - :math:`\log(\omega_{\text{abx}})`
      - log-odds :math:`\in \mathbb{R}`
      - Input
-     - log-odds ratio for antibiotic exposure in infancy; from Lee et al. :cite:`lee2024`
+     - log-odds ratio for antibiotic exposure in infancy; from :cite:`lee2024`
    * - :math:`\alpha`
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
