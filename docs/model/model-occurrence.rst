@@ -1029,11 +1029,29 @@ The incidence formula has the same structure as prevalence, but applies only to 
 population — agents who do not currently have asthma. The predicted incidence for an
 individual agent is:
 
+
 .. math::
 
-  \text{logit}(p_{\text{inc}}) = \text{logit}(\bar{p}_{\text{inc}}) + \log(\omega_{\text{fhx}}) + \log(\omega_{\text{abx}}) - \alpha
+    \texttip{\varphi_{\text{inc}}^{(i)}}{predicted incidence for individual agent} 
+    = \sum_{\lambda} \texttip{p(\lambda)}{probability of risk factor combination :math:`\lambda`} 
+    \texttip{\varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`}
+
+
+where :math:`\varphi_{\lambda}^{(i)}` is given by:
+
+.. math::
+
+  \text{logit}(\texttip{\varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`})
+  = \text{logit}(\texttip{\phi_{\text{inc}}^{(i)}}{
+    predicted incidence from :ref:`Model 1 <occurrence-model-1>` for individual agent
+  }) 
+  + \log(\omega_{\text{fhx}}) 
+  + \log(\omega_{\text{abx}}) 
+  - \texttip{\alpha}{correction term}
+
 
 .. list-table::
+   :class: long-table
    :widths: 20 18 12 50
    :header-rows: 1
 
@@ -1041,10 +1059,24 @@ individual agent is:
      - Domain
      - Role
      - Description
-   * - :mref:`\phi_{\text{inc}} <phi-inc>`
+   * - :math:`\varphi_{\text{inc}}^{(i)}`
+     - probability :math:`\in [0, 1]`
+     - Output
+     - predicted asthma incidence for an individual agent; we want this to be as close as
+       possible to the incidence from :ref:`Model 1 <occurrence-model-1>`, :mref:`\phi_{\text{inc}} <phi-inc>`.
+   * - :math:`p(\lambda)`
      - probability :math:`\in [0, 1]`
      - Input
-     - predicted incidence from :ref:`Model 1 <occurrence-model-1>` for this (age, sex, timepoint) stratum
+     - the probability of the risk factor combination indexed by :math:`\lambda`
+   * - :math:`\varphi_{\lambda}^{(i)}`
+     - probability :math:`\in [0, 1]`
+     - Intermediate
+     - the predicted asthma incidence from the model for the risk factor combination indexed by :math:`\lambda`
+   * - :mref:`\phi_{\text{inc}}^{(i)} <phi-inc>`
+     - probability :math:`\in [0, 1]`
+     - Input
+     - predicted incidence from :ref:`Model 1 <occurrence-model-1>` for this individual agent;
+       depends only on age, sex, and timepoint.
    * - :math:`\log(\omega_{\text{fhx}})`
      - log-odds :math:`\in \mathbb{R}`
      - Input
@@ -1057,10 +1089,6 @@ individual agent is:
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
      - per-stratum calibration term; looked up from ``asthma_occurrence_correction.csv`` at runtime
-   * - :math:`p_{\text{inc}}`
-     - probability :math:`\in [0, 1]`
-     - Output
-     - predicted asthma incidence for an individual agent
 
 
 .. info:: Math: Incidence Formula
@@ -1082,20 +1110,10 @@ individual agent is:
       - Description
     * - :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})`
       - determined by the output of the first model
-    * - :math:`\phi^{(i)}`
-      - the predicted incidence or prevalence from the first model
     * - :math:`\sigma(x)`
       - the logistic function
     * - :math:`\alpha = \sum_{\lambda=1}^{n} p(\lambda) \cdot \beta_{\lambda}`
       - the correction / calibration term for either the incidence or prevalence
-    * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda}^{(i)}`
-      - predicted asthma prevalence / incidence for the model. We want this to be as close as
-        possible to :math:`\phi^{(i)}`.
-    * - :math:`\varphi_{\lambda}^{(i)}`
-      - the predicted asthma incidence or prevalence from the model for the risk factor combination
-        indexed by :math:`\lambda`
-    * - :math:`p(\lambda)`
-      - the probability of the risk factor combination indexed by :math:`\lambda`
 
 
 .. _optimizing-beta-parameters:
