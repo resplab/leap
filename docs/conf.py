@@ -209,3 +209,14 @@ class AuthorYear(UnsrtStyle):
 
 register_plugin("pybtex.style.labels", "authoryearlabel", AuthorYearStyle)
 register_plugin("pybtex.style.formatting", "authoryear", AuthorYear)
+
+
+# MathJax
+
+mathjax3_config = {
+    "tex": {
+        "macros": {
+            "undernote": [r"\textcolor{#1}{\underbrace{#2}_{#3}}", 3],
+        }
+    }
+}
