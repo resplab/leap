@@ -442,16 +442,16 @@ prevalence at 1-year age intervals, for each timepoint and sex. The variables ar
         <td><code class="notranslate">incidence</code></td>
         <td><code class="notranslate">float</code></td>
         <td>
-          Predicted asthma incidence for the given time interval, age, and sex, per 100 people.
-          Used as \(\phi_{\text{inc}}\) in <a href="#occurrence-model-2">Model 2</a> (divided by 100 to convert to a probability).
+          Predicted asthma incidence for the given time interval, age, and sex.
+          Used as \(\phi_{\text{inc}}\) in <a href="#occurrence-model-2">Model 2</a>.
         </td>
       </tr>
       <tr>
         <td><code class="notranslate">prevalence</code></td>
         <td><code class="notranslate">float</code></td>
         <td>
-          Predicted asthma prevalence for the given time interval, age, and sex, per 100 people.
-          Used as \(\phi_{\text{prev}}\) in <a href="#occurrence-model-2">Model 2</a> (divided by 100 to convert to a probability).
+          Predicted asthma prevalence for the given time interval, age, and sex.
+          Used as \(\phi_{\text{prev}}\) in <a href="#occurrence-model-2">Model 2</a>.
         </td>
       </tr>
     </tbody>
