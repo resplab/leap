@@ -639,10 +639,6 @@ prevalence.
     </tbody>
     </table>
 
-
-Formula
----------------------------------------
-
 Before we begin, let us define some terms. We have two risk factors we are interested in:
 family history and antibiotic use. There are :math:`2 * 4 = 8` possible combinations of these two
 risk factors:
