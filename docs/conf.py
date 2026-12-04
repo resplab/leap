@@ -10,6 +10,7 @@ from pybtex.style.labels import BaseLabelStyle
 from pybtex.style.formatting.unsrt import Style as UnsrtStyle
 from pybtex.plugin import register_plugin
 sys.path.insert(0, os.path.abspath(".."))
+sys.path.insert(0, os.path.abspath("_ext"))
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
@@ -36,6 +37,7 @@ extensions = [
     "sphinxcontrib.bibtex",
     "nbsphinx",
     "myst_nb",
+    "mathtips",  # _ext/mathtips.py: :ref: inside \texttip notes
     # "sphinx_immaterial.apidoc.python.apigen"
 ]
 
@@ -75,6 +77,10 @@ html_static_path = ['_static']
 
 html_css_files = [
     'css/custom.css'
+]
+
+html_js_files = [
+    'js/mathtips.js'
 ]
 
 bibtex_bibfiles = ["_static/bibliography.bib"]
