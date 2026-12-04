@@ -911,16 +911,16 @@ as an explicit covariate.
      - number of courses of antibiotics taken during the first year of life (capped at 3)
    * - :math:`\beta_{\text{abx}_0}`
      - :math:`1.826`
-     - constant coefficient from Lee et al. :cite:`lee2024`
+     - constant coefficient from :cite:`lee2024`
    * - :math:`\beta_{\text{abx}_\text{age}}`
      - :math:`0.225`
-     - constant coefficient from Lee et al. :cite:`lee2024`
+     - constant coefficient from :cite:`lee2024`
    * - :math:`\beta_{\text{abx}_\text{dose}}`
      - :math:`0.053`
-     - constant coefficient from Lee et al. :cite:`lee2024`
+     - constant coefficient from :cite:`lee2024`
    * - :math:`\log(\omega(d_{\lambda}))`
      - log-odds :math:`\in \mathbb{R}`
-     - log-odds ratio for antibiotic exposure in infancy; from Lee et al. :cite:`lee2024`
+     - log-odds ratio for antibiotic exposure in infancy; from :cite:`lee2024`
 
 
 Family History
