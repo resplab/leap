@@ -725,14 +725,20 @@ risk factor has :math:`\omega` times the odds of having asthma compared to a per
 
   .. math::
 
-    \omega(r=k) = \dfrac{P(A = 1 \mid r = k)}{P(A = 1 \mid r = 0)}
+    \omega(r=k) = \dfrac{
+      P(A = 1 \mid r = k) \,/\, P(A = 0 \mid r = k)
+    }{
+      P(A = 1 \mid r = 0) \,/\, P(A = 0 \mid r = 0)
+    }
 
-  where :math:`A` is the asthma incidence or prevalence and :math:`r` is the risk factor.
+  where :math:`A` is the asthma incidence or prevalence and :math:`r` is the risk factor. Each
+  :math:`P(A = 1 \mid r) \,/\, P(A = 0 \mid r)` is the odds of asthma given :math:`r`.
 
 
 We work in log-odds (logit) space rather than probability space because log-odds are additive:
-the combined effect of independent risk factors is simply the sum of their individual
-log-odds contributions. Because independent odds ratios are multiplicative, their logarithms are additive:
+if the risk factors don't interact, the combined effect is simply the sum of their individual
+log-odds contributions. Because the odds ratios of non-interacting risk factors are multiplicative,
+their logarithms are additive:
 
 .. math::
 
@@ -747,10 +753,65 @@ log-odds contributions. Because independent odds ratios are multiplicative, thei
   .. math::
 
     \omega_{\lambda} &= \omega(f = f_{\lambda}, d = d_{\lambda}) \\
-    &= \dfrac{P(A = 1 \mid f = f_{\lambda}, d = d_{\lambda})}{P(A = 1 \mid f = 0, d = 0)} \\
-    &= \dfrac{P(A = 1 \mid f = f_{\lambda})}{P(A = 1 \mid f = 0)} \cdot
-      \dfrac{P(A = 1 \mid d = d_{\lambda})}{P(A = 1 \mid d = 0)} \\
+    &= \dfrac{
+        P(A = 1 \mid f = f_{\lambda}, d = d_{\lambda}) / P(A = 0 \mid f = f_{\lambda}, d = d_{\lambda})
+    }{P(A = 1 \mid f = 0, d = 0) / P(A = 0 \mid f = 0, d = 0)}
+
+  Multiplying the top and bottom by the odds of asthma for :math:`f = 0, d = d_{\lambda}` splits
+  this into two ratios:
+
+  .. math::
+
+    \omega_{\lambda} &= \dfrac{
+        P(A = 1 \mid f = f_{\lambda}, d = d_{\lambda}) / P(A = 0 \mid f = f_{\lambda}, d = d_{\lambda})
+    }{
+        P(A = 1 \mid f = 0, d = d_{\lambda}) / P(A = 0 \mid f = 0, d = d_{\lambda})
+    } \cdot \\
+    & \dfrac{
+        P(A = 1 \mid f = 0, d = d_{\lambda}) / P(A = 0 \mid f = 0, d = d_{\lambda})
+    }{
+        P(A = 1 \mid f = 0, d = 0) / P(A = 0 \mid f = 0, d = 0)
+    }
+
+  We assume that family history and antibiotic exposure do not interact: having a parent with
+  asthma raises a child's risk by the same relative amount whether or not they had antibiotics.
+  Antibiotics don't make family history matter more or less. That is, the first ratio is the same
+  at every antibiotic dose:
+
+  .. math::
+
+    \dfrac{
+        P(A = 1 \mid f = f_{\lambda}, d = d_{\lambda}) / P(A = 0 \mid f = f_{\lambda}, d = d_{\lambda})
+    }{
+        P(A = 1 \mid f = 0, d = d_{\lambda}) / P(A = 0 \mid f = 0, d = d_{\lambda})
+    }
+    =
+    \dfrac{
+        P(A = 1 \mid f = f_{\lambda}, d = 0) / P(A = 0 \mid f = f_{\lambda}, d = 0)
+    }{
+        P(A = 1 \mid f = 0, d = 0) / P(A = 0 \mid f = 0, d = 0)
+    }
+
+  Applying this to the first ratio:
+
+  .. math::
+
+    \omega_{\lambda} &= \dfrac{
+        P(A = 1 \mid f = f_{\lambda}, d = 0) / P(A = 0 \mid f = f_{\lambda}, d = 0)
+    }{
+        P(A = 1 \mid f = 0, d = 0) / P(A = 0 \mid f = 0, d = 0)
+    } \cdot \\
+    & \dfrac{
+        P(A = 1 \mid f = 0, d = d_{\lambda}) / P(A = 0 \mid f = 0, d = d_{\lambda})
+    }{
+        P(A = 1 \mid f = 0, d = 0) / P(A = 0 \mid f = 0, d = 0)
+    } \\
     &= \omega(f = f_{\lambda}) \cdot \omega(d = d_{\lambda})
+
+  where :math:`\omega(f = f_{\lambda})` is the odds ratio for family history with no antibiotic
+  exposure, and :math:`\omega(d = d_{\lambda})` is the odds ratio for antibiotic dose
+  :math:`d_{\lambda}` with no family history. These match the adjusted odds ratios reported in
+  :cite:`patrick2020` and :cite:`lee2024`.
 
   Since these are multiplicative, the log of the odds ratios is additive:
 
