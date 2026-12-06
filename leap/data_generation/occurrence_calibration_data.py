@@ -696,7 +696,7 @@ def calibrate_asthma_prevalence(
         β_0=logit(asthma_prev_target)
     )
 
-    prev_correction = -1 * get_asthma_prevalence_correction(
+    prev_correction = get_asthma_prevalence_correction(
         asthma_prev_risk_factor_params, risk_set["prob"].to_list()
     )
 
@@ -883,7 +883,7 @@ def calibrate_asthma_incidence(
     )
 
     return {
-        "α": -1 * asthma_inc_correction,
+        "α": asthma_inc_correction,
         "ζ_λ": asthma_inc_calibrated,
         "ζ_prev_λ": asthma_prev_calibrated_past,
         "risk_sets": {

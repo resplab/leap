@@ -1159,7 +1159,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
 
   .. math::
 
-    \varphi_{\lambda}^{(i)} = \sigma\left(\beta_{\phi} + \log(\omega_{\lambda}^{(i)}) + \alpha\right)
+    \varphi_{\lambda}^{(i)} = \sigma\left(\beta_{\phi} + \log(\omega_{\lambda}^{(i)}) - \alpha\right)
 
   where:
 
