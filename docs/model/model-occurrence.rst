@@ -1268,10 +1268,14 @@ Baseline Contingency Table (t=0)
 
 Since the table is :math:`2 \times 2`, we compare one risk factor combination at a time against the
 no-risk-factor baseline (:math:`\lambda = 0`, i.e. no family history and no antibiotic
-exposure). This produces 7 separate tables — one for each non-baseline combination. The
-non-binary nature of antibiotic dose is handled implicitly through the :math:`\lambda`
-indexing: dose levels 1, 2, and 3 each appear as distinct combinations and are each
-compared independently against the baseline rather than against each other.
+exposure). For ages 7 and under, this produces 7 separate tables — one for each non-baseline
+combination. The non-binary nature of antibiotic dose is handled implicitly through the
+:math:`\lambda` indexing: dose levels 1, 2, and 3 each appear as distinct combinations and are
+each compared independently against the baseline rather than against each other.
+
+Above age 7, antibiotic exposure no longer affects asthma risk (its odds ratio is 1), so the
+risk factor combinations collapse to family history alone. This leaves a single table: family
+history against no family history.
 
 We want to calculate :math:`a_0`, :math:`b_0`, :math:`c_0`, and :math:`d_0` using :math:`n_1`,
 :math:`n_2`, :math:`n`, and :math:`\omega_{\lambda}`. We have the probabilities of each of the
@@ -1601,7 +1605,8 @@ Optimization
 We want to find the age-dependent coefficients (:math:`\beta_{\lambda, \text{age}}`) 
 that minimize the mean absolute difference between the predicted log odds ratio :math:`\log(\hat{\omega})`
 and the observed log odds ratio :math:`\log(\omega_{\lambda})`,
-averaged across all age groups and all 7 non-baseline risk factor combinations:
+averaged across all age groups and all non-baseline risk factor combinations (7 for ages 7 and
+under, 1 above age 7):
 
 .. math::
 
