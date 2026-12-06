@@ -7,7 +7,7 @@ from scipy import optimize
 import itertools
 from leap.utils import get_data_path
 from leap.data_generation.prevalence_calibration import optimize_prevalence_β_parameters, \
-    compute_asthma_prevalence_λ, get_asthma_prevalence_correction
+    compute_asthma_prevalence_λ
 from leap.data_generation.incidence_calibration import inc_correction_calculator, \
     compute_odds_ratio_difference
 from leap.data_generation.antibiotic_data import get_predicted_abx_data, generate_antibiotic_data
@@ -566,7 +566,6 @@ ResultsPrevalence = TypedDict(
     "ResultsPrevalence", 
     {
         "α": float,
-        "β": list[float] | np.ndarray,
         "ζ_λ": list[float] | np.ndarray,
         "ζ": float
     }
@@ -692,17 +691,13 @@ def calibrate_asthma_prevalence(
     risk_set["calibrated_prev"] = compute_asthma_prevalence_λ(
         asthma_prev_risk_factor_params=asthma_prev_risk_factor_params,
         odds_ratio_target=risk_set["odds_ratio"].to_list(),
-        risk_factor_prob=risk_set["prob"].to_list(),
         β_0=logit(asthma_prev_target)
     )
 
-    prev_correction = -1 * get_asthma_prevalence_correction(
-        asthma_prev_risk_factor_params, risk_set["prob"].to_list()
-    )
+    prev_correction = -1 * asthma_prev_risk_factor_params
 
     return {
         "α": prev_correction,
-        "β": asthma_prev_risk_factor_params,
         "ζ_λ": risk_set["calibrated_prev"].to_list(),
         "ζ": np.dot(risk_set["prob"].to_numpy(), risk_set["calibrated_prev"].to_numpy())
     }

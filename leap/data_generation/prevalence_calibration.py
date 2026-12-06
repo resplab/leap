@@ -10,43 +10,9 @@ pd.options.mode.copy_on_write = True
 logger = get_logger(__name__, 20)
 
 
-def get_asthma_prevalence_correction(
-    asthma_prev_risk_factor_params: list[float],
-    risk_factor_prob: list[float]
-) -> float:
-    r"""Compute the correction term for asthma prevalence.
-
-    .. math::
-
-        \alpha = \sum_{\lambda=1}^{n} p(\lambda) \cdot \beta_{\lambda}
-
-    where:
-
-    * :math:`\alpha` is the correction term for the asthma prevalence
-    * :math:`p(\lambda)` is the prevalence of risk factor level :math:`\lambda`,
-      ``risk_factor_prob[λ]``
-    * :math:`\beta_{\lambda}` is the parameter for risk factor level :math:`\lambda`,
-      ``asthma_prev_risk_factor_params[λ]``
-
-    Args:
-        asthma_prev_risk_factor_params: A vector of parameters for the risk factors, with
-            shape ``(n - 1, 1)``.
-        risk_factor_prob: A vector of the prevalence of the risk factor levels, with shape
-            ``(n, 1)``.
-    
-    Returns:
-        The correction term for asthma prevalence.
-    """
-
-    # prev_correction: correction term for prevalence
-    prev_correction = np.dot(risk_factor_prob[1:], asthma_prev_risk_factor_params)
-    return prev_correction
-
-
 def compute_asthma_prevalence_λ(
-    asthma_prev_risk_factor_params: list[float],
+    asthma_prev_risk_factor_params: float,
     odds_ratio_target: list[float],
-    risk_factor_prob: list[float],
     β_0: float
 ) -> np.ndarray:
     r"""Compute the asthma prevalence based on the risk factors and the parameters provided.
@@ -78,23 +44,18 @@ def compute_asthma_prevalence_λ(
 
     n = len(odds_ratio_target)
 
-    # prev_correction: correction term for prevalence
-    prev_correction = get_asthma_prevalence_correction(
-        asthma_prev_risk_factor_params, risk_factor_prob
-    )
-
     # asthma_prev_λ: asthma prevalence at risk factor level λ
     asthma_prev_λ = logistic.cdf(
         β_0 * np.ones(n) + 
         np.log(odds_ratio_target) - 
-        prev_correction * np.ones(n)
+        asthma_prev_risk_factor_params * np.ones(n)
     )
 
     return asthma_prev_λ
 
 
 def compute_asthma_prevalence(
-    asthma_prev_risk_factor_params: list[float],
+    asthma_prev_risk_factor_params: float,
     odds_ratio_target: list[float],
     risk_factor_prob: list[float],
     β_0: float
@@ -148,7 +109,7 @@ def compute_asthma_prevalence(
 
     # asthma_prev_λ: asthma prevalence at risk factor level λ
     asthma_prev_λ = compute_asthma_prevalence_λ(
-        asthma_prev_risk_factor_params, odds_ratio_target, risk_factor_prob, β_0
+        asthma_prev_risk_factor_params, odds_ratio_target, β_0
     )
 
     # asthma_prev: predicted asthma prevalence
@@ -158,7 +119,7 @@ def compute_asthma_prevalence(
 
 
 def compute_asthma_prevalence_difference(
-    asthma_prev_risk_factor_params: list[float],
+    asthma_prev_risk_factor_params: float,
     odds_ratio_target: list[float],
     risk_factor_prob: list[float],
     β_0: float,
@@ -206,7 +167,7 @@ def optimize_prevalence_β_parameters(
     risk_factor_prob: list[float],
     β_0: float | None = None,
     verbose: bool = False
-) -> list[float]:
+) -> float:
     r"""Calibrate asthma prevalence based on the target prevalence and odds ratios of risk factors.
 
     We want to find the parameters :math:`\beta_{\lambda}` such that the difference between the
@@ -253,8 +214,8 @@ def optimize_prevalence_β_parameters(
     if β_0 is None:
         β_0 = logit(asthma_prev_target)
 
-    # set initial beta parameters to 0
-    asthma_prev_risk_factor_params = np.zeros(len(odds_ratio_target) - 1)
+    # set initial correction term to 0
+    asthma_prev_risk_factor_params = 0.0
 
     res = optimize.minimize(
         fun=compute_asthma_prevalence_difference,
@@ -266,8 +227,8 @@ def optimize_prevalence_β_parameters(
         options={"maxiter": 10000, "disp": verbose}
     )
 
-    # return optimized beta parameters
-    asthma_prev_risk_factor_params = res.x
+    # return optimized correction term
+    asthma_prev_risk_factor_params = res.x[0]
     return asthma_prev_risk_factor_params
 
 

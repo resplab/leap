@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 from leap.data_generation.utils import conv_2x2, ContingencyTable
 from leap.data_generation.prevalence_calibration import optimize_prevalence_β_parameters, \
-    compute_asthma_prevalence_λ, get_asthma_prevalence_correction
+    compute_asthma_prevalence_λ
 from leap.logger import get_logger
 from typing import Tuple, Dict
 from scipy.special import logit
@@ -256,7 +256,6 @@ def inc_correction_calculator(
     asthma_prev_calibrated_past = compute_asthma_prevalence_λ(
         asthma_prev_risk_factor_params=asthma_prev_risk_factor_params_past,
         odds_ratio_target=list(odds_ratio_target_past),
-        risk_factor_prob=list(risk_factor_prob_past),
         β_0=logit(asthma_prev_target_past)
     )
 
@@ -274,15 +273,12 @@ def inc_correction_calculator(
     )
 
     # asthma incidence correction term for the current year
-    asthma_inc_correction = get_asthma_prevalence_correction(
-        asthma_prev_risk_factor_params, risk_factor_prob_past_no_asthma
-    )
+    asthma_inc_correction = asthma_prev_risk_factor_params
 
     # calibrated asthma incidence for the current year
     asthma_inc_calibrated = compute_asthma_prevalence_λ(
         asthma_prev_risk_factor_params=asthma_prev_risk_factor_params,
         odds_ratio_target=risk_set["odds_ratio"].to_list(),
-        risk_factor_prob=list(risk_factor_prob_past_no_asthma),
         β_0=β_0
     )
 
