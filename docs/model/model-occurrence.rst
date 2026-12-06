@@ -894,7 +894,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
    * - :math:`\alpha`
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
-     - per-stratum calibration term; looked up from ``asthma_occurrence_correction.csv`` at runtime
+     - per-stratum correction / calibration term for incidence; looked up from ``asthma_occurrence_correction.csv`` at runtime
 
 
 .. info:: Math: Prevalence Formula
@@ -912,20 +912,10 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
     &= \sigma\left(\beta_{\phi} + \log(\omega(f = f_{\lambda},  d = d_{\lambda})) - \alpha\right) \\
     &= \sigma\left(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha\right)
 
-  where:
-
-  .. list-table::
-    :widths: 25 75
-    :header-rows: 1
-
-    * - Variable
-      - Description
-    * - :math:`\sigma(x) = \frac{1}{1 + e^{-x}}`
-      - the logistic function
-    * - :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})`
-      - determined by the output of :ref:`Model 1 <occurrence-model-1>`
-    * - :math:`\alpha`
-      - the correction / calibration term for either the incidence or prevalence
+  where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
+  :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
+  :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})` is determined by the output of 
+  :ref:`Model 1 <occurrence-model-1>`.
 
 
 Age-dependent Odds Ratios for Prevalence
@@ -1149,33 +1139,28 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
    * - :math:`\alpha`
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
-     - per-stratum calibration term; looked up from ``asthma_occurrence_correction.csv`` at runtime
+     - per-stratum correction / calibration term for prevalence; looked up from ``asthma_occurrence_correction.csv`` at runtime
 
 
 .. info:: Math: Incidence Formula
   :collapsible:
 
-  We can now define our formula for the calibration model:
+  Solving for :math:`\varphi^{(i)}_{\lambda}`:
 
   .. math::
 
-    \varphi_{\lambda}^{(i)} = \sigma\left(\beta_{\phi} + \log(\omega_{\lambda}^{(i)}) - \alpha\right)
+    \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)}) + \log(\omega(f = f_{\lambda})) 
+    + \log(\omega(d = d_{\lambda})) - \alpha \\
+    \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)}) + \log(\omega(f = f_{\lambda})) 
+    + \log(\omega(d = d_{\lambda})) - \alpha\right) \\
+    \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi} + \log(\omega(f = f_{\lambda}) \cdot \omega(d = d_{\lambda})) - \alpha\right) \\
+    &= \sigma\left(\beta_{\phi} + \log(\omega(f = f_{\lambda},  d = d_{\lambda})) - \alpha\right) \\
+    &= \sigma\left(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha\right)
 
-  where:
-
-  .. list-table::
-    :widths: 25 75
-    :header-rows: 1
-
-    * - Variable
-      - Description
-    * - :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})`
-      - determined by the output of the first model
-    * - :math:`\sigma(x)`
-      - the logistic function
-    * - :math:`\alpha`
-      - the correction / calibration term for either the incidence or prevalence
-
+  where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
+  :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
+  :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})` is determined by the output of 
+  :ref:`Model 1 <occurrence-model-1>`.
 
 .. _optimizing-beta-parameters:
 
