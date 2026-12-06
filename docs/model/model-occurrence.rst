@@ -924,7 +924,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
       - the logistic function
     * - :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})`
       - determined by the output of :ref:`Model 1 <occurrence-model-1>`
-    * - :math:`\alpha = \sum_{\lambda=1}^{n} p(\lambda) \cdot \beta_{\lambda}`
+    * - :math:`\alpha`
       - the correction / calibration term for either the incidence or prevalence
 
 
@@ -1077,7 +1077,7 @@ prior to runtime:
     * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda}^{(i)}`
       - predicted asthma prevalence for the model. We want this to be as close as
         possible to :math:`\phi^{(i)}`.
-    * - :math:`\alpha = \sum_{\lambda=1}^{n} p(\lambda) \cdot \beta_{\lambda}`
+    * - :math:`\alpha`
       - correction term for asthma prevalence
 
 
@@ -1173,7 +1173,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
       - determined by the output of the first model
     * - :math:`\sigma(x)`
       - the logistic function
-    * - :math:`\alpha = \sum_{\lambda=1}^{n} p(\lambda) \cdot \beta_{\lambda}`
+    * - :math:`\alpha`
       - the correction / calibration term for either the incidence or prevalence
 
 
@@ -1698,7 +1698,7 @@ asthma-free agents are included because incidence counts new diagnoses only.
       - determined by the output of the first model
     * - :math:`\phi^{(i)}(t)`
       - defined above; the predicted incidence from the first model
-    * - :math:`\alpha = \sum_{\lambda=1}^{n} p(\lambda, A = 0 \mid t-1) \cdot \beta_{\lambda}`
+    * - :math:`\alpha`
       - the correction / calibration term for the incidence
     * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda, A = 0 \mid t-1) \varphi_{\lambda}^{(i)}`
       - predicted asthma incidence for the model. We want this to be as close as
