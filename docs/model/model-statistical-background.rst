@@ -10,6 +10,23 @@ This page provides background on the statistical models and methods used in LEAP
    :local:
    :depth: 2
 
+
+.. _common-functions-math:
+
+Common Functions and Notation
+==============================
+
+The following functions and notation are commonly used throughout the statistical models in LEAP:
+
+.. math::
+
+    :anchor:`logistic` \sigma(x) = \dfrac{1}{1 + e^{-x}}  \quad \text{(logistic function)}
+
+
+.. math::
+
+    :anchor:`logit` \sigma^{-1}(x) = \log\left(\dfrac{x}{1-x}\right)  \quad \text{(logit function)}
+
 .. _generalized-linear-models:
 
 Generalized Linear Models
