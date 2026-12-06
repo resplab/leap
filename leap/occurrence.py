@@ -170,7 +170,7 @@ class Occurrence:
         )[[occurrence_type, "correction"]].values[0]
 
         p = expit(
-            logit(β_eta) + np.log(odds_ratio_fhx) + np.log(odds_ratio_abx) + α
+            logit(β_eta) + np.log(odds_ratio_fhx) + np.log(odds_ratio_abx) - α
         )
         return p
 
