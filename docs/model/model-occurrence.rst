@@ -512,9 +512,13 @@ This is done in two phases:
             coefficient :math:`\beta_{\text{abx,dose}}` in the incidence odds ratio equations are inherited
             directly from the prevalence values and held fixed — only the age slopes
             :math:`\beta_{\text{fhx,age}}` and :math:`\beta_{\text{abx,age}}` are free to vary; and
-            the prevalence and incidence odds ratio equations are equal at age 3, which is guaranteed by the
-            shared intercepts. The optimiser is initialised from the prevalence slope values and finds
-            the age slopes that simultaneously satisfy two conditions: 
+            the prevalence and incidence family history odds ratios are equal at age 3. This second
+            assumption is guaranteed because both family history equations share the beta coefficient
+            :math:`\beta_{\text{fhx,0}}`, and the family history age term is zero at age 3. The
+            antibiotic age term is not zero at age 3, so the prevalence and incidence antibiotic odds
+            ratios are not equal there. The optimiser is initialised from the
+            prevalence beta coefficients and finds the age coefficients that simultaneously satisfy two
+            conditions: 
 
             (i) the average incidence across risk factor combinations :math:`\lambda`, weighted
                 by their population proportions :math:`\text{prop}(\lambda)` within each
@@ -1175,8 +1179,12 @@ assumptions:
 * The intercept :math:`\beta_0` and antibiotic dose coefficient :math:`\beta_{\text{abx,dose}}`
   in the incidence odds ratio equations are **inherited from prevalence** and held fixed. Only the age
   slopes :math:`\beta_{\text{fhx,age}}` and :math:`\beta_{\text{abx,age}}` are free to vary.
-* The prevalence and incidence odds ratio equations are **equal at age 3**, which is guaranteed by
-  sharing the same intercept.
+* The prevalence and incidence family history odds ratios are **equal at age 3**. This is
+  guaranteed because both family history equations share the beta coefficient
+  :math:`\beta_{\text{fhx,0}}`, and the family history age term is zero at age 3. It does not
+  hold for antibiotics: the antibiotic age term is not zero at age 3, so the prevalence and
+  incidence antibiotic odds ratios differ there whenever the two equations have different beta
+  coefficients :math:`\beta_{\text{abx,age}}`.
 
 The optimiser is initialised from the corresponding prevalence slope values and must
 simultaneously satisfy two conditions:
