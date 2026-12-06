@@ -1318,7 +1318,7 @@ marginal totals:
 
     b_0 &= n_1 - a_0 \\
     c_0 &= n_2 - a_0 \\
-    d_0 &= n - n_1 - n_2 - a_0  
+    d_0 &= n - n_1 - n_2 + a_0
 
 
 Existing Diagnoses: Reassessment at t=1
