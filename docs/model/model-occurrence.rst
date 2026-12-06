@@ -965,7 +965,7 @@ as an explicit covariate.
      - :math:`1.826`
      - constant coefficient from :cite:`lee2024`
    * - :math:`\beta_{\text{abx}_\text{age}}`
-     - :math:`0.225`
+     - :math:`-0.225`
      - constant coefficient from :cite:`lee2024`
    * - :math:`\beta_{\text{abx}_\text{dose}}`
      - :math:`0.053`
