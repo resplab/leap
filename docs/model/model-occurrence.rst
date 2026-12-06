@@ -1603,10 +1603,10 @@ Optimization
 ~~~~~~~~~~~~~
 
 We want to find the age-dependent coefficients (:math:`\beta_{\lambda, \text{age}}`) 
-that minimize the mean absolute difference between the predicted log odds ratio :math:`\log(\hat{\omega})`
-and the observed log odds ratio :math:`\log(\omega_{\lambda})`,
-averaged across all age groups and all non-baseline risk factor combinations (7 for ages 7 and
-under, 1 above age 7):
+that minimize the absolute difference between the predicted log odds ratio :math:`\log(\hat{\omega})`
+and the observed log odds ratio :math:`\log(\omega_{\lambda})`, summed over the non-baseline risk
+factor combinations (7 for ages 7 and under, 1 above age 7) and averaged over the :math:`N`
+(age, sex, timepoint) strata:
 
 .. math::
 
