@@ -1089,7 +1089,7 @@ individual agent is:
 .. math::
 
     \texttip{\varphi_{\text{inc}}^{(i)}}{predicted incidence for individual agent} 
-    = \sum_{\lambda} \texttip{p(\lambda \mid A = 0, t-1)}{proportion of agents without asthma at the previous timepoint who have risk factor combination :math:`\lambda`} 
+    = \sum_{\lambda} \texttip{p(\lambda \mid A = 0, t-1)}{probability that an agent without asthma at the previous timepoint has risk factor combination :math:`\lambda`} 
     \texttip{\varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`}
 
 
@@ -1123,7 +1123,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
    * - :math:`p(\lambda \mid A = 0, t-1)`
      - probability :math:`\in [0, 1]`
      - Input
-     - the proportion of agents without asthma at the previous timepoint who have the risk factor
+     - the probability that an agent without asthma at the previous timepoint has the risk factor
        combination indexed by :math:`\lambda`
    * - :math:`\varphi_{\lambda}^{(i)}`
      - probability :math:`\in [0, 1]`
@@ -1641,8 +1641,8 @@ difference between the population-weighted average asthma incidence :math:`\varp
   \varphi_{\text{inc}}(t) = \sum_{\lambda} p(\lambda \mid A = 0, t-1)
     \cdot \varphi_{\text{inc}, \lambda}(t)
 
-where :math:`p(\lambda \mid A = 0, t-1)` is the proportion of asthma-free agents at
-:math:`t-1` who have risk factor combination :math:`\lambda`. Only
+where :math:`p(\lambda \mid A = 0, t-1)` is the probability that an agent who was
+asthma-free at :math:`t-1` has risk factor combination :math:`\lambda`. Only
 asthma-free agents are included because incidence counts new diagnoses only.
 
 
@@ -1659,8 +1659,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
     \varphi_{\text{prev}}(t-1) &= \sum_{\lambda=0}^{n} p(\lambda, t-1) \varphi_{\text{prev}, \lambda}(t-1) \\
     &= \sum_{\lambda=0}^{n} p(\lambda, t-1) \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
 
-  Now, what we want to find is the proportion of each risk factor combination within the
-  population without asthma, :math:`p(\lambda \mid A = 0, t-1)`. We start from the joint
+  Now, what we want to find is the probability of each risk factor combination given that
+  the agent did not have asthma, :math:`p(\lambda \mid A = 0, t-1)`. We start from the joint
   probability:
 
   .. math::
@@ -1679,8 +1679,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
 
     p(\lambda, A = 0 \mid t-1) = (1 - \varphi_{\text{prev}, \lambda}(t-1)) \cdot p(\lambda, t-1)
 
-  Dividing by the total proportion of the population without asthma gives the proportion of each
-  risk factor combination within that population:
+  Dividing by the total probability of not having asthma gives the probability of each
+  risk factor combination given no asthma:
 
   .. math::
 
@@ -1716,7 +1716,7 @@ asthma-free agents are included because incidence counts new diagnoses only.
       - the predicted asthma incidence from the model for the risk factor combination
         indexed by :math:`\lambda`
     * - :math:`p(\lambda \mid A = 0, t-1)`
-      - the proportion of people without asthma at time :math:`t-1` who have the risk factor
+      - the probability that a person without asthma at time :math:`t-1` has the risk factor
         combination indexed by :math:`\lambda`
 
 
