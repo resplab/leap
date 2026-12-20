@@ -1097,11 +1097,11 @@ individual agent is:
     \texttip{\varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`}
 
 
-where :math:`\varphi_{\lambda}^{(i)}` is given by:
+where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
 
 .. math::
 
-  \text{logit}(\texttip{\varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`})
+  \text{logit}(\texttip{:anchor:`varphi-inc-lambda` \varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`})
   = \text{logit}(\texttip{\phi_{\text{inc}}^{(i)}}{
     predicted incidence from :ref:`Model 1 <occurrence-model-1>` for individual agent
   }) 
@@ -1129,7 +1129,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
      - Input
      - the probability that an agent without asthma at the previous timepoint has the risk factor
        combination indexed by :math:`\lambda`
-   * - :math:`\varphi_{\lambda}^{(i)}`
+   * - :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>`
      - probability :math:`\in [0, 1]`
      - Intermediate
      - the predicted asthma incidence from the model for the risk factor combination indexed by :math:`\lambda`
@@ -1155,7 +1155,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
 .. info:: Math: Incidence Formula
   :collapsible:
 
-  Solving for :math:`\varphi^{(i)}_{\lambda}`:
+  Solving for :mref:`\varphi^{(i)}_{\lambda} <varphi-inc-lambda>`:
 
   .. math::
 
@@ -1451,8 +1451,8 @@ New Diagnoses at t=1
 
 This table tracks what happens at :math:`t=1` to the :math:`b_0 + d_0` people who were
 asthma-free at :math:`t=0`. Each person may receive a new diagnosis based on their
-incidence probability: :math:`\varphi_{\text{inc},\lambda}` for those with risk factor
-:math:`\lambda`, and :math:`\varphi_{\text{inc},0}` for those with no risk factors.
+incidence probability: :mref:`\varphi_{\text{inc},\lambda} <varphi-inc-lambda>` for those with
+risk factor :math:`\lambda`, and :math:`\varphi_{\text{inc},0}` for those with no risk factors.
 
 .. raw:: html
 
@@ -1726,7 +1726,7 @@ asthma-free agents are included because incidence counts new diagnoses only.
         \varphi_{\lambda}^{(i)}`
       - predicted asthma incidence for the model. We want this to be as close as
         possible to :math:`\phi^{(i)}`.
-    * - :math:`\varphi_{\lambda}^{(i)}`
+    * - :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>`
       - the predicted asthma incidence from the model for the risk factor combination
         indexed by :math:`\lambda`
     * - :math:`p(\lambda \mid A = 0, t-1)`
