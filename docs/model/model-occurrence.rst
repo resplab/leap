@@ -1733,6 +1733,7 @@ same file as the :ref:`Model 1 <occurrence-model-1>` predictions, with one colum
 :math:`\alpha` values for incidence and one for prevalence. The simulation looks up the
 prediction and the correction together for each agent at each timepoint of life.
 
+
 .. list-table::
    :widths: 20 15 65
    :header-rows: 1
