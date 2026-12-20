@@ -569,7 +569,7 @@ targets through the calibration steps to the personalised probabilities used at 
             $$\varphi_{\text{prev}} = \sum_{\lambda} p(\lambda) \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha) $$"]
             S2["<b>Step 2 — Incidence β_age Estimation</b><br/>optimise $$\quad \beta_{fhx_{age}}, \beta_{abx_{age}}$$"]
             S3["<b>Step 3 — Incidence Calibration</b><br/>
-            $$\varphi_{\text{inc}} = \sum_\lambda p(\lambda) \cdot \varphi_{\text{inc},\lambda}$$"]
+            $$\varphi_{\text{inc}} = \sum_\lambda p(\lambda \mid A = 0, t-1) \cdot \varphi_{\text{inc},\lambda}$$"]
             S1 -->|"calibrated prevalence at age $$~ t-1$$"| S2
             S2 -->|"$$\beta_{fhx_{age}}, \beta_{abx_{age}}$$"| S3
         end
@@ -1089,7 +1089,7 @@ individual agent is:
 .. math::
 
     \texttip{\varphi_{\text{inc}}^{(i)}}{predicted incidence for individual agent} 
-    = \sum_{\lambda} \texttip{p(\lambda)}{probability of risk factor combination :math:`\lambda`} 
+    = \sum_{\lambda} \texttip{p(\lambda \mid A = 0, t-1)}{proportion of agents without asthma at the previous timepoint who have risk factor combination :math:`\lambda`} 
     \texttip{\varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`}
 
 
@@ -1120,10 +1120,11 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
      - Output
      - predicted asthma incidence for an individual agent; we want this to be as close as
        possible to the incidence from :ref:`Model 1 <occurrence-model-1>`, :mref:`\phi_{\text{inc}} <phi-inc>`.
-   * - :math:`p(\lambda)`
+   * - :math:`p(\lambda \mid A = 0, t-1)`
      - probability :math:`\in [0, 1]`
      - Input
-     - the probability of the risk factor combination indexed by :math:`\lambda`
+     - the proportion of agents without asthma at the previous timepoint who have the risk factor
+       combination indexed by :math:`\lambda`
    * - :math:`\varphi_{\lambda}^{(i)}`
      - probability :math:`\in [0, 1]`
      - Intermediate
@@ -1637,11 +1638,11 @@ difference between the population-weighted average asthma incidence :math:`\varp
 
 .. math::
 
-  \varphi_{\text{inc}}(t) = \sum_{\lambda} p(\lambda, A = 0 \mid t-1)
+  \varphi_{\text{inc}}(t) = \sum_{\lambda} p(\lambda \mid A = 0, t-1)
     \cdot \varphi_{\text{inc}, \lambda}(t)
 
-where :math:`p(\lambda, A = 0 \mid t-1)` is the proportion of the population who
-are asthma-free at :math:`t-1` and have risk factor combination :math:`\lambda`. Only
+where :math:`p(\lambda \mid A = 0, t-1)` is the proportion of asthma-free agents at
+:math:`t-1` who have risk factor combination :math:`\lambda`. Only
 asthma-free agents are included because incidence counts new diagnoses only.
 
 
@@ -1658,8 +1659,9 @@ asthma-free agents are included because incidence counts new diagnoses only.
     \varphi_{\text{prev}}(t-1) &= \sum_{\lambda=0}^{n} p(\lambda, t-1) \varphi_{\text{prev}, \lambda}(t-1) \\
     &= \sum_{\lambda=0}^{n} p(\lambda, t-1) \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
 
-  Now, what we want to find is the joint probability of each risk factor combination,
-  :math:`p(\lambda, A = 0 \mid t-1)`, for the population without asthma.
+  Now, what we want to find is the proportion of each risk factor combination within the
+  population without asthma, :math:`p(\lambda \mid A = 0, t-1)`. We start from the joint
+  probability:
 
   .. math::
 
@@ -1677,13 +1679,20 @@ asthma-free agents are included because incidence counts new diagnoses only.
 
     p(\lambda, A = 0 \mid t-1) = (1 - \varphi_{\text{prev}, \lambda}(t-1)) \cdot p(\lambda, t-1)
 
+  Dividing by the total proportion of the population without asthma gives the proportion of each
+  risk factor combination within that population:
+
+  .. math::
+
+    p(\lambda \mid A = 0, t-1) = \dfrac{p(\lambda, A = 0 \mid t-1)}{\sum_{\kappa=0}^{n} p(\kappa, A = 0 \mid t-1)}
+
 
   Next, we find the calibrated asthma incidence for the current timepoint:
 
   .. math::
 
-    \varphi_{\text{inc}}(t) &= \sum_{\lambda=0}^{n} p(\lambda, A = 0 \mid t-1) \varphi_{\text{inc}, \lambda}(t) \\
-    &= \sum_{\lambda=0}^{n} p(\lambda, A = 0 \mid t-1) \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
+    \varphi_{\text{inc}}(t) &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1) \varphi_{\text{inc}, \lambda}(t) \\
+    &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1) \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
 
 
   where we recall that:
@@ -1700,15 +1709,15 @@ asthma-free agents are included because incidence counts new diagnoses only.
       - defined above; the predicted incidence from the first model
     * - :math:`\alpha`
       - the correction / calibration term for the incidence
-    * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda, A = 0 \mid t-1) \varphi_{\lambda}^{(i)}`
+    * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1) \varphi_{\lambda}^{(i)}`
       - predicted asthma incidence for the model. We want this to be as close as
         possible to :math:`\phi^{(i)}`.
     * - :math:`\varphi_{\lambda}^{(i)}`
       - the predicted asthma incidence from the model for the risk factor combination
         indexed by :math:`\lambda`
-    * - :math:`p(\lambda, A = 0 \mid t-1)`
-      - the joint probability of the risk factor combination indexed by :math:`\lambda`, for a
-        person who did not have asthma at time :math:`t-1`
+    * - :math:`p(\lambda \mid A = 0, t-1)`
+      - the proportion of people without asthma at time :math:`t-1` who have the risk factor
+        combination indexed by :math:`\lambda`
 
 
 .. _occurrence-model-2-processed-data:
