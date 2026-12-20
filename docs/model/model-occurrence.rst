@@ -834,15 +834,18 @@ Prevalence
 Applying individual risk factor odds ratios directly to the :ref:`Model 1 <occurrence-model-1>` log-odds would shift the
 population-weighted average probability away from the target :mref:`\phi_{\text{prev}} <phi-prev>`. The calibration
 term :math:`\alpha` corrects for this: it is a single scalar per (age, sex, timepoint) stratum that
-shifts the baseline log-odds so that the population-weighted average of :math:`\varphi_{\text{prev}}`
-across all 8 risk factor combinations matches :mref:`\phi_{\text{prev}} <phi-prev>`. It plays the same role as an
-intercept correction in a regression model.
+shifts the baseline log-odds so that the population-weighted average of
+:mref:`\varphi_{\text{prev}} <varphi-prev>` across all 8 risk factor combinations matches
+:mref:`\phi_{\text{prev}} <phi-prev>`. It plays the same role as an intercept correction in a
+regression model.
 
 The predicted prevalence for an individual agent is:
 
 .. math::
 
-    \texttip{\varphi_{\text{prev}}^{(i)}}{predicted prevalence for individual agent} 
+    \texttip{:anchor:`varphi-prev` \varphi_{\text{prev}}^{(i)}}{
+      predicted prevalence for individual agent
+    } 
     = \sum_{\lambda} \texttip{p(\lambda)}{probability of risk factor combination :math:`\lambda`} 
     \texttip{\varphi_{\lambda}^{(i)}}{predicted prevalence for risk factor combination :math:`\lambda`}
 
@@ -871,7 +874,7 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
      - Domain
      - Role
      - Description
-   * - :math:`\varphi_{\text{prev}}^{(i)}`
+   * - :mref:`\varphi_{\text{prev}}^{(i)} <varphi-prev>`
      - probability :math:`\in [0, 1]`
      - Output
      - predicted asthma prevalence for an individual agent; we want this to be as close as
@@ -1040,11 +1043,11 @@ The only quantity calibrated for prevalence is the correction term :math:`\alpha
 population-weighted average onto the :ref:`Model 1 <occurrence-model-1>` target
 :mref:`\phi_{\text{prev}}^{(i)} <phi-prev>`.
 We want to find a correction term :math:`\alpha` such that the predicted population-weighted
-average asthma prevalence :math:`\varphi` is as close as possible to the target asthma prevalence
-:math:`\phi` from :ref:`Model 1 <occurrence-model-1>`. To do this,
+average asthma prevalence :mref:`\varphi_{\text{prev}} <varphi-prev>` is as close as possible to
+the target asthma prevalence :math:`\phi` from :ref:`Model 1 <occurrence-model-1>`. To do this,
 we use the ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to minimize the absolute
-difference between :math:`\varphi` and :math:`\phi`. The correction term :math:`\alpha` is solved once,
-prior to runtime:
+difference between :mref:`\varphi_{\text{prev}} <varphi-prev>` and :math:`\phi`. The correction
+term :math:`\alpha` is solved once, prior to runtime:
 
 .. math::
 
