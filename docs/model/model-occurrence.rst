@@ -512,13 +512,13 @@ This is done in two phases:
             coefficient :math:`\beta_{\text{abx,dose}}` in the incidence odds ratio equations are inherited
             directly from the prevalence values and held fixed — only the age slopes
             :math:`\beta_{\text{fhx,age}}` and :math:`\beta_{\text{abx,age}}` are free to vary; and
-            the prevalence and incidence family history odds ratios are equal at age 3. This second
-            assumption is guaranteed because both family history equations share the beta coefficient
-            :math:`\beta_{\text{fhx,0}}`, and the family history age term is zero at age 3. The
-            antibiotic age term is not zero at age 3, so the prevalence and incidence antibiotic odds
-            ratios are not equal there. The optimiser is initialised from the
-            prevalence beta coefficients and finds the age coefficients that simultaneously satisfy two
-            conditions: 
+            the prevalence and incidence family history odds ratios are equal at age 3. This
+            second assumption is guaranteed because both family history equations share the beta
+            coefficient :math:`\beta_{\text{fhx,0}}`, and the family history age term is zero at
+            age 3. The antibiotic age term is not zero at age 3, so the prevalence and incidence
+            antibiotic odds ratios are not equal there. The optimiser is initialised from the
+            prevalence beta coefficients and finds the age coefficients that simultaneously
+            satisfy two conditions: 
 
             (i) the average incidence across risk factor combinations :math:`\lambda`, weighted
                 by the probability :math:`p(\lambda \mid A = 0, t-1)` that an agent without asthma
@@ -1090,7 +1090,10 @@ individual agent is:
 .. math::
 
     \texttip{\varphi_{\text{inc}}^{(i)}}{predicted incidence for individual agent} 
-    = \sum_{\lambda} \texttip{p(\lambda \mid A = 0, t-1)}{probability that an agent without asthma at the previous timepoint has risk factor combination :math:`\lambda`} 
+    = \sum_{\lambda} \texttip{p(\lambda \mid A = 0, t-1)}{
+      probability that an agent without asthma at the previous timepoint has risk factor
+      combination :math:`\lambda`
+    } 
     \texttip{\varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`}
 
 
@@ -1616,10 +1619,10 @@ Optimization
 ~~~~~~~~~~~~~
 
 We want to find the age-dependent coefficients (:math:`\beta_{\lambda, \text{age}}`) 
-that minimize the absolute difference between the predicted log odds ratio :math:`\log(\hat{\omega})`
-and the observed log odds ratio :math:`\log(\omega_{\lambda})`, summed over the non-baseline risk
-factor combinations (7 for ages 7 and under, 1 above age 7) and averaged over the :math:`N`
-(age, sex, timepoint) strata:
+that minimize the absolute difference between the predicted log odds ratio
+:math:`\log(\hat{\omega})` and the observed log odds ratio :math:`\log(\omega_{\lambda})`, summed
+over the non-baseline risk factor combinations (7 for ages 7 and under, 1 above age 7) and
+averaged over the :math:`N` (age, sex, timepoint) strata:
 
 .. math::
 
@@ -1687,15 +1690,21 @@ asthma-free agents are included because incidence counts new diagnoses only.
 
   .. math::
 
-    p(\lambda \mid A = 0, t-1) = \dfrac{p(\lambda, A = 0 \mid t-1)}{\sum_{\kappa=0}^{n} p(\kappa, A = 0 \mid t-1)}
+    p(\lambda \mid A = 0, t-1) = \dfrac{
+      p(\lambda, A = 0 \mid t-1)
+    }{
+      \sum_{\kappa=0}^{n} p(\kappa, A = 0 \mid t-1)
+    }
 
 
   Next, we find the calibrated asthma incidence for the current timepoint:
 
   .. math::
 
-    \varphi_{\text{inc}}(t) &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1) \varphi_{\text{inc}, \lambda}(t) \\
-    &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1) \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
+    \varphi_{\text{inc}}(t) &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
+      \varphi_{\text{inc}, \lambda}(t) \\
+    &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
+      \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
 
 
   where we recall that:
@@ -1712,7 +1721,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
       - defined above; the predicted incidence from the first model
     * - :math:`\alpha`
       - the correction / calibration term for the incidence
-    * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1) \varphi_{\lambda}^{(i)}`
+    * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
+        \varphi_{\lambda}^{(i)}`
       - predicted asthma incidence for the model. We want this to be as close as
         possible to :math:`\phi^{(i)}`.
     * - :math:`\varphi_{\lambda}^{(i)}`
