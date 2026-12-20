@@ -847,11 +847,13 @@ The predicted prevalence for an individual agent is:
     \texttip{\varphi_{\lambda}^{(i)}}{predicted prevalence for risk factor combination :math:`\lambda`}
 
 
-where :math:`\varphi_{\lambda}^{(i)}` is given by:
+where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
 
 .. math::
 
-  \text{logit}(\texttip{\varphi_{\lambda}^{(i)}}{predicted prevalence for risk factor combination :math:`\lambda`})
+  \text{logit}(\texttip{:anchor:`varphi-prev-lambda` \varphi_{\lambda}^{(i)}}{
+    predicted prevalence for risk factor combination :math:`\lambda`
+  })
   = \text{logit}(\texttip{\phi_{\text{prev}}^{(i)}}{
     predicted prevalence from :ref:`Model 1 <occurrence-model-1>` for individual agent
   }) 
@@ -878,7 +880,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
      - probability :math:`\in [0, 1]`
      - Input
      - the probability of the risk factor combination indexed by :math:`\lambda`
-   * - :math:`\varphi_{\lambda}^{(i)}`
+   * - :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>`
      - probability :math:`\in [0, 1]`
      - Intermediate
      - the predicted asthma incidence or prevalence from the model for the risk factor combination
@@ -906,7 +908,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
 .. info:: Math: Prevalence Formula
   :collapsible:
 
-  Solving for :math:`\varphi^{(i)}_{\lambda}`:
+  Solving for :mref:`\varphi^{(i)}_{\lambda} <varphi-prev-lambda>`:
 
   .. math::
 
@@ -1067,7 +1069,7 @@ prior to runtime:
       - the probability of the risk factor combination indexed by :math:`\lambda`
     * - :math:`\phi^{(i)}`
       - predicted asthma prevalence from the first model
-    * - :math:`\varphi_{\lambda}^{(i)}`
+    * - :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>`
       - predicted asthma prevalence from the model for the risk factor combination
         indexed by :math:`\lambda`
     * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda}^{(i)}`
