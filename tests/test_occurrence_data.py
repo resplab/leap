@@ -13,6 +13,14 @@ from leap.utils import TimeDelta, date_range, get_time_delta_tag, get_data_path
 logger = get_logger(__name__)
 logger.setLevel("INFO")
 
+def has_private_data() -> bool:
+    try:
+        get_data_path("original_data/private/asthma_inc_prev.csv")
+        return True
+    except FileNotFoundError:
+        return False
+
+
 
 @pytest.fixture
 def df_asthma():
@@ -31,6 +39,10 @@ def df_asthma():
     return df_asthma
 
 
+@pytest.mark.skipif(
+    not has_private_data(),
+    reason="needs private data which is not in the repository"
+)
 @pytest.mark.parametrize(
     "min_timepoint",
     [
