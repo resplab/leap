@@ -406,57 +406,30 @@ The processed data produced by this model is stored in ``asthma_occurrence_predi
 simulation's time step — e.g. ``time_delta_365`` for yearly intervals). The data contains predicted asthma incidence and
 prevalence at 1-year age intervals, for each timepoint and sex. The variables are:
 
-.. raw:: html
+.. list-table::
+   :widths: 20 15 65
+   :header-rows: 1
 
-  <table class="table">
-    <thead>
-      <tr>
-          <th>Column</th>
-          <th>Type</th>
-          <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code class="notranslate">timepoint</code></td>
-        <td><code class="notranslate">datetime</code></td>
-        <td>
-          The start of the time interval, e.g. <code>2024-01-01</code>
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">sex</code></td>
-        <td><code class="notranslate">str</code></td>
-        <td>
-          <code class="notranslate">"F"</code> = Female,
-          <code class="notranslate">"M"</code> = Male
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">age</code></td>
-        <td><code class="notranslate">int</code></td>
-        <td>
-          Age in years
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">incidence</code></td>
-        <td><code class="notranslate">float</code></td>
-        <td>
-          Predicted asthma incidence for the given time interval, age, and sex.
-          Used as \(\phi_{\text{inc}}\) in <a href="#occurrence-model-2">Model 2</a>.
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">prevalence</code></td>
-        <td><code class="notranslate">float</code></td>
-        <td>
-          Predicted asthma prevalence for the given time interval, age, and sex.
-          Used as \(\phi_{\text{prev}}\) in <a href="#occurrence-model-2">Model 2</a>.
-        </td>
-      </tr>
-    </tbody>
-  </table>
+   * - Column
+     - Type
+     - Description
+   * - ``timepoint``
+     - ``datetime``
+     - The start of the time interval, e.g. ``2024-01-01``
+   * - ``sex``
+     - ``str``
+     - ``"F"`` = Female, ``"M"`` = Male
+   * - ``age``
+     - ``int``
+     - Age in years
+   * - ``incidence``
+     - ``float``
+     - Predicted asthma incidence for the given time interval, age, and sex. Used as
+       :mref:`\phi_{\text{inc}} <phi-inc>` in :ref:`Model 2 <occurrence-model-2>`.
+   * - ``prevalence``
+     - ``float``
+     - Predicted asthma prevalence for the given time interval, age, and sex. Used as
+       :mref:`\phi_{\text{prev}} <phi-prev>` in :ref:`Model 2 <occurrence-model-2>`.
 
 
 .. _occurrence-model-2:
@@ -1753,50 +1726,12 @@ same file as the :ref:`Model 1 <occurrence-model-1>` predictions, with one colum
 :math:`\alpha` values for incidence and one for prevalence. The simulation looks up the
 prediction and the correction together for each agent at each timepoint of life.
 
-.. raw:: html
+.. list-table::
+   :widths: 20 15 65
+   :header-rows: 1
 
-  <table class="table">
-    <thead>
-      <tr>
-          <th>Column</th>
-          <th>Type</th>
-          <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code class="notranslate">timepoint</code></td>
-        <td><code class="notranslate">datetime</code></td>
-        <td>The timepoint of the prediction, e.g. <code>2024-01-01</code></td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">sex</code></td>
-        <td><code class="notranslate">str</code></td>
-        <td>
-          <code class="notranslate">"F"</code> = Female,
-          <code class="notranslate">"M"</code> = Male
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">age</code></td>
-        <td><code class="notranslate">int</code></td>
-        <td>Age in years</td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">incidence</code></td>
-        <td><code class="notranslate">float</code></td>
-        <td>
-          The calibration term \(\alpha\) for this stratum. Subtracted from the log-odds
-          in the simulation to ensure the population-weighted average probability matches
-          \(\phi_{\text{prev}}\) or \(\phi_{\text{inc}}\) from <a href="#occurrence-model-1">Model 1</a>.
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">prevalence</code></td>
-        <td><code class="notranslate">float</code></td>
-        <td>
-          The predicted asthma prevalence from <a href="#occurrence-model-1">Model 1</a>
-        </td>
+
+
       </tr>
       <tr>
         <td><code class="notranslate">alpha_incidence</code></td>
@@ -1818,3 +1753,31 @@ prediction and the correction together for each agent at each timepoint of life.
       </tr>
     </tbody>
   </table>
+   * - Column
+     - Type
+     - Description
+   * - ``timepoint``
+     - ``datetime``
+     - The timepoint of the prediction, e.g. ``2024-01-01``
+   * - ``sex``
+     - ``str``
+     - ``"F"`` = Female, ``"M"`` = Male
+   * - ``age``
+     - ``int``
+     - Age in years
+   * - ``incidence``
+     - ``float``
+     - The predicted asthma incidence from <a href="#occurrence-model-1">Model 1</a>
+   * - ``prevalence``
+     - ``float``
+     - The predicted asthma prevalence from <a href="#occurrence-model-1">Model 1</a>
+   * - ``alpha_incidence``
+     - ``float``
+     - The incidence calibration term :math:`\alpha` for this stratum. Subtracted from the log-odds in the
+       simulation to ensure the population-weighted average probability matches
+       :mref:`\phi_{\text{inc}} <phi-inc>` from :ref:`Model 1 <occurrence-model-1>`.
+   * - ``alpha_prevalence``
+     - ``float``
+     - The prevalence calibration term :math:`\alpha` for this stratum. Subtracted from the log-odds in the
+       simulation to ensure the population-weighted average probability matches
+       :mref:`\phi_{\text{prev}} <phi-prev>` from :ref:`Model 1 <occurrence-model-1>`.
