@@ -1089,7 +1089,7 @@ individual agent is:
 
 .. math::
 
-    \texttip{\varphi_{\text{inc}}^{(i)}}{predicted incidence for individual agent} 
+    \texttip{:anchor:`varphi-inc` \varphi_{\text{inc}}^{(i)}}{predicted incidence for individual agent} 
     = \sum_{\lambda} \texttip{p(\lambda \mid A = 0, t-1)}{
       probability that an agent without asthma at the previous timepoint has risk factor
       combination :math:`\lambda`
@@ -1119,7 +1119,7 @@ where :math:`\varphi_{\lambda}^{(i)}` is given by:
      - Domain
      - Role
      - Description
-   * - :math:`\varphi_{\text{inc}}^{(i)}`
+   * - :mref:`\varphi_{\text{inc}}^{(i)} <varphi-inc>`
      - probability :math:`\in [0, 1]`
      - Output
      - predicted asthma incidence for an individual agent; we want this to be as close as
@@ -1639,8 +1639,9 @@ Solving for the Correction Term
 
 The correction term :math:`\alpha` is solved once, prior to runtime, using the
 ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to find the value that minimises the
-difference between the population-weighted average asthma incidence :math:`\varphi` and the
-:ref:`Model 1 <occurrence-model-1>` target asthma incidence :math:`\phi`:
+difference between the population-weighted average asthma incidence
+:mref:`\varphi_{\text{inc}} <varphi-inc>` and the :ref:`Model 1 <occurrence-model-1>` target
+asthma incidence :math:`\phi`:
 
 .. math::
 
