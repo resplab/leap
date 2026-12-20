@@ -1649,7 +1649,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
   :collapsible:
 
   In our model, asthma incidence is defined as the number of new diagnoses between the previous
-  timepoint and the current timepoint, divided by the total population. To calibrate the incidence,
+  timepoint and the current timepoint, divided by the number of people who did not have asthma
+  at the previous timepoint. To calibrate the incidence,
   we first find the calibrated prevalence for the previous timepoint:
 
   .. math::
