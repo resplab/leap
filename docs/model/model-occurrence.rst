@@ -521,9 +521,10 @@ This is done in two phases:
             conditions: 
 
             (i) the average incidence across risk factor combinations :math:`\lambda`, weighted
-                by their population proportions :math:`\text{prop}(\lambda)` within each
-                (age, sex, timepoint) stratum, matches :mref:`\phi_{\text{inc}} <phi-inc>` from
-                :ref:`Model 1 <occurrence-model-1>`; and
+                by the probability :math:`p(\lambda \mid A = 0, t-1)` that an agent without asthma
+                at the previous timepoint has risk factor combination :math:`\lambda`, matches
+                :mref:`\phi_{\text{inc}} <phi-inc>` from :ref:`Model 1 <occurrence-model-1>` in each
+                (age, sex, timepoint) stratum; and
             (ii) the odds ratios implied by the :ref:`contingency tables <optimizing-beta-parameters>`
                  simulated forward one timepoint from the calibrated prevalence distribution at age
                  :math:`t-1` match the literature-derived prevalence odds ratios across age groups.
@@ -1191,9 +1192,11 @@ assumptions:
 The optimiser is initialised from the corresponding prevalence slope values and must
 simultaneously satisfy two conditions:
 
-1. The average incidence across risk factor combinations :math:`\lambda`, weighted by their
-   population proportions :math:`\text{prop}(\lambda)` within each (age, sex, timepoint) stratum, matches
-   the :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{inc}} <phi-inc>`.
+1. The average incidence across risk factor combinations :math:`\lambda`, weighted by the
+   probability :math:`p(\lambda \mid A = 0, t-1)` that an agent without asthma at the previous
+   timepoint has risk factor combination :math:`\lambda`, matches
+   the :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{inc}} <phi-inc>` in each
+   (age, sex, timepoint) stratum.
 2. The odds ratios implied by the contingency tables — simulated forward one timepoint from the calibrated
    prevalence distribution at age :math:`t-1` — match the literature-derived prevalence odds ratios
    across age groups.
