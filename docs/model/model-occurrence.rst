@@ -202,7 +202,8 @@ Formula
 
 Now that we have our distribution and link function, we need to decide on a formula for the
 linear predictor, :math:`\eta^{(i)} = \log(\phi^{(i)})`. The log link means we are modelling
-:math:`\log(\phi_{\text{inc}})` for incidence and :math:`\log(\phi_{\text{prev}})` for prevalence.
+:mref:`\log(\phi_{\text{inc}}) <phi-inc>` for incidence and
+:mref:`\log(\phi_{\text{prev}}) <phi-prev>` for prevalence.
 We are permitted to use linear combinations of functions of the features in our dataset.
 
 Incidence
@@ -236,7 +237,7 @@ where:
      - Description
      - Indices
      - Term
-   * - :math:`\phi_{\text{inc}}^{(i)}`
+   * - :mref:`\phi_{\text{inc}}^{(i)} <phi-inc>`
      - predicted incidence for individual :math:`i`
      -
      -
@@ -332,7 +333,7 @@ where:
      - Description
      - Indices
      - Term
-   * - :math:`\phi_{\text{prev}}^{(i)}`
+   * - :mref:`\phi_{\text{prev}}^{(i)} <phi-prev>`
      - predicted prevalence for individual :math:`i`
      -
      -
@@ -1044,10 +1045,11 @@ population-weighted average onto the :ref:`Model 1 <occurrence-model-1>` target
 :mref:`\phi_{\text{prev}}^{(i)} <phi-prev>`.
 We want to find a correction term :math:`\alpha` such that the predicted population-weighted
 average asthma prevalence :mref:`\varphi_{\text{prev}} <varphi-prev>` is as close as possible to
-the target asthma prevalence :math:`\phi` from :ref:`Model 1 <occurrence-model-1>`. To do this,
-we use the ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to minimize the absolute
-difference between :mref:`\varphi_{\text{prev}} <varphi-prev>` and :math:`\phi`. The correction
-term :math:`\alpha` is solved once, prior to runtime:
+the target asthma prevalence :mref:`\phi_{\text{prev}} <phi-prev>` from
+:ref:`Model 1 <occurrence-model-1>`. To do this, we use the
+``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to minimize the absolute difference between
+:mref:`\varphi_{\text{prev}} <varphi-prev>` and :mref:`\phi_{\text{prev}} <phi-prev>`. The
+correction term :math:`\alpha` is solved once, prior to runtime:
 
 .. math::
 
@@ -1070,14 +1072,14 @@ term :math:`\alpha` is solved once, prior to runtime:
       - determined by the output of the first model
     * - :math:`p(\lambda)`
       - the probability of the risk factor combination indexed by :math:`\lambda`
-    * - :math:`\phi^{(i)}`
+    * - :mref:`\phi^{(i)} <phi-prev>`
       - predicted asthma prevalence from the first model
     * - :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>`
       - predicted asthma prevalence from the model for the risk factor combination
         indexed by :math:`\lambda`
     * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda}^{(i)}`
       - predicted asthma prevalence for the model. We want this to be as close as
-        possible to :math:`\phi^{(i)}`.
+        possible to :mref:`\phi^{(i)} <phi-prev>`.
     * - :math:`\alpha`
       - correction term for asthma prevalence
 
@@ -1646,7 +1648,7 @@ The correction term :math:`\alpha` is solved once, prior to runtime, using the
 ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to find the value that minimises the
 difference between the population-weighted average asthma incidence
 :mref:`\varphi_{\text{inc}} <varphi-inc>` and the :ref:`Model 1 <occurrence-model-1>` target
-asthma incidence :math:`\phi`:
+asthma incidence :mref:`\phi_{\text{inc}} <phi-inc>`:
 
 .. math::
 
@@ -1723,14 +1725,14 @@ asthma-free agents are included because incidence counts new diagnoses only.
       - Description
     * - :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)}(t))`
       - determined by the output of the first model
-    * - :math:`\phi^{(i)}(t)`
+    * - :mref:`\phi^{(i)}(t) <phi-inc>`
       - defined above; the predicted incidence from the first model
     * - :math:`\alpha`
       - the correction / calibration term for the incidence
     * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
         \varphi_{\lambda}^{(i)}`
       - predicted asthma incidence for the model. We want this to be as close as
-        possible to :math:`\phi^{(i)}`.
+        possible to :mref:`\phi^{(i)} <phi-inc>`.
     * - :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>`
       - the predicted asthma incidence from the model for the risk factor combination
         indexed by :math:`\lambda`
