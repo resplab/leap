@@ -75,6 +75,7 @@
 }
 
 .md-typeset table.data:not(.plain).max-width-table {
+    display: table;
     width: auto;
 }
 

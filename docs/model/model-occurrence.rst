@@ -624,59 +624,37 @@ family history and antibiotic use. There are :math:`2 * 4 = 8` possible combinat
 risk factors:
 
 
-.. raw:: html
+.. list-table::
+   :widths: 20 40 40
+   :header-rows: 1
 
-  <table class="table">
-    <thead>
-      <tr>
-          <th>&lambda;</th>
-          <th>Family History</th>
-          <th>Antibiotic Dose</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code class="notranslate">0</code></td>
-        <td><code class="notranslate">0</code></td>
-        <td><code class="notranslate">0</code></td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">1</code></td>
-        <td><code class="notranslate">1</code></td>
-        <td><code class="notranslate">0</code></td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">2</code></td>
-        <td><code class="notranslate">0</code></td>
-        <td><code class="notranslate">1</code></td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">3</code></td>
-        <td><code class="notranslate">1</code></td>
-        <td><code class="notranslate">1</code></td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">4</code></td>
-        <td><code class="notranslate">0</code></td>
-        <td><code class="notranslate">2</code></td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">5</code></td>
-        <td><code class="notranslate">1</code></td>
-        <td><code class="notranslate">2</code></td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">6</code></td>
-        <td><code class="notranslate">0</code></td>
-        <td><code class="notranslate">3</code></td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">7</code></td>
-        <td><code class="notranslate">1</code></td>
-        <td><code class="notranslate">3</code></td>
-      </tr>
-    </tbody>
-    </table>
+   * - :math:`\lambda`
+     - Family History
+     - Antibiotic Dose
+   * - ``0``
+     - ``0``
+     - ``0``
+   * - ``1``
+     - ``1``
+     - ``0``
+   * - ``2``
+     - ``0``
+     - ``1``
+   * - ``3``
+     - ``1``
+     - ``1``
+   * - ``4``
+     - ``0``
+     - ``2``
+   * - ``5``
+     - ``1``
+     - ``2``
+   * - ``6``
+     - ``0``
+     - ``3``
+   * - ``7``
+     - ``1``
+     - ``3``
 
 .. info:: Math: Risk Factor Notation
   :collapsible:
@@ -1228,38 +1206,27 @@ The four tables below build this up step by step, and the diagram summarises the
 Baseline Contingency Table (t=0)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. raw:: html
+.. list-table::
+   :class: max-width-table
+   :widths: 40 20 20 20
+   :header-rows: 1
 
-    <table class="table">
-        <thead>
-        <tr>
-            <th></th>
-            <th>asthma +</th>
-            <th>asthma -</th>
-            <th></th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>risk factor &lambda; +</td>
-            <td><code class="notranslate">a0</code></td>
-            <td><code class="notranslate">b0</code></td>
-            <td><code class="notranslate">n1</code></td>
-        </tr>
-        <tr>
-            <td>risk factor &lambda; -</td>
-            <td><code class="notranslate">c0</code></td>
-            <td><code class="notranslate">d0</code></td>
-            <td><code class="notranslate">n0</code></td>
-        </tr>
-        <tr>
-            <td></td>
-            <td><code class="notranslate">n2</code></td>
-            <td></td>
-            <td><code class="notranslate">n</code></td>
-        </tr>
-        </tbody>
-    </table>
+   * -
+     - asthma +
+     - asthma -
+     -
+   * - risk factor :math:`\lambda` +
+     - ``a0``
+     - ``b0``
+     - ``n1``
+   * - risk factor :math:`\lambda` -
+     - ``c0``
+     - ``d0``
+     - ``n0``
+   * -
+     - ``n2``
+     -
+     - ``n``
 
 
 Since the table is :math:`2 \times 2`, we compare one risk factor combination at a time against the
@@ -1330,38 +1297,27 @@ the :math:`a_0 + c_0` people who already had asthma at :math:`t=0`. Let :math:`\
 the probability of retaining a diagnosis. Then each cell is simply the corresponding
 baseline cell scaled by :math:`\rho` (retained) or :math:`1 - \rho` (lost):
 
-.. raw:: html
+.. list-table::
+   :class: max-width-table
+   :widths: 40 20 20 20
+   :header-rows: 1
 
-    <table class="table">
-        <thead>
-        <tr>
-            <th></th>
-            <th>asthma +</th>
-            <th>asthma -</th>
-            <th></th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>risk factor &lambda; +</td>
-            <td><code class="notranslate">a1_existing</code></td>
-            <td><code class="notranslate">b1_existing</code></td>
-            <td><code class="notranslate">n1 = a0</code></td>
-        </tr>
-        <tr>
-            <td>risk factor &lambda; -</td>
-            <td><code class="notranslate">c1_existing</code></td>
-            <td><code class="notranslate">d1_existing</code></td>
-            <td><code class="notranslate">n0 = c0</code></td>
-        </tr>
-        <tr>
-            <td></td>
-            <td><code class="notranslate">n2</code></td>
-            <td></td>
-            <td><code class="notranslate">n</code></td>
-        </tr>
-        </tbody>
-    </table>
+   * -
+     - asthma +
+     - asthma -
+     -
+   * - risk factor :math:`\lambda` +
+     - ``a1_existing``
+     - ``b1_existing``
+     - ``n1 = a0``
+   * - risk factor :math:`\lambda` -
+     - ``c1_existing``
+     - ``d1_existing``
+     - ``n0 = c0``
+   * -
+     - ``n2``
+     -
+     - ``n``
 
 .. math::
     a_{1, \text{existing}} &= a_0 \cdot \rho \\
@@ -1434,38 +1390,27 @@ asthma-free at :math:`t=0`. Each person may receive a new diagnosis based on the
 incidence probability: :mref:`\varphi_{\text{inc},\lambda} <varphi-inc-lambda>` for those with
 risk factor :math:`\lambda`, and :math:`\varphi_{\text{inc},0}` for those with no risk factors.
 
-.. raw:: html
+.. list-table::
+   :class: max-width-table
+   :widths: 40 20 20 20
+   :header-rows: 1
 
-    <table class="table">
-        <thead>
-        <tr>
-            <th></th>
-            <th>asthma +</th>
-            <th>asthma -</th>
-            <th></th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>risk factor &lambda; +</td>
-            <td><code class="notranslate">a1_new</code></td>
-            <td><code class="notranslate">b1_new</code></td>
-            <td><code class="notranslate">n1 = b0</code></td>
-        </tr>
-        <tr>
-            <td>risk factor &lambda; -</td>
-            <td><code class="notranslate">c1_new</code></td>
-            <td><code class="notranslate">d1_new</code></td>
-            <td><code class="notranslate">n0 = d0</code></td>
-        </tr>
-        <tr>
-            <td></td>
-            <td><code class="notranslate">n2</code></td>
-            <td></td>
-            <td><code class="notranslate">n</code></td>
-        </tr>
-        </tbody>
-    </table>
+   * -
+     - asthma +
+     - asthma -
+     -
+   * - risk factor :math:`\lambda` +
+     - ``a1_new``
+     - ``b1_new``
+     - ``n1 = b0``
+   * - risk factor :math:`\lambda` -
+     - ``c1_new``
+     - ``d1_new``
+     - ``n0 = d0``
+   * -
+     - ``n2``
+     -
+     - ``n``
 
 .. math::
     a_{1, \text{new}} &= b_0 \cdot \varphi_{\text{inc}, \lambda}(t=1) \\
@@ -1547,38 +1492,27 @@ The combined table at :math:`t=1` sums the reassessment and new diagnosis compon
 each cell, giving the full joint distribution of risk factor status and asthma diagnosis
 at the end of the time interval:
 
-.. raw:: html
+.. list-table::
+   :class: max-width-table
+   :widths: 40 20 20 20
+   :header-rows: 1
 
-    <table class="table">
-        <thead>
-        <tr>
-            <th></th>
-            <th>asthma +</th>
-            <th>asthma -</th>
-            <th></th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>risk factor &lambda; +</td>
-            <td><code class="notranslate">a1</code></td>
-            <td><code class="notranslate">b1</code></td>
-            <td><code class="notranslate">n1</code></td>
-        </tr>
-        <tr>
-            <td>risk factor &lambda; -</td>
-            <td><code class="notranslate">c1</code></td>
-            <td><code class="notranslate">d1</code></td>
-            <td><code class="notranslate">n0</code></td>
-        </tr>
-        <tr>
-            <td></td>
-            <td><code class="notranslate">n2</code></td>
-            <td></td>
-            <td><code class="notranslate">n</code></td>
-        </tr>
-        </tbody>
-    </table>
+   * -
+     - asthma +
+     - asthma -
+     -
+   * - risk factor :math:`\lambda` +
+     - ``a1``
+     - ``b1``
+     - ``n1``
+   * - risk factor :math:`\lambda` -
+     - ``c1``
+     - ``d1``
+     - ``n0``
+   * -
+     - ``n2``
+     -
+     - ``n``
 
 
 where:
