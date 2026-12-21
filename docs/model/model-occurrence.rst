@@ -42,64 +42,30 @@ for the years ``2000-2019``, in 5-year age intervals.
 
 The data is formatted as follows:
 
-.. raw:: html
+.. list-table::
+   :widths: 20 15 65
+   :header-rows: 1
 
-  <table class="table">
-    <thead>
-      <tr>
-          <th>Column</th>
-          <th>Type</th>
-          <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code class="notranslate">year</code></td>
-        <td>
-          <code class="notranslate">int</code>
-        </td>
-        <td>
-          format <code>XXXX</code>, e.g <code>2000</code>, range <code>[2000, 2019]</code>
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">age</code></td>
-        <td>
-          <code class="notranslate">int</code>
-        </td>
-        <td>
-          The midpoint of the age group, e.g. 3 for the age group 1-5 years
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">sex</code></td>
-        <td>
-          <code class="notranslate">int</code>
-        </td>
-        <td>
-          1 = Female, 2 = Male
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">incidence</code></td>
-        <td>
-          <code class="notranslate">float</code>
-        </td>
-        <td>
-          The incidence of asthma in BC for a given year, age group, and sex
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">prevalence</code></td>
-        <td>
-          <code class="notranslate">float</code>
-        </td>
-        <td>
-          The prevalence of asthma in BC for a given year, age group, and sex
-        </td>
-      </tr>
-    </tbody>
-    </table>
+   * - Column
+     - Type
+     - Description
+   * - ``year``
+     - ``int``
+     - format ``XXXX``, e.g. ``2000``, range ``[2000, 2019]``
+   * - ``age``
+     - ``int``
+     - The midpoint of the age group, e.g. 3 for the age group 1-5 years
+   * - ``sex``
+     - ``int``
+     - 1 = Female, 2 = Male
+   * - ``incidence``
+     - ``float``
+     - The incidence of asthma in BC, :mref:`y_{\text{inc}} <y-inc>`, for a given year, age group,
+       and sex
+   * - ``prevalence``
+     - ``float``
+     - The prevalence of asthma in BC, :mref:`y_{\text{prev}} <y-prev>`, for a given year, age
+       group, and sex
 
 The ``incidence`` is defined for a given year, age group, and sex (in BC):
 
@@ -587,41 +553,23 @@ Model: Risk Factors
 We want to incorporate the effects of family history and antibiotic use on asthma incidence and
 prevalence.
 
-.. raw:: html
+.. list-table::
+   :widths: 20 25 55
+   :header-rows: 1
 
-  <table class="table">
-    <thead>
-      <tr>
-          <th>Risk Factor</th>
-          <th>Values</th>
-          <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Family History</td>
-        <td>
-          A value in <code class="notranslate">{0, 1}</code>
-        </td>
-        <td>
-          <code class="notranslate">1</code>: at least one parent has asthma<br>
-          <code class="notranslate">0</code>: neither parent has asthma
-        </td>
-      </tr>
-      <tr>
-        <td>Antibiotic Dose</td>
-        <td>
-          An integer in <code class="notranslate">[0, 3]</code>
-        </td>
-        <td>
-          This variable represents the number of courses of antibiotics taken during the first
-          year of life. The maximum value is 3, since the likelihood of taking more than 3 courses
-          of antibiotics in the first year of life is very low. The upper value of 3 indicates
-          3 or more courses of antibiotics taken during the first year of life.
-        </td>
-      </tr>
-    </tbody>
-    </table>
+   * - Risk Factor
+     - Values
+     - Description
+   * - Family History
+     - A value in ``{0, 1}``
+     - | ``1``: at least one parent has asthma
+       | ``0``: neither parent has asthma
+   * - Antibiotic Dose
+     - An integer in ``[0, 3]``
+     - This variable represents the number of courses of antibiotics taken during the first
+       year of life. The maximum value is 3, since the likelihood of taking more than 3 courses
+       of antibiotics in the first year of life is very low. The upper value of 3 indicates
+       3 or more courses of antibiotics taken during the first year of life.
 
 Before we begin, let us define some terms. We have two risk factors we are interested in:
 family history and antibiotic use. There are :math:`2 * 4 = 8` possible combinations of these two
