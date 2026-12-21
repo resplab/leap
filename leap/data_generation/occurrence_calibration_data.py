@@ -569,8 +569,8 @@ ResultsPrevalence = TypedDict(
     {
         "α": float,
         "β": list[float] | np.ndarray,
-        "ζ_λ": list[float] | np.ndarray,
-        "ζ": float
+        "φ_λ": list[float] | np.ndarray,
+        "φ": float
     }
 )
 
@@ -658,9 +658,9 @@ def calibrate_asthma_prevalence(
 
         * ``α (float)``: The prevalence correction factor.
         * ``β (list[float])``: A vector of the beta parameters for the risk factors.
-        * ``ζ_λ (list[float])``: A vector of the calibrated asthma prevalence for each risk
+        * ``φ_λ (list[float])``: A vector of the calibrated asthma prevalence for each risk
           factor combination ``λ`` for the current year.
-        * ``ζ (float)``: The calibrated asthma prevalence for the current year.
+        * ``φ (float)``: The calibrated asthma prevalence for the current year.
     """
 
     risk_set = risk_factor_generator(year, age, sex, model_abx)
@@ -695,7 +695,7 @@ def calibrate_asthma_prevalence(
         asthma_prev_risk_factor_params=asthma_prev_risk_factor_params,
         odds_ratio_target=risk_set["odds_ratio"].to_list(),
         risk_factor_prob=risk_set["prob"].to_list(),
-        β_0=logit(asthma_prev_target)
+        β_phi=logit(asthma_prev_target)
     )
 
     prev_correction = get_asthma_prevalence_correction(
@@ -705,8 +705,8 @@ def calibrate_asthma_prevalence(
     return {
         "α": prev_correction,
         "β": asthma_prev_risk_factor_params,
-        "ζ_λ": risk_set["calibrated_prev"].to_list(),
-        "ζ": np.dot(risk_set["prob"].to_numpy(), risk_set["calibrated_prev"].to_numpy())
+        "φ_λ": risk_set["calibrated_prev"].to_list(),
+        "φ": np.dot(risk_set["prob"].to_numpy(), risk_set["calibrated_prev"].to_numpy())
     }
 
 
@@ -714,8 +714,8 @@ ResultsIncidence = TypedDict(
     "ResultsIncidence", 
     {
         "α": float,
-        "ζ_λ": list[float] | np.ndarray,
-        "ζ_prev_λ": list[float] | np.ndarray,
+        "φ_λ": list[float] | np.ndarray,
+        "φ_prev_λ": list[float] | np.ndarray,
         "risk_sets": Dict[Literal["inc", "past_prev"], pd.DataFrame]
     }
 )
@@ -767,9 +767,9 @@ def calibrate_asthma_incidence(
         The dictionary has the following keys:
 
         * ``α``: The incidence correction factor.
-        * ``ζ_λ``: A vector of the calibrated asthma incidence for each risk factor
+        * ``φ_λ``: A vector of the calibrated asthma incidence for each risk factor
           combination ``λ`` for the current year.
-        * ``ζ_prev_λ``: A vector of the calibrated asthma prevalence for each risk factor
+        * ``φ_prev_λ``: A vector of the calibrated asthma prevalence for each risk factor
           combination ``λ`` for the previous year.
         * ``risk_sets``: A dictionary with two keys:
 
@@ -781,8 +781,8 @@ def calibrate_asthma_incidence(
     if year < BASELINE_YEAR or age == MIN_ASTHMA_AGE:
         return {
             "α": np.nan,
-            "ζ_λ": [],
-            "ζ_prev_λ": [],
+            "φ_λ": [],
+            "φ_prev_λ": [],
             "risk_sets": {
                 "inc": pd.DataFrame(),
                 "past_prev": pd.DataFrame()
@@ -835,8 +835,8 @@ def calibrate_asthma_incidence(
             model_abx=model_abx,
             df_prevalence=df_prevalence
         )
-        past_risk_set["asthma_prev_cal_λ"] = prev_calibration_past["ζ_λ"]
-        past_risk_set["asthma_prev_cal"] = prev_calibration_past["ζ"]
+        past_risk_set["asthma_prev_cal_λ"] = prev_calibration_past["φ_λ"]
+        past_risk_set["asthma_prev_cal"] = prev_calibration_past["φ"]
         past_risk_set["no_asthma_prev_cal"] = past_risk_set.apply(
             lambda x: (1 - x["asthma_prev_cal_λ"]) * x["prob"], axis=1
         )
@@ -886,8 +886,8 @@ def calibrate_asthma_incidence(
 
     return {
         "α": asthma_inc_correction,
-        "ζ_λ": asthma_inc_calibrated,
-        "ζ_prev_λ": asthma_prev_calibrated_past,
+        "φ_λ": asthma_inc_calibrated,
+        "φ_prev_λ": asthma_prev_calibrated_past,
         "risk_sets": {
             "inc": inc_risk_set,
             "past_prev": past_risk_set
@@ -968,8 +968,8 @@ def compute_mean_diff_log_OR(
         lambda x: compute_odds_ratio_difference(
             risk_factor_prob_past=inc_calibration_results[x["index"]]["risk_sets"]["past_prev"]["prob"].to_numpy(),
             odds_ratio_target_past=inc_calibration_results[x["index"]]["risk_sets"]["past_prev"]["odds_ratio"].to_numpy(),
-            asthma_prev_calibrated_past=inc_calibration_results[x["index"]]["ζ_prev_λ"],
-            asthma_inc_calibrated=inc_calibration_results[x["index"]]["ζ_λ"],
+            asthma_prev_calibrated_past=inc_calibration_results[x["index"]]["φ_prev_λ"],
+            asthma_inc_calibrated=inc_calibration_results[x["index"]]["φ_λ"],
             odds_ratio_target=inc_calibration_results[x["index"]]["risk_sets"]["inc"]["odds_ratio"].to_numpy(),
             ra_target=df_reassessment.loc[
                 (df_reassessment["age"] == x["age"]) &
