@@ -430,24 +430,27 @@ This is done in two phases:
         from :ref:`Model 1 <occurrence-model-1>`.
 
         Within the data generation phase, there is a fixed order of operations across 3 steps.
-        Computing :math:`\alpha` requires knowing :math:`\log(\omega_{\text{fhx}})` and
-        :math:`\log(\omega_{\text{abx}})` for each risk factor combination :math:`\lambda` at each
-        (age, sex, timepoint) stratum, since these determine the individual-level probabilities that must be
-        population-weighted to match the :ref:`Model 1 <occurrence-model-1>` targets
-        :mref:`\phi_{\text{prev}} <phi-prev>` and :mref:`\phi_{\text{inc}} <phi-inc>`. The log-odds
-        ratios depend on age-dependent slope parameters :math:`\beta_{\lambda,\text{age}}`, which
-        are known from the literature for prevalence but must be estimated for incidence — which
-        creates the following sequence:
+        Computing :math:`\alpha` requires knowing
+        :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
+        :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` for each risk
+        factor combination
+        :math:`\lambda` at each (age, sex, timepoint) stratum, since these determine the
+        individual-level probabilities that must be population-weighted to match the
+        :ref:`Model 1 <occurrence-model-1>` targets :mref:`\phi_{\text{prev}} <phi-prev>` and
+        :mref:`\phi_{\text{inc}} <phi-inc>`. The log-odds ratios depend on age-dependent slope
+        parameters :math:`\beta_{\lambda,\text{age}}`, which are known from the literature for
+        prevalence but must be estimated for incidence — which creates the following sequence:
 
         1. **Prevalence Calibration:** 
             The age-dependent odds ratio beta coefficients
             (:math:`\beta_{\text{fhx,age}}`, :math:`\beta_{\text{abx,age}}`) for prevalence are
-            derived directly from the literature, so :math:`\log(\omega_{\text{fhx}})` and
-            :math:`\log(\omega_{\text{abx}})` are fully determined at each age. 
-            ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` then solves for :math:`\alpha_{\text{prev}}`
-            per stratum as the value that makes the population-weighted average of the individual
-            prevalence probabilities match the :ref:`Model 1 <occurrence-model-1>` target
-            :mref:`\phi_{\text{prev}} <phi-prev>`.
+            derived directly from the literature, so
+            :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
+            :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` are fully
+            determined at each age. ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` then solves for
+            :math:`\alpha_{\text{prev}}` per stratum as the value that makes the population-weighted
+            average of the individual prevalence probabilities match the
+            :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{prev}} <phi-prev>`.
 
         2. **Incidence** :math:`\beta_{\lambda,\text{age}}` **Estimation:**
             Because no published studies provide age-dependent odds ratio slopes for incidence,
@@ -477,10 +480,13 @@ This is done in two phases:
 
         3. **Incidence Calibration:** 
             With the estimated :math:`\beta_{\lambda,\text{age}}` coefficients
-            from **Step 2**, :math:`\log(\omega_{\text{fhx}})` and :math:`\log(\omega_{\text{abx}})` for
-            incidence are fully determined. BFGS then solves for :math:`\alpha_{\text{inc}}` per
-            stratum: the value that makes the population-weighted average of the at-risk incidence
-            probabilities match the :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{inc}} <phi-inc>`.
+            from **Step 2**,
+            :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
+            :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` for
+            incidence are fully
+            determined. BFGS then solves for :math:`\alpha_{\text{inc}}` per stratum: the value that
+            makes the population-weighted average of the at-risk incidence probabilities match the
+            :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{inc}} <phi-inc>`.
 
     .. md-tab-item::  **2. Simulation** (at runtime)
 
@@ -521,10 +527,10 @@ targets through the calibration steps to the personalised probabilities used at 
 
         direction LR
         SIMP["<b>Simulation: Prevalence</b><br/>
-        $$\text{logit}(\varphi_{\text{prev}}) = \text{logit}(\phi_{\text{prev}}) + \log(\omega_{\text{fhx}}) + \log(\omega_{\text{abx}}) - \alpha_{\text{prev}}$$
+        $$\text{logit}(\varphi_{\text{prev}}) = \text{logit}(\phi_{\text{prev}}) + \log(\omega_{\text{fhx}}(f_{\lambda})) + \log(\omega_{\text{abx}}(d_{\lambda})) - \alpha_{\text{prev}}$$
         "]
         SIMI["<b>Simulation: Incidence</b><br/>
-        $$\text{logit}(\varphi_{\text{inc}}) = \text{logit}(\phi_{\text{inc}}) + \log(\omega_{\text{fhx}}) + \log(\omega_{\text{abx}}) - \alpha_{\text{inc}}$$
+        $$\text{logit}(\varphi_{\text{inc}}) = \text{logit}(\phi_{\text{inc}}) + \log(\omega_{\text{fhx}}(f_{\lambda})) + \log(\omega_{\text{abx}}(d_{\lambda})) - \alpha_{\text{inc}}$$
         "]
 
         M1 -->|"$$\phi_{\text{prev}}$$"| S1
@@ -566,14 +572,18 @@ prevalence.
        | ``0``: neither parent has asthma
    * - Antibiotic Dose
      - An integer in ``[0, 3]``
-     - This variable represents the number of courses of antibiotics taken during the first
-       year of life. The maximum value is 3, since the likelihood of taking more than 3 courses
-       of antibiotics in the first year of life is very low. The upper value of 3 indicates
-       3 or more courses of antibiotics taken during the first year of life.
+     - | Number of courses of antibiotics taken during the first year of life:
+       | ``0``: no courses of antibiotics
+       | ``1``: one course of antibiotics
+       | ``2``: two courses of antibiotics
+       | ``3``: three or more courses of antibiotics
 
-Before we begin, let us define some terms. We have two risk factors we are interested in:
-family history and antibiotic use. There are :math:`2 * 4 = 8` possible combinations of these two
-risk factors:
+       Maximum value is 3, since the likelihood of taking more than 3 courses
+       of antibiotics in the first year of life is very low. 
+
+There are :math:`2 \cdot 4 = 8` possible combinations of these two risk factors, which we index by
+:math:`\lambda`. The family history and antibiotic dose of combination :math:`\lambda` are
+:math:`f_{\lambda}` and :math:`d_{\lambda}`:
 
 
 .. list-table::
@@ -611,16 +621,18 @@ risk factors:
 .. info:: Math: Risk Factor Notation
   :collapsible:
 
-  We can represent each combination as a vector of the form:
+  We can represent the two risk factors as a vector, where :math:`f` is the family history and
+  :math:`d` is the antibiotic dose:
 
   .. math::
 
-    \begin{bmatrix}
-      f_{\lambda} \\
-      d_{\lambda}
+    r = \begin{bmatrix}
+      f \\
+      d
     \end{bmatrix}
 
-  where :math:`f_{\lambda}` is the family history and :math:`d_{\lambda}` is the antibiotic dose.
+  We write :math:`r = \lambda` as shorthand for :math:`f = f_{\lambda}, d = d_{\lambda}`. In
+  particular, :math:`r = 0` is the combination with no risk factors, :math:`f = 0, d = 0`.
 
 
 The effect of each risk factor on asthma risk is expressed as an **odds ratio (OR)** sourced
@@ -630,28 +642,52 @@ risk factor has :math:`\omega` times the odds of having asthma compared to a per
 .. info:: Math: Odds Ratio Definition
   :collapsible:
 
-  We define the odds ratio for a given risk factor as:
+  We define the odds ratio for a given risk factor combination as:
 
   .. math::
 
-    \omega(r=k) = \dfrac{
-      P(A = 1 \mid r = k) \,/\, P(A = 0 \mid r = k)
+    :mref:`\omega(r=\lambda) <omega-lambda>` = \dfrac{
+      P(A = 1 \mid r = \lambda) \,/\, P(A = 0 \mid r = \lambda)
     }{
       P(A = 1 \mid r = 0) \,/\, P(A = 0 \mid r = 0)
     }
 
-  where :math:`A` is the asthma incidence or prevalence and :math:`r` is the risk factor. Each
-  :math:`P(A = 1 \mid r) \,/\, P(A = 0 \mid r)` is the odds of asthma given :math:`r`.
+  where :math:`r` is the risk factor combination and :math:`A` is the asthma status:
+  :math:`A = 1` if the person has asthma (for prevalence) or is newly diagnosed with asthma (for
+  incidence), and :math:`A = 0` otherwise. Each :math:`P(A = 1 \mid r) \,/\, P(A = 0 \mid r)` is the
+  odds of asthma given :math:`r`.
+
+We use the following notation for the combined odds ratio and for the odds ratio of each risk factor
+on its own:
+
+.. list-table::
+   :class: max-width-table
+   :widths: 20 25 50
+   :header-rows: 1
+
+   * - Notation
+     - Variable
+     - Definition
+   * - :anchor:`omega-lambda` :math:`\omega_{\lambda}`
+     - :math:`\omega(r=\lambda) = \omega(f = f_{\lambda}, d = d_{\lambda})`
+     - Combined odds ratio for the risk factor combination :math:`r = \lambda`
+   * - :anchor:`omega-fhx` :math:`\omega_{\text{fhx}}(f_{\lambda})`
+     - :math:`\omega(f = f_{\lambda}, d = 0)`
+     - Odds ratio for family history alone
+   * - :anchor:`omega-abx` :math:`\omega_{\text{abx}}(d_{\lambda})`
+     - :math:`\omega(f = 0, d = d_{\lambda})`
+     - Odds ratio for antibiotic exposure alone
 
 
-We work in log-odds (logit) space rather than probability space because log-odds are additive:
-if the risk factors don't interact, the combined effect is simply the sum of their individual
-log-odds contributions. Because the odds ratios of non-interacting risk factors are multiplicative,
-their logarithms are additive:
+We assume that the two risk factors don't interact, so their odds ratios multiply. We work in
+log-odds (logit) space rather than probability space, where the combined effect is the sum of the
+individual effects:
 
 .. math::
 
-  \log(\omega_{\lambda}) = \log(\omega_{\text{fhx}}) + \log(\omega_{\text{abx}})
+  \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+  = \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
+  + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
 
 
 .. info:: Math: Combining Odds Ratios
@@ -661,7 +697,8 @@ their logarithms are additive:
 
   .. math::
 
-    \omega_{\lambda} &= \omega(f = f_{\lambda}, d = d_{\lambda}) \\
+    :mref:`\omega_{\lambda} <omega-lambda>`
+    &= :mref:`\omega(f = f_{\lambda}, d = d_{\lambda}) <omega-lambda>` \\
     &= \dfrac{
         P(A = 1 \mid f = f_{\lambda}, d = d_{\lambda}) / P(A = 0 \mid f = f_{\lambda}, d = d_{\lambda})
     }{P(A = 1 \mid f = 0, d = 0) / P(A = 0 \mid f = 0, d = 0)}
@@ -671,7 +708,7 @@ their logarithms are additive:
 
   .. math::
 
-    \omega_{\lambda} &= \dfrac{
+    :mref:`\omega_{\lambda} <omega-lambda>` &= \dfrac{
         P(A = 1 \mid f = f_{\lambda}, d = d_{\lambda}) / P(A = 0 \mid f = f_{\lambda}, d = d_{\lambda})
     }{
         P(A = 1 \mid f = 0, d = d_{\lambda}) / P(A = 0 \mid f = 0, d = d_{\lambda})
@@ -705,7 +742,7 @@ their logarithms are additive:
 
   .. math::
 
-    \omega_{\lambda} &= \dfrac{
+    :mref:`\omega_{\lambda} <omega-lambda>` &= \dfrac{
         P(A = 1 \mid f = f_{\lambda}, d = 0) / P(A = 0 \mid f = f_{\lambda}, d = 0)
     }{
         P(A = 1 \mid f = 0, d = 0) / P(A = 0 \mid f = 0, d = 0)
@@ -715,19 +752,23 @@ their logarithms are additive:
     }{
         P(A = 1 \mid f = 0, d = 0) / P(A = 0 \mid f = 0, d = 0)
     } \\
-    &= \omega(f = f_{\lambda}) \cdot \omega(d = d_{\lambda})
+    &= :mref:`\omega(f = f_{\lambda}, d = 0) <omega-fhx>`
+    \cdot :mref:`\omega(f = 0, d = d_{\lambda}) <omega-abx>` \\
+    &= :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`
+    \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`
 
-  where :math:`\omega(f = f_{\lambda})` is the odds ratio for family history with no antibiotic
-  exposure, and :math:`\omega(d = d_{\lambda})` is the odds ratio for antibiotic dose
-  :math:`d_{\lambda}` with no family history. These match the adjusted odds ratios reported in
-  :cite:`patrick2020` and :cite:`lee2024`.
+  where :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>` is the odds ratio for family history
+  with no antibiotic exposure, and :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>` is the odds
+  ratio for antibiotic dose :math:`d_{\lambda}` with no family history. These match the adjusted
+  odds ratios reported in :cite:`patrick2020` and :cite:`lee2024`.
 
   Since these are multiplicative, the log of the odds ratios is additive:
 
   .. math::
 
-    \log(\omega_{\lambda}) = \log(\omega(f = f_{\lambda})) +
-      \log(\omega(d = d_{\lambda}))
+    \log(:mref:`\omega_{\lambda} <omega-lambda>`) =
+      \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`) +
+      \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
 
 
 .. _occurrence-model-2-prevalence:
@@ -764,8 +805,8 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
   = \text{logit}(\texttip{\phi_{\text{prev}}^{(i)}}{
     predicted prevalence from :ref:`Model 1 <occurrence-model-1>` for individual agent
   }) 
-  + \log(\omega_{\text{fhx}}) 
-  + \log(\omega_{\text{abx}}) 
+  + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
+  + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
   - \texttip{\alpha}{correction term}
 
 
@@ -797,11 +838,11 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
      - Input
      - predicted prevalence from :ref:`Model 1 <occurrence-model-1>` for this individual agent;
        depends only on age, sex, and timepoint.
-   * - :math:`\log(\omega_{\text{fhx}})`
+   * - :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)`
      - log-odds :math:`\in \mathbb{R}`
      - Input
      - log-odds ratio for family history of asthma; from :cite:`patrick2020`
-   * - :math:`\log(\omega_{\text{abx}})`
+   * - :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)`
      - log-odds :math:`\in \mathbb{R}`
      - Input
      - log-odds ratio for antibiotic exposure in infancy; from :cite:`lee2024`
@@ -819,13 +860,18 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
 
   .. math::
 
-    \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)}) + \log(\omega(f = f_{\lambda})) 
-    + \log(\omega(d = d_{\lambda})) - \alpha \\
-    \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)}) + \log(\omega(f = f_{\lambda})) 
-    + \log(\omega(d = d_{\lambda})) - \alpha\right) \\
-    \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi} + \log(\omega(f = f_{\lambda}) \cdot \omega(d = d_{\lambda})) - \alpha\right) \\
-    &= \sigma\left(\beta_{\phi} + \log(\omega(f = f_{\lambda},  d = d_{\lambda})) - \alpha\right) \\
-    &= \sigma\left(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha\right)
+    \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)})
+    + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
+    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha \\
+    \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)})
+    + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
+    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha\right) \\
+    \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi}
+    + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`
+    \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha\right) \\
+    &= \sigma\left(\beta_{\phi}
+    + \log(:mref:`\omega(f = f_{\lambda},  d = d_{\lambda}) <omega-lambda>`) - \alpha\right) \\
+    &= \sigma\left(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha\right)
 
   where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
   :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
@@ -850,12 +896,12 @@ in infancy, and is zero otherwise:
 
 .. math::
 
-  \log(\omega(d_{\lambda})) =
+  \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) =
     \begin{cases}
       \beta_{\text{abx}_0} +
       \beta_{\text{abx}_\text{age}} \cdot \min(a^{(i)}, 7) +
-      \beta_{\text{abx}_\text{dose}}  \cdot \min(d^{(i)}, 3)
-      & d^{(i)} > 0 \text{ and } a^{(i)} \leq 7 \\[6pt]
+      \beta_{\text{abx}_\text{dose}}  \cdot \min(d_{\lambda}, 3)
+      & d_{\lambda} > 0 \text{ and } a^{(i)} \leq 7 \\[6pt]
       0 & \text{otherwise}
     \end{cases}
 
@@ -873,9 +919,10 @@ as an explicit covariate.
    * - :math:`a^{(i)}`
      - integer :math:`\in [0, 7]`
      - age of the individual agent
-   * - :math:`d^{(i)}`
+   * - :math:`d_{\lambda}`
      - integer :math:`\in [0, 3]`
-     - number of courses of antibiotics taken during the first year of life (capped at 3)
+     - number of courses of antibiotics taken during the first year of life (capped at 3), for
+       risk factor combination :math:`\lambda`
    * - :math:`\beta_{\text{abx}_0}`
      - :math:`1.826`
      - constant coefficient from :cite:`lee2024`
@@ -885,7 +932,7 @@ as an explicit covariate.
    * - :math:`\beta_{\text{abx}_\text{dose}}`
      - :math:`0.053`
      - constant coefficient from :cite:`lee2024`
-   * - :math:`\log(\omega(d_{\lambda}))`
+   * - :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)`
      - log-odds :math:`\in \mathbb{R}`
      - log-odds ratio for antibiotic exposure in infancy; from :cite:`lee2024`
 
@@ -900,9 +947,9 @@ the same study. The log-odds ratio applies to all ages but the age-dependent com
 
 .. math::
 
-  \log(\omega(f_{\lambda})) = 
-    \beta_{\text{fhx}_0} \cdot f^{(i)} +
-    \beta_{\text{fhx}_\text{age}} \cdot (\min(a^{(i)}, 5) - 3) \cdot f^{(i)}
+  \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`) = 
+    \beta_{\text{fhx}_0} \cdot f_{\lambda} +
+    \beta_{\text{fhx}_\text{age}} \cdot (\min(a^{(i)}, 5) - 3) \cdot f_{\lambda}
 
 
 Both coefficients are derived from the two empirical odds ratios reported in
@@ -925,17 +972,17 @@ For ages above 5, the odds ratio is held constant at the age-5 value.
    * - :math:`a^{(i)}`
      - integer :math:`\in [0, 5]`
      - age of the individual agent
-   * - :math:`f^{(i)}`
+   * - :math:`f_{\lambda}`
      - integer :math:`\in [0, 1]`
-     - family history of asthma; 1 = at least one parent has asthma,
-       0 = neither parent has asthma
+     - family history of asthma for risk factor combination :math:`\lambda`; 1 = at least one
+       parent has asthma, 0 = neither parent has asthma
    * - :math:`\beta_{\text{fhx}_0}`
      - :math:`0.122`
      - constant coefficient from :cite:`patrick2020`
    * - :math:`\beta_{\text{fhx}_\text{age}}`
      - :math:`0.377`
      - constant coefficient from :cite:`patrick2020`
-   * - :math:`\log(\omega(f_{\lambda}))`
+   * - :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)`
      - log-odds :math:`\in \mathbb{R}`
      - log-odds ratio for family history of asthma; from :cite:`patrick2020`
 
@@ -957,7 +1004,8 @@ correction term :math:`\alpha` is solved once, prior to runtime:
 .. math::
 
     \varphi_{\text{prev}} &= \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda} \\
-    &= \sum_{\lambda=0}^{n} p(\lambda) \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha) 
+    &= \sum_{\lambda=0}^{n} p(\lambda)
+    \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha) 
 
 
 .. info:: Math: Variables for Correction Term
@@ -1015,8 +1063,8 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
   = \text{logit}(\texttip{\phi_{\text{inc}}^{(i)}}{
     predicted incidence from :ref:`Model 1 <occurrence-model-1>` for individual agent
   }) 
-  + \log(\omega_{\text{fhx}}) 
-  + \log(\omega_{\text{abx}}) 
+  + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
+  + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
   - \texttip{\alpha}{correction term}
 
 
@@ -1048,11 +1096,11 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
      - Input
      - predicted incidence from :ref:`Model 1 <occurrence-model-1>` for this individual agent;
        depends only on age, sex, and timepoint.
-   * - :math:`\log(\omega_{\text{fhx}})`
+   * - :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)`
      - log-odds :math:`\in \mathbb{R}`
      - Input
      - log-odds ratio for family history of asthma; from :cite:`patrick2020`
-   * - :math:`\log(\omega_{\text{abx}})`
+   * - :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)`
      - log-odds :math:`\in \mathbb{R}`
      - Input
      - log-odds ratio for antibiotic exposure in infancy; from :cite:`lee2024`
@@ -1069,13 +1117,18 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
 
   .. math::
 
-    \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)}) + \log(\omega(f = f_{\lambda})) 
-    + \log(\omega(d = d_{\lambda})) - \alpha \\
-    \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)}) + \log(\omega(f = f_{\lambda})) 
-    + \log(\omega(d = d_{\lambda})) - \alpha\right) \\
-    \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi} + \log(\omega(f = f_{\lambda}) \cdot \omega(d = d_{\lambda})) - \alpha\right) \\
-    &= \sigma\left(\beta_{\phi} + \log(\omega(f = f_{\lambda},  d = d_{\lambda})) - \alpha\right) \\
-    &= \sigma\left(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha\right)
+    \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)})
+    + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
+    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha \\
+    \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)})
+    + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
+    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha\right) \\
+    \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi}
+    + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`
+    \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha\right) \\
+    &= \sigma\left(\beta_{\phi}
+    + \log(:mref:`\omega(f = f_{\lambda},  d = d_{\lambda}) <omega-lambda>`) - \alpha\right) \\
+    &= \sigma\left(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha\right)
 
   where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
   :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
@@ -1088,7 +1141,8 @@ Calibrating Age-Dependent Odds Ratios
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Unlike prevalence, there are no published studies that directly estimate the age-dependent
-slopes of :math:`\log(\omega_{\text{fhx}})` and :math:`\log(\omega_{\text{abx}})` for
+slopes of :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
+:math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` for
 incidence. Instead, the slopes are estimated by optimisation under two constraining
 assumptions:
 
@@ -1193,9 +1247,10 @@ risk factor combinations collapse to family history alone. This leaves a single 
 history against no family history.
 
 We want to calculate :math:`a_0`, :math:`b_0`, :math:`c_0`, and :math:`d_0` using :math:`n_1`,
-:math:`n_2`, :math:`n`, and :math:`\omega_{\lambda}`. We have the probabilities of each of the
-risk factor combinations, :math:`p(\lambda)`, but for the contingency table, we only want to
-consider one risk factor combination at a time. To do this, we compute the conditional probability:
+:math:`n_2`, :math:`n`, and :mref:`\omega_{\lambda} <omega-lambda>`. We have the probabilities of
+each of the risk factor combinations, :math:`p(\lambda)`, but for the contingency table, we only
+want to consider one risk factor combination at a time. To do this, we compute the conditional
+probability:
 
 .. math::
 
@@ -1224,12 +1279,13 @@ combination :math:`\lambda`:
       p(\Lambda = \lambda \mid \Lambda \in \{0, \lambda\}) \cdot \varphi_{\text{prev}, \lambda}(t=0) \cdot n
 
 
-Given :math:`n_1`, :math:`n_0`, :math:`n_2`, :math:`n`, and the odds ratio :math:`\omega_\lambda`, we
-solve for :math:`a_0`, the number people with both risk factor :math:`\lambda` and
-asthma, such that the implied odds ratio of the table matches :math:`\omega_\lambda`. This
-is a non-trivial solve because all four variables are simultaneously constrained by the marginal
-totals and the odds ratio — we use the method from Di Pietrantonj (2006)
-:cite:`dipietrantonj2006`. See :doc:`conv_2x2 <../dev/api/data_generation/leap.data_generation.utils>` for the Python
+Given :math:`n_1`, :math:`n_0`, :math:`n_2`, :math:`n`, and the odds ratio
+:mref:`\omega_{\lambda} <omega-lambda>`, we solve for :math:`a_0`, the number people with both risk
+factor :math:`\lambda` and asthma, such that the implied odds ratio of the table matches
+:mref:`\omega_{\lambda} <omega-lambda>`. This is a non-trivial solve because all four variables are
+simultaneously constrained by the marginal totals and the odds ratio — we use the method from Di
+Pietrantonj (2006) :cite:`dipietrantonj2006`. See
+:doc:`conv_2x2 <../dev/api/data_generation/leap.data_generation.utils>` for the Python
 implementation of this method. The remaining variables follow directly from :math:`a_0` and the
 marginal totals:
 
@@ -1486,17 +1542,21 @@ Optimization
 
 We want to find the age-dependent coefficients (:math:`\beta_{\lambda, \text{age}}`) 
 that minimize the absolute difference between the predicted log odds ratio
-:math:`\log(\hat{\omega})` and the observed log odds ratio :math:`\log(\omega_{\lambda})`, summed
-over the non-baseline risk factor combinations (7 for ages 7 and under, 1 above age 7) and
-averaged over the :math:`N` (age, sex, timepoint) strata:
+:math:`\log(\hat{\omega})` and the observed log odds ratio
+:math:`\log(`\ :mref:`\omega_{\lambda} <omega-lambda>`\ :math:`)`, summed over the non-baseline risk
+factor combinations
+(7 for ages 7 and under, 1 above age 7) and averaged over the :math:`N` (age, sex, timepoint)
+strata:
 
 .. math::
 
     \min \sum_{i=1}^{N}\sum_{\lambda=1}^{n}
-        \dfrac{\left| \log(\hat{\omega}^{(i)}) - \log(\omega_{\lambda}^{(i)}) \right|}{N}
+        \dfrac{\left| \log(\hat{\omega}^{(i)})
+        - \log(:mref:`\omega_{\lambda}^{(i)} <omega-lambda>`) \right|}{N}
 
 Once optimised, these coefficients (:math:`\beta_{\lambda, \text{age}}`) are used
-to compute :math:`\log(\omega_{\text{fhx}})` and :math:`\log(\omega_{\text{abx}})` for
+to compute :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
+:math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` for
 each (age, sex, timepoint) stratum.
 
 
@@ -1530,7 +1590,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
   .. math::
 
     \varphi_{\text{prev}}(t-1) &= \sum_{\lambda=0}^{n} p(\lambda, t-1) \varphi_{\text{prev}, \lambda}(t-1) \\
-    &= \sum_{\lambda=0}^{n} p(\lambda, t-1) \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
+    &= \sum_{\lambda=0}^{n} p(\lambda, t-1)
+    \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha)
 
   Now, what we want to find is the probability of each risk factor combination given that
   the agent did not have asthma, :math:`p(\lambda \mid A = 0, t-1)`. We start from the joint
@@ -1571,7 +1632,7 @@ asthma-free agents are included because incidence counts new diagnoses only.
     \varphi_{\text{inc}}(t) &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
       \varphi_{\text{inc}, \lambda}(t) \\
     &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
-      \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
+      \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha)
 
 
   where we recall that:
