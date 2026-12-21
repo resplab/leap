@@ -448,8 +448,8 @@ This is done in two phases:
             :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
             :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` are fully
             determined at each age. ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` then solves for
-            :math:`\alpha_{\text{prev}}` per stratum as the value that makes the population-weighted
-            average of the individual prevalence probabilities match the
+            :mref:`\alpha_{\text{prev}} <alpha-prev>` per stratum as the value that makes the
+            population-weighted average of the individual prevalence probabilities match the
             :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{prev}} <phi-prev>`.
 
         2. **Incidence** :math:`\beta_{\lambda,\text{age}}` **Estimation:**
@@ -484,9 +484,10 @@ This is done in two phases:
             :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
             :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` for
             incidence are fully
-            determined. BFGS then solves for :math:`\alpha_{\text{inc}}` per stratum: the value that
-            makes the population-weighted average of the at-risk incidence probabilities match the
-            :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{inc}} <phi-inc>`.
+            determined. BFGS then solves for :mref:`\alpha_{\text{inc}} <alpha-inc>` per stratum:
+            the value that makes the population-weighted average of the at-risk incidence
+            probabilities match the :ref:`Model 1 <occurrence-model-1>` target
+            :mref:`\phi_{\text{inc}} <phi-inc>`.
 
     .. md-tab-item::  **2. Simulation** (at runtime)
 
@@ -778,8 +779,8 @@ Prevalence
 
 Applying individual risk factor odds ratios directly to the :ref:`Model 1 <occurrence-model-1>` log-odds would shift the
 population-weighted average probability away from the target :mref:`\phi_{\text{prev}} <phi-prev>`. The calibration
-term :math:`\alpha` corrects for this: it is a single scalar per (age, sex, timepoint) stratum that
-shifts the baseline log-odds so that the population-weighted average of
+term :mref:`\alpha <alpha-prev>` corrects for this: it is a single scalar per (age, sex, timepoint)
+stratum that shifts the baseline log-odds so that the population-weighted average of
 :mref:`\varphi_{\text{prev}} <varphi-prev>` across all 8 risk factor combinations matches
 :mref:`\phi_{\text{prev}} <phi-prev>`. It plays the same role as an intercept correction in a
 regression model.
@@ -807,7 +808,7 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
   }) 
   + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
   + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
-  - \texttip{\alpha}{correction term}
+  - :mref:`\alpha <alpha-prev>`
 
 
 .. list-table::
@@ -846,10 +847,10 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
      - log-odds :math:`\in \mathbb{R}`
      - Input
      - log-odds ratio for antibiotic exposure in infancy; from :cite:`lee2024`
-   * - :math:`\alpha`
+   * - :anchor:`alpha-prev` :math:`\alpha`
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
-     - per-stratum correction / calibration term for incidence; looked up from
+     - per-stratum correction / calibration term for prevalence; looked up from
        ``asthma_occurrence_predictions.csv`` at runtime
 
 
@@ -862,16 +863,20 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
 
     \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)})
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
-    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha \\
+    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - :mref:`\alpha <alpha-prev>` \\
     \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)})
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
-    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha\right) \\
+    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
+    - :mref:`\alpha <alpha-prev>`\right) \\
     \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi}
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`
-    \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha\right) \\
+    \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
+    - :mref:`\alpha <alpha-prev>`\right) \\
     &= \sigma\left(\beta_{\phi}
-    + \log(:mref:`\omega(f = f_{\lambda},  d = d_{\lambda}) <omega-lambda>`) - \alpha\right) \\
-    &= \sigma\left(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha\right)
+    + \log(:mref:`\omega(f = f_{\lambda},  d = d_{\lambda}) <omega-lambda>`)
+    - :mref:`\alpha <alpha-prev>`\right) \\
+    &= \sigma\left(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+    - :mref:`\alpha <alpha-prev>`\right)
 
   where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
   :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
@@ -990,22 +995,22 @@ For ages above 5, the odds ratio is held constant at the age-5 value.
 Solving for the Correction Term
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The only quantity calibrated for prevalence is the correction term :math:`\alpha`, which shifts the
-population-weighted average onto the :ref:`Model 1 <occurrence-model-1>` target
-:mref:`\phi_{\text{prev}}^{(i)} <phi-prev>`.
-We want to find a correction term :math:`\alpha` such that the predicted population-weighted
-average asthma prevalence :mref:`\varphi_{\text{prev}} <varphi-prev>` is as close as possible to
-the target asthma prevalence :mref:`\phi_{\text{prev}} <phi-prev>` from
-:ref:`Model 1 <occurrence-model-1>`. To do this, we use the
-``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to minimize the absolute difference between
-:mref:`\varphi_{\text{prev}} <varphi-prev>` and :mref:`\phi_{\text{prev}} <phi-prev>`. The
-correction term :math:`\alpha` is solved once, prior to runtime:
+The only quantity calibrated for prevalence is the correction term :mref:`\alpha <alpha-prev>`,
+which shifts the population-weighted average onto the :ref:`Model 1 <occurrence-model-1>` target
+:mref:`\phi_{\text{prev}}^{(i)} <phi-prev>`. We want to find a correction term
+:mref:`\alpha <alpha-prev>` such that the predicted population-weighted average asthma prevalence
+:mref:`\varphi_{\text{prev}} <varphi-prev>` is as close as possible to the target asthma prevalence
+:mref:`\phi_{\text{prev}} <phi-prev>` from :ref:`Model 1 <occurrence-model-1>`. To do this, we use
+the ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to minimize the absolute difference
+between :mref:`\varphi_{\text{prev}} <varphi-prev>` and :mref:`\phi_{\text{prev}} <phi-prev>`. The
+correction term :mref:`\alpha <alpha-prev>` is solved once, prior to runtime:
 
 .. math::
 
     \varphi_{\text{prev}} &= \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda} \\
     &= \sum_{\lambda=0}^{n} p(\lambda)
-    \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha) 
+    \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+    - :mref:`\alpha <alpha-prev>`)
 
 
 .. info:: Math: Variables for Correction Term
@@ -1031,7 +1036,7 @@ correction term :math:`\alpha` is solved once, prior to runtime:
     * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda}^{(i)}`
       - predicted asthma prevalence for the model. We want this to be as close as
         possible to :mref:`\phi^{(i)} <phi-prev>`.
-    * - :math:`\alpha`
+    * - :mref:`\alpha <alpha-prev>`
       - correction term for asthma prevalence
 
 
@@ -1065,7 +1070,7 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
   }) 
   + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
   + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
-  - \texttip{\alpha}{correction term}
+  - :mref:`\alpha <alpha-inc>`
 
 
 .. list-table::
@@ -1104,10 +1109,10 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
      - log-odds :math:`\in \mathbb{R}`
      - Input
      - log-odds ratio for antibiotic exposure in infancy; from :cite:`lee2024`
-   * - :math:`\alpha`
+   * - :anchor:`alpha-inc` :math:`\alpha`
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
-     - per-stratum correction / calibration term for prevalence; looked up from ``asthma_occurrence_predictions.csv`` at runtime
+     - per-stratum correction / calibration term for incidence; looked up from ``asthma_occurrence_predictions.csv`` at runtime
 
 
 .. info:: Math: Incidence Formula
@@ -1119,16 +1124,20 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
 
     \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)})
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
-    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha \\
+    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - :mref:`\alpha <alpha-inc>` \\
     \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)})
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
-    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha\right) \\
+    + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
+    - :mref:`\alpha <alpha-inc>`\right) \\
     \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi}
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`
-    \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - \alpha\right) \\
+    \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
+    - :mref:`\alpha <alpha-inc>`\right) \\
     &= \sigma\left(\beta_{\phi}
-    + \log(:mref:`\omega(f = f_{\lambda},  d = d_{\lambda}) <omega-lambda>`) - \alpha\right) \\
-    &= \sigma\left(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha\right)
+    + \log(:mref:`\omega(f = f_{\lambda},  d = d_{\lambda}) <omega-lambda>`)
+    - :mref:`\alpha <alpha-inc>`\right) \\
+    &= \sigma\left(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+    - :mref:`\alpha <alpha-inc>`\right)
 
   where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
   :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
@@ -1563,7 +1572,7 @@ each (age, sex, timepoint) stratum.
 Solving for the Correction Term
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The correction term :math:`\alpha` is solved once, prior to runtime, using the
+The correction term :mref:`\alpha <alpha-inc>` is solved once, prior to runtime, using the
 ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` algorithm to find the value that minimises the
 difference between the population-weighted average asthma incidence
 :mref:`\varphi_{\text{inc}} <varphi-inc>` and the :ref:`Model 1 <occurrence-model-1>` target
@@ -1591,7 +1600,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
 
     \varphi_{\text{prev}}(t-1) &= \sum_{\lambda=0}^{n} p(\lambda, t-1) \varphi_{\text{prev}, \lambda}(t-1) \\
     &= \sum_{\lambda=0}^{n} p(\lambda, t-1)
-    \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha)
+    \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+    - :mref:`\alpha <alpha-prev>`)
 
   Now, what we want to find is the probability of each risk factor combination given that
   the agent did not have asthma, :math:`p(\lambda \mid A = 0, t-1)`. We start from the joint
@@ -1632,7 +1642,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
     \varphi_{\text{inc}}(t) &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
       \varphi_{\text{inc}, \lambda}(t) \\
     &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
-      \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`) - \alpha)
+      \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+      - :mref:`\alpha <alpha-inc>`)
 
 
   where we recall that:
@@ -1647,7 +1658,7 @@ asthma-free agents are included because incidence counts new diagnoses only.
       - determined by the output of the first model
     * - :mref:`\phi^{(i)}(t) <phi-inc>`
       - defined above; the predicted incidence from the first model
-    * - :math:`\alpha`
+    * - :mref:`\alpha <alpha-inc>`
       - the correction / calibration term for the incidence
     * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
         \varphi_{\lambda}^{(i)}`
