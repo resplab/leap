@@ -144,7 +144,7 @@ Link Function
 
 .. math::
 
-    \log(\phi^{(i)}) = \eta^{(i)}
+    \log(\widetilde{\phi}^{(i)}) = \eta^{(i)}
 
 .. info:: Link Function: Log Link
   :collapsible:
@@ -171,9 +171,10 @@ Formula
 -----------------
 
 Now that we have our distribution and link function, we need to decide on a formula for the
-linear predictor, :math:`\eta^{(i)} = \log(\phi^{(i)})`. The log link means we are modelling
-:mref:`\log(\phi_{\text{inc}}) <phi-inc>` for incidence and
-:mref:`\log(\phi_{\text{prev}}) <phi-prev>` for prevalence.
+linear predictor, :math:`\eta^{(i)} = \log(\widetilde{\phi}^{(i)})`. The log link means we are
+modelling :mref:`\log(\widetilde{\phi}_{\text{inc}}) <phi-inc-annual>` for incidence and
+:mref:`\log(\widetilde{\phi}_{\text{prev}}) <phi-prev-annual>` for prevalence. The tilde marks a
+prediction from this model, which is fitted to annual data.
 We are permitted to use linear combinations of functions of the features in our dataset.
 
 Incidence
@@ -190,7 +191,7 @@ in asthma incidence, so we should include sex in our formula.
 
 .. math::
 
-    \log(:anchor:`phi-inc` \phi_{\text{inc}}^{(i)}) = :anchor:`beta-inc-0` \beta_0
+    \log(:anchor:`phi-inc-annual` \widetilde{\phi}_{\text{inc}}^{(i)}) = :anchor:`beta-inc-0` \beta_0
     + :anchor:`beta-inc-sex` \beta_{\text{sex}} \cdot s^{(i)}
       + :anchor:`beta-inc-time` \beta_{\text{time}} \cdot t^{(i)}
       + :anchor:`beta-inc-time-sex` \beta_{\text{time,sex}} \cdot t^{(i)} \cdot s^{(i)}
@@ -210,8 +211,8 @@ where:
      - Description
      - Indices
      - Term
-   * - :mref:`\phi_{\text{inc}}^{(i)} <phi-inc>`
-     - predicted incidence for individual :math:`i`
+   * - :mref:`\widetilde{\phi}_{\text{inc}}^{(i)} <phi-inc-annual>`
+     - predicted annual incidence for individual :math:`i`
      -
      -
    * - :math:`a^{(i)}`
@@ -262,7 +263,7 @@ There are :math:`4 + 5 + 5 = 14` coefficients in the incidence model.
 
   .. math::
 
-      \log(:mref:`\phi_{\text{inc}}^{(i)} <phi-inc>`) = 
+      \log(:mref:`\widetilde{\phi}_{\text{inc}}^{(i)} <phi-inc-annual>`) = 
           \sum_{m=0}^1 :anchor:`beta-inc-klm` \beta_{01m} \cdot t^{(i)} \cdot (s^{(i)})^m +
           \sum_{k=0}^{5} \sum_{m=0}^{1} \beta_{k0m} \cdot (a^{(i)})^k
           \cdot (s^{(i)})^m
@@ -286,7 +287,8 @@ in asthma incidence and hence prevalence, so we should include sex in our formul
 .. math::
 
     \begin{align}
-        :anchor:`phi-prev` \log(\phi_{\text{prev}}^{(i)}) &= :anchor:`beta-prev-0` \beta_0
+        :anchor:`phi-prev-annual` \log(\widetilde{\phi}_{\text{prev}}^{(i)})
+        &= :anchor:`beta-prev-0` \beta_0
         + :anchor:`beta-prev-sex` \beta_{\text{sex}} \cdot s^{(i)} \\
         &+ \sum_{k=1}^{5} \left( 
             :anchor:`beta-prev-age` \beta_{\text{age},k} \cdot (a^{(i)})^k 
@@ -314,7 +316,7 @@ where:
      - Description
      - Indices
      - Term
-   * - :mref:`\phi_{\text{prev}}^{(i)} <phi-prev>`
+   * - :mref:`\widetilde{\phi}_{\text{prev}}^{(i)} <phi-prev-annual>`
      - predicted prevalence for individual :math:`i`
      -
      -
@@ -375,7 +377,8 @@ There are :math:`(1 + 1 + 5 + 5) + (2 + 2 + 10 + 10) = 36` coefficients in the p
 
   .. math::
 
-      \log(:mref:`\phi^{(i)} <phi-prev>`) = \sum_{k=0}^{5} \sum_{\ell=0}^2 \sum_{m=0}^1
+      \log(:mref:`\widetilde{\phi}_{\text{prev}}^{(i)} <phi-prev-annual>`) 
+      = \sum_{k=0}^{5} \sum_{\ell=0}^2 \sum_{m=0}^1
       :anchor:`beta-prev-klm` \beta_{k \ell m} 
           \cdot (a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m
 
@@ -410,11 +413,115 @@ asthma incidence and prevalence at 1-year age intervals, for each timepoint and 
    * - ``incidence``
      - ``float``
      - Predicted asthma incidence for the given time interval, age, and sex. Used as
-       :mref:`\phi_{\text{inc}} <phi-inc>` in :ref:`Model 2 <occurrence-model-2>`.
+       :mref:`\widetilde{\phi}_{\text{inc}} <phi-inc-annual>` in
+       :ref:`Model 1b <occurrence-model-1b>`.
    * - ``prevalence``
      - ``float``
      - Predicted asthma prevalence for the given time interval, age, and sex. Used as
-       :mref:`\phi_{\text{prev}} <phi-prev>` in :ref:`Model 2 <occurrence-model-2>`.
+       :mref:`\widetilde{\phi}_{\text{prev}} <phi-prev-annual>` in
+       :ref:`Model 1b <occurrence-model-1b>`.
+
+
+.. _occurrence-model-1b:
+
+Occurrence Model 1b: Timepoint Conversion
+==========================================
+
+Here we convert the annual predictions from :ref:`Model 1 <occurrence-model-1>` to the time step of
+the simulation, e.g. 1 month. The converted values are the target incidence and prevalence for
+:ref:`Model 2 <occurrence-model-2>`.
+
+Incidence
+**********
+
+Incidence is the probability that a person without asthma at the start of a time interval is
+diagnosed during that interval. It therefore depends on two time-related variables:
+
+1. the timepoint
+2. the length of the time interval, time delta
+
+The original data from :ref:`Model 1 <occurrence-model-1>`, :mref:`y_{\text{inc}} <y-inc>`, was collected at
+annual timepoints, and the incidence value is based on a 1-year time delta.
+This conversion is done as follows:
+
+.. math::
+
+    :anchor:`phi-inc` \phi_{\text{inc}}^{(i)}(t) =
+        1 - \left(1 - \widetilde{\phi}_{\text{inc}}^{(i)}(t)\right)^{\tau_b / \tau_a}
+
+
+where:
+
+.. list-table::
+   :widths: 20 80
+   :header-rows: 1
+
+   * - Variable
+     - Description
+   * - :mref:`\phi_{\text{inc}}^{(i)}(t) <phi-inc>`
+     - predicted incidence for individual :math:`i` over one simulation time step
+   * - :mref:`\widetilde{\phi}_{\text{inc}}^{(i)}(t) <phi-inc-annual>`
+     - predicted annual incidence for individual :math:`i`, from
+       :ref:`Model 1 <occurrence-model-1>` evaluated at timepoint :math:`t`
+   * - :math:`t`
+     - the timepoint
+   * - :math:`\tau_a`
+     - the time interval of the original data: 1 year
+   * - :math:`\tau_b`
+     - the time step of the simulation, in years, e.g. :math:`1/12` for 1 month
+
+For a time step of 1 month, the exponent is :math:`1/12`. For a time step of 1 year, the exponent
+is 1 and the incidence is unchanged.
+
+.. info:: Math: Incidence Conversion
+  :collapsible:
+
+  Divide the original interval :math:`\tau_a` into :math:`n = \tau_a / \tau_b` time steps, and let
+  :math:`p_k` be the probability that a person without asthma at the start of step :math:`k` is
+  diagnosed during that step. A person is undiagnosed at the end of the interval only if they are
+  undiagnosed at the end of every step, so by the chain rule of probability:
+
+  .. math::
+
+      1 - \widetilde{\phi}_{\text{inc}}^{(i)} = \prod_{k=1}^{n} (1 - p_k)
+
+  We now assume that the risk is constant within the interval,
+  :math:`p_k = \phi_{\text{inc}}^{(i)}` for all :math:`k`:
+
+  .. math::
+
+      1 - \widetilde{\phi}_{\text{inc}}^{(i)} &= \left(1 - \phi_{\text{inc}}^{(i)}\right)^{n} \\
+      \phi_{\text{inc}}^{(i)} &= 1 - \left(1 - \widetilde{\phi}_{\text{inc}}^{(i)}\right)^{1/n}
+          = 1 - \left(1 - \widetilde{\phi}_{\text{inc}}^{(i)}\right)^{\tau_b / \tau_a}
+
+  Since :math:`\widetilde{\phi}_{\text{inc}}^{(i)}(t)` is evaluated at every timepoint :math:`t`, it
+  changes slightly from one step to the next, and the constant risk assumption is an approximation.
+
+
+Prevalence
+***********
+
+Prevalence is the probability that a person has asthma at a given timepoint. It does not depend on
+the length of the time interval, so no conversion is needed:
+
+.. math::
+
+    :anchor:`phi-prev` \phi_{\text{prev}}^{(i)}(t) = \widetilde{\phi}_{\text{prev}}^{(i)}(t)
+
+
+where:
+
+.. list-table::
+   :widths: 20 80
+   :header-rows: 1
+
+   * - Variable
+     - Description
+   * - :mref:`\phi_{\text{prev}}^{(i)}(t) <phi-prev>`
+     - predicted prevalence for individual :math:`i` at timepoint :math:`t`
+   * - :mref:`\widetilde{\phi}_{\text{prev}}^{(i)}(t) <phi-prev-annual>`
+     - predicted prevalence for individual :math:`i`, from :ref:`Model 1 <occurrence-model-1>`
+       evaluated at timepoint :math:`t`
 
 
 .. _occurrence-model-2:
