@@ -195,8 +195,8 @@ def load_family_history_data(β_fam_history: Dict[str, float] | None = None) -> 
         * ``age (int)``: The age of the individual. Ranges from ``3`` to ``5``.
         * ``fam_history (int)``: Whether or not there is a family history of asthma:
 
-          - ``0``: one or more parents has asthma, 
-          - ``1``: neither parent has asthma.
+          - ``0``: neither parent has asthma, 
+          - ``1``: one or more parents has asthma.
 
         * ``odds_ratio (float)``: The odds ratio for asthma prevalence based on family
           history and age. The odds ratio is calculated based on the ``CHILD`` study data.
@@ -316,20 +316,22 @@ def calculate_odds_ratio_abx(
 
     .. math::
 
-        \log(\omega(d_{\lambda})) =
+        \log(\omega_{\text{abx}}(d_{\lambda})) =
             \begin{cases}
-            \beta_{\text{abx_0}} + 
-            \beta_{\text{abx_age}} \cdot \text{min}(a^{(i)}, 7) +
-            \beta_{\text{abx_dose}} \cdot \text{min}(d^{(i)}, 3)
-            && d^{(i)} > 0 \text{ and } a^{(i)} \leq 7 \\ \\
+            \beta_{\text{abx}_0} + 
+            \beta_{\text{abx}_\text{age}} \cdot \min(a^{(i)}, 7) +
+            \beta_{\text{abx}_\text{dose}} \cdot \min(d_{\lambda}^{(i)}, 3)
+            && d_{\lambda} > 0 \text{ and } a^{(i)} \leq 7 \\ \\
             0 && \text{otherwise}
             \end{cases}
 
     where:
 
-    * :math:`\beta_{\text{abx_xxx}}` is a constant coefficient
+    * :math:`\beta_{\text{abx}_0}`, :math:`\beta_{\text{abx}_\text{age}}`, and
+      :math:`\beta_{\text{abx}_\text{dose}}` are constant coefficients
     * :math:`a^{(i)}` is the age
-    * :math:`d^{(i)}` is the number of courses of antibiotics taken during the first year of life
+    * :math:`d_{\lambda}` is the number of courses of antibiotics taken during the first year of
+      life
 
     Args:
         age: The age of the individual in years.
@@ -370,8 +372,8 @@ def calculate_odds_ratio_fam_history(
         age: The age of the individual in years.
         fam_hist: Whether or not there is a family history of asthma:
 
-            * ``0``: one or more parents has asthma
-            * ``1``: neither parent has asthma
+            * ``0``: neither parent has asthma
+            * ``1``: one or more parents has asthma
 
         β_fam_hist: The beta parameters for the odds ratio calculation:
 
@@ -404,8 +406,8 @@ def calculate_odds_ratio_risk_factors(
     Args:
         fam_hist: Whether or not there is a family history of asthma:
 
-            * ``0``: one or more parents has asthma
-            * ``1``: neither parent has asthma
+            * ``0``: neither parent has asthma
+            * ``1``: one or more parents has asthma
 
         age: The age of the individual in years.
         dose: The number of antibiotic courses taken in the first year of life,
@@ -469,8 +471,8 @@ def risk_factor_generator(
 
         * ``fam_history (int)``: Whether or not there is a family history of asthma.
 
-          - ``0``: one or more parents has asthma
-          - ``1``: neither parent has asthma
+          - ``0``: neither parent has asthma
+          - ``1``: one or more parents has asthma
         * ``abx_exposure (int)``: The number of antibiotic courses taken in the first year of
           life; an integer in ``[0, 5]``, where 5 indicates 5 or more courses.
         * ``year (int)``: The given year.
@@ -600,29 +602,29 @@ def calibrate_asthma_prevalence(
 
     .. math::
 
-        \text{min}(\Delta) = \text{min}(| \zeta - \eta |)
+        \min(\Delta) = \min(| \varphi - \phi |)
 
     where:
 
-    * :math:`\zeta` is the predicted / calibrated asthma prevalence
-    * :math:`\eta` is the target asthma prevalence, ``asthma_prev_target``, from the model of
+    * :math:`\varphi` is the predicted / calibrated asthma prevalence
+    * :math:`\phi` is the target asthma prevalence, ``asthma_prev_target``, from the model of
       the BC Ministry of Health data.
 
-    We have :math:`\eta` from the occurrence model, so we only need to find :math:`\zeta`. We can
-    write :math:`\zeta` in terms of :math:`\zeta_{\lambda}`, the predicted asthma prevalence at
+    We have :math:`\phi` from the occurrence model, so we only need to find :math:`\varphi`. We can
+    write :math:`\varphi` in terms of :math:`\varphi_{\lambda}`, the predicted asthma prevalence at
     risk factor level :math:`\lambda`:
 
     .. math::
 
-        \zeta = \sum_{\lambda=0}^{n} p(\lambda) \cdot \zeta_{\lambda}
+        \varphi = \sum_{\lambda=0}^{n} p(\lambda) \cdot \varphi_{\lambda}
 
     We also already know :math:`p(\lambda)`, the probability of risk factor level :math:`\lambda`.
-    We can express :math:`\zeta_{\lambda}` finally as:
+    We can express :math:`\varphi_{\lambda}` finally as:
 
     .. math::
 
-        \zeta_{\lambda} &= \sigma(\beta_0 + \log(\omega_{\lambda}) - \alpha) \\
-        \beta_0 &= \sigma^{-1}(\eta)
+        \varphi_{\lambda} &= \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha) \\
+        \beta_{\phi} &= \sigma^{-1}(\phi)
 
     where:
 
@@ -634,7 +636,7 @@ def calibrate_asthma_prevalence(
 
     .. math::
 
-        \zeta = \sum_{\lambda=0}^{n} p(\lambda) \cdot \sigma\left(\sigma^{-1}(\eta) +
+        \varphi = \sum_{\lambda=0}^{n} p(\lambda) \cdot \sigma\left(\sigma^{-1}(\phi) +
             \log(\omega_{\lambda}) - \sum_{\gamma=1}^{n} p(\gamma) \cdot \beta_{\gamma}\right)
 
     
