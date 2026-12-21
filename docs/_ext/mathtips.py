@@ -19,6 +19,10 @@
 
         the target :mref:`\\phi_{\\text{prev}} <phi-prev>` from Model 1
 
+    It also works inside ``.. math::`` blocks, where it becomes MathJax's ``\\href``::
+
+        \\log(\\omega_{\\lambda}) = :mref:`\\log(\\omega_{\\text{fhx}}) <omega-fhx>` + ...
+
 ``:ref:`` inside MathJax ``\\texttip`` notes
     Sphinx treats math as raw TeX, so roles written inside it are never processed. This
     extension finds ``:ref:`label``` and ``:ref:`text <label>``` in math, resolves the label the
@@ -33,6 +37,7 @@ from sphinx.util import logging
 
 logger = logging.getLogger(__name__)
 
+MREF_ROLE = re.compile(r":mref:`([^`]*?)\s*<([^`<>]+)>`")
 REF_ROLE = re.compile(r":ref:`(?:([^`<]*?)\s*<([^`>]+)>|([^`]+))`")
 ANCHOR_ROLE = re.compile(r":anchor:`([^`]+)`")
 
@@ -126,8 +131,18 @@ def _resolve_refs(app, doctree, fromdocname):
             return text or label
         return f"[[{text or found[1]}|{found[0]}]]"
 
+    def replace_mref(match, node):
+        latex, label = match.group(1).strip(), match.group(2).strip().lower()
+        found = _lookup(app, label, fromdocname, node)
+        if not found:
+            return latex
+        return r"\href{%s}{%s}" % (found[0], latex)
+
     for node in _math_nodes(doctree):
         source = node.astext()
+        if ":mref:`" in source:
+            source = MREF_ROLE.sub(lambda m: replace_mref(m, node), source)
+            _set_math(node, source)
         if ":ref:`" not in source:
             continue
         _set_math(node, REF_ROLE.sub(lambda m: replace(m, node), source))
