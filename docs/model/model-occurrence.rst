@@ -259,7 +259,7 @@ There are :math:`4 + 5 + 5 = 14` coefficients in the incidence model.
 
   .. math::
 
-      \log(\phi_{\text{inc}}^{(i)}) = 
+      \log(:mref:`\phi_{\text{inc}}^{(i)} <phi-inc>`) = 
           \sum_{m=0}^1 \beta_{01m} \cdot t^{(i)} \cdot (s^{(i)})^m +
           \sum_{k=0}^{5} \sum_{m=0}^{1} \beta_{k0m} \cdot (a^{(i)})^k \cdot (s^{(i)})^m
 
@@ -361,7 +361,8 @@ There are :math:`(1 + 1 + 5 + 5) + (2 + 2 + 10 + 10) = 36` coefficients in the p
 
   .. math::
 
-      \log(\phi^{(i)}) = \sum_{k=0}^{5} \sum_{\ell=0}^2 \sum_{m=0}^1 \beta_{k \ell m} 
+      \log(:mref:`\phi^{(i)} <phi-prev>`) = \sum_{k=0}^{5} \sum_{\ell=0}^2 \sum_{m=0}^1
+      \beta_{k \ell m} 
           \cdot (a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m
 
   where :math:`\beta_{k\ell m}` is the coefficient for the feature
@@ -793,7 +794,9 @@ The predicted prevalence for an individual agent is:
       predicted prevalence for individual agent
     } 
     = \sum_{\lambda} \texttip{p(\lambda)}{probability of risk factor combination :math:`\lambda`} 
-    \texttip{\varphi_{\lambda}^{(i)}}{predicted prevalence for risk factor combination :math:`\lambda`}
+    \texttip{:mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>`}{
+      predicted prevalence for risk factor combination :math:`\lambda`
+    }
 
 
 where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
@@ -803,7 +806,7 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
   \text{logit}(\texttip{:anchor:`varphi-prev-lambda` \varphi_{\lambda}^{(i)}}{
     predicted prevalence for risk factor combination :math:`\lambda`
   })
-  = \text{logit}(\texttip{\phi_{\text{prev}}^{(i)}}{
+  = \text{logit}(\texttip{:mref:`\phi_{\text{prev}}^{(i)} <phi-prev>`}{
     predicted prevalence from :ref:`Model 1 <occurrence-model-1>` for individual agent
   }) 
   + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
@@ -861,14 +864,16 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
 
   .. math::
 
-    \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)})
+    \sigma^{-1}(:mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>`)
+    &= \sigma^{-1}(:mref:`\phi^{(i)} <phi-prev>`)
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
     + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - :mref:`\alpha <alpha-prev>` \\
-    \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)})
+    \sigma(\sigma^{-1}(:mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>`))
+    &= \sigma\left(\sigma^{-1}(:mref:`\phi^{(i)} <phi-prev>`)
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
     + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
     - :mref:`\alpha <alpha-prev>`\right) \\
-    \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi}
+    :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` &= \sigma\left(\beta_{\phi}
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`
     \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
     - :mref:`\alpha <alpha-prev>`\right) \\
@@ -880,8 +885,8 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
 
   where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
   :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
-  :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})` is determined by the output of 
-  :ref:`Model 1 <occurrence-model-1>`.
+  :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)} <phi-prev>`\ :math:`)` is determined by the
+  output of :ref:`Model 1 <occurrence-model-1>`.
 
 
 Age-dependent Odds Ratios for Prevalence
@@ -1007,7 +1012,8 @@ correction term :mref:`\alpha <alpha-prev>` is solved once, prior to runtime:
 
 .. math::
 
-    \varphi_{\text{prev}} &= \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda} \\
+    :mref:`\varphi_{\text{prev}} <varphi-prev>` &= \sum_{\lambda=0}^{n} p(\lambda)
+    :mref:`\varphi_{\lambda} <varphi-prev-lambda>` \\
     &= \sum_{\lambda=0}^{n} p(\lambda)
     \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
     - :mref:`\alpha <alpha-prev>`)
@@ -1024,7 +1030,7 @@ correction term :mref:`\alpha <alpha-prev>` is solved once, prior to runtime:
       - Description
     * - :math:`\sigma(x)`
       - logistic function
-    * - :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})`
+    * - :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)} <phi-prev>`\ :math:`)`
       - determined by the output of the first model
     * - :math:`p(\lambda)`
       - the probability of the risk factor combination indexed by :math:`\lambda`
@@ -1033,7 +1039,8 @@ correction term :mref:`\alpha <alpha-prev>` is solved once, prior to runtime:
     * - :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>`
       - predicted asthma prevalence from the model for the risk factor combination
         indexed by :math:`\lambda`
-    * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda}^{(i)}`
+    * - :mref:`\varphi^{(i)} <varphi-prev>` :math:`= \sum_{\lambda=0}^{n} p(\lambda)`
+        :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>`
       - predicted asthma prevalence for the model. We want this to be as close as
         possible to :mref:`\phi^{(i)} <phi-prev>`.
     * - :mref:`\alpha <alpha-prev>`
@@ -1057,7 +1064,9 @@ individual agent is:
       probability that an agent without asthma at the previous timepoint has risk factor
       combination :math:`\lambda`
     } 
-    \texttip{\varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`}
+    \texttip{:mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>`}{
+      predicted incidence for risk factor combination :math:`\lambda`
+    }
 
 
 where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
@@ -1065,7 +1074,7 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
 .. math::
 
   \text{logit}(\texttip{:anchor:`varphi-inc-lambda` \varphi_{\lambda}^{(i)}}{predicted incidence for risk factor combination :math:`\lambda`})
-  = \text{logit}(\texttip{\phi_{\text{inc}}^{(i)}}{
+  = \text{logit}(\texttip{:mref:`\phi_{\text{inc}}^{(i)} <phi-inc>`}{
     predicted incidence from :ref:`Model 1 <occurrence-model-1>` for individual agent
   }) 
   + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
@@ -1122,14 +1131,16 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
 
   .. math::
 
-    \sigma^{-1}(\varphi_{\lambda}^{(i)}) &= \sigma^{-1}(\phi^{(i)})
+    \sigma^{-1}(:mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>`)
+    &= \sigma^{-1}(:mref:`\phi^{(i)} <phi-inc>`)
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
     + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) - :mref:`\alpha <alpha-inc>` \\
-    \sigma(\sigma^{-1}(\varphi_{\lambda}^{(i)})) &= \sigma\left(\sigma^{-1}(\phi^{(i)})
+    \sigma(\sigma^{-1}(:mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>`))
+    &= \sigma\left(\sigma^{-1}(:mref:`\phi^{(i)} <phi-inc>`)
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
     + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
     - :mref:`\alpha <alpha-inc>`\right) \\
-    \varphi_{\lambda}^{(i)} &= \sigma\left(\beta_{\phi}
+    :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` &= \sigma\left(\beta_{\phi}
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`
     \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
     - :mref:`\alpha <alpha-inc>`\right) \\
@@ -1141,8 +1152,8 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
 
   where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
   :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
-  :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)})` is determined by the output of 
-  :ref:`Model 1 <occurrence-model-1>`.
+  :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)} <phi-inc>`\ :math:`)` is determined by the
+  output of :ref:`Model 1 <occurrence-model-1>`.
 
 .. _optimizing-beta-parameters:
 
@@ -1284,8 +1295,10 @@ To obtain :math:`n_2`, the number of people diagnosed with asthma with or withou
 combination :math:`\lambda`:
 
 .. math::
-    n_2 = (1 - p(\Lambda = \lambda \mid \Lambda \in \{0, \lambda\})) \cdot \varphi_{\text{prev}, 0}(t=0) \cdot n +
-      p(\Lambda = \lambda \mid \Lambda \in \{0, \lambda\}) \cdot \varphi_{\text{prev}, \lambda}(t=0) \cdot n
+    n_2 = (1 - p(\Lambda = \lambda \mid \Lambda \in \{0, \lambda\}))
+      \cdot :mref:`\varphi_{\text{prev}, 0} <varphi-prev-lambda>`(t=0) \cdot n +
+      p(\Lambda = \lambda \mid \Lambda \in \{0, \lambda\})
+      \cdot :mref:`\varphi_{\text{prev}, \lambda} <varphi-prev-lambda>`(t=0) \cdot n
 
 
 Given :math:`n_1`, :math:`n_0`, :math:`n_2`, :math:`n`, and the odds ratio
@@ -1405,7 +1418,8 @@ New Diagnoses at t=1
 This table tracks what happens at :math:`t=1` to the :math:`b_0 + d_0` people who were
 asthma-free at :math:`t=0`. Each person may receive a new diagnosis based on their
 incidence probability: :mref:`\varphi_{\text{inc},\lambda} <varphi-inc-lambda>` for those with
-risk factor :math:`\lambda`, and :math:`\varphi_{\text{inc},0}` for those with no risk factors.
+risk factor :math:`\lambda`, and :mref:`\varphi_{\text{inc},0} <varphi-inc-lambda>` for those with
+no risk factors.
 
 .. list-table::
    :class: max-width-table
@@ -1430,10 +1444,11 @@ risk factor :math:`\lambda`, and :math:`\varphi_{\text{inc},0}` for those with n
      - ``n``
 
 .. math::
-    a_{1, \text{new}} &= b_0 \cdot \varphi_{\text{inc}, \lambda}(t=1) \\
-    b_{1, \text{new}} &= b_0 \cdot (1 - \varphi_{\text{inc}, \lambda}(t=1)) \\
-    c_{1, \text{new}} &= d_0 \cdot \varphi_{\text{inc}, 0}(t=1) \\
-    d_{1, \text{new}} &= d_0 \cdot (1 - \varphi_{\text{inc}, 0}(t=1))
+    a_{1, \text{new}} &= b_0 \cdot :mref:`\varphi_{\text{inc}, \lambda} <varphi-inc-lambda>`(t=1) \\
+    b_{1, \text{new}}
+    &= b_0 \cdot (1 - :mref:`\varphi_{\text{inc}, \lambda} <varphi-inc-lambda>`(t=1)) \\
+    c_{1, \text{new}} &= d_0 \cdot :mref:`\varphi_{\text{inc}, 0} <varphi-inc-lambda>`(t=1) \\
+    d_{1, \text{new}} &= d_0 \cdot (1 - :mref:`\varphi_{\text{inc}, 0} <varphi-inc-lambda>`(t=1))
 
 
 .. info:: Variables: New Diagnoses Contingency Table
@@ -1580,8 +1595,8 @@ asthma incidence :mref:`\phi_{\text{inc}} <phi-inc>`:
 
 .. math::
 
-  \varphi_{\text{inc}}(t) = \sum_{\lambda} p(\lambda \mid A = 0, t-1)
-    \cdot \varphi_{\text{inc}, \lambda}(t)
+  :mref:`\varphi_{\text{inc}} <varphi-inc>`(t) = \sum_{\lambda} p(\lambda \mid A = 0, t-1)
+    \cdot :mref:`\varphi_{\text{inc}, \lambda} <varphi-inc-lambda>`(t)
 
 where :math:`p(\lambda \mid A = 0, t-1)` is the probability that an agent who was
 asthma-free at :math:`t-1` has risk factor combination :math:`\lambda`. Only
@@ -1598,7 +1613,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
 
   .. math::
 
-    \varphi_{\text{prev}}(t-1) &= \sum_{\lambda=0}^{n} p(\lambda, t-1) \varphi_{\text{prev}, \lambda}(t-1) \\
+    :mref:`\varphi_{\text{prev}} <varphi-prev>`(t-1) &= \sum_{\lambda=0}^{n} p(\lambda, t-1)
+    :mref:`\varphi_{\text{prev}, \lambda} <varphi-prev-lambda>`(t-1) \\
     &= \sum_{\lambda=0}^{n} p(\lambda, t-1)
     \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
     - :mref:`\alpha <alpha-prev>`)
@@ -1615,13 +1631,15 @@ asthma-free agents are included because incidence counts new diagnoses only.
 
   .. math::
 
-    P(A = 0 \mid \lambda) = 1 - P(A = 1 \mid \lambda) = 1 - \varphi_{\text{prev}, \lambda}(t-1)
+    P(A = 0 \mid \lambda) = 1 - P(A = 1 \mid \lambda)
+    = 1 - :mref:`\varphi_{\text{prev}, \lambda} <varphi-prev-lambda>`(t-1)
 
   So, we can rewrite the joint probability as:
 
   .. math::
 
-    p(\lambda, A = 0 \mid t-1) = (1 - \varphi_{\text{prev}, \lambda}(t-1)) \cdot p(\lambda, t-1)
+    p(\lambda, A = 0 \mid t-1)
+    = (1 - :mref:`\varphi_{\text{prev}, \lambda} <varphi-prev-lambda>`(t-1)) \cdot p(\lambda, t-1)
 
   Dividing by the total probability of not having asthma gives the probability of each
   risk factor combination given no asthma:
@@ -1639,8 +1657,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
 
   .. math::
 
-    \varphi_{\text{inc}}(t) &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
-      \varphi_{\text{inc}, \lambda}(t) \\
+    :mref:`\varphi_{\text{inc}} <varphi-inc>`(t) &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
+      :mref:`\varphi_{\text{inc}, \lambda} <varphi-inc-lambda>`(t) \\
     &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
       \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
       - :mref:`\alpha <alpha-inc>`)
@@ -1654,14 +1672,15 @@ asthma-free agents are included because incidence counts new diagnoses only.
 
     * - Variable
       - Description
-    * - :math:`\beta_{\phi} = \sigma^{-1}(\phi^{(i)}(t))`
+    * - :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)}(t) <phi-inc>`\ :math:`)`
       - determined by the output of the first model
     * - :mref:`\phi^{(i)}(t) <phi-inc>`
       - defined above; the predicted incidence from the first model
     * - :mref:`\alpha <alpha-inc>`
       - the correction / calibration term for the incidence
-    * - :math:`\varphi^{(i)} = \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
-        \varphi_{\lambda}^{(i)}`
+    * - :mref:`\varphi^{(i)} <varphi-inc>`
+        :math:`= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)`
+        :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>`
       - predicted asthma incidence for the model. We want this to be as close as
         possible to :mref:`\phi^{(i)} <phi-inc>`.
     * - :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>`
