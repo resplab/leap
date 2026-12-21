@@ -190,10 +190,13 @@ in asthma incidence, so we should include sex in our formula.
 
 .. math::
 
-    \log(:anchor:`phi-inc` \phi_{\text{inc}}^{(i)}) = \beta_0 + \beta_{\text{sex}} \cdot s^{(i)} 
-      + \beta_{\text{time}} \cdot t^{(i)} + \beta_{\text{time,sex}} \cdot t^{(i)} \cdot s^{(i)}
+    \log(:anchor:`phi-inc` \phi_{\text{inc}}^{(i)}) = :anchor:`beta-inc-0` \beta_0
+    + :anchor:`beta-inc-sex` \beta_{\text{sex}} \cdot s^{(i)}
+      + :anchor:`beta-inc-time` \beta_{\text{time}} \cdot t^{(i)}
+      + :anchor:`beta-inc-time-sex` \beta_{\text{time,sex}} \cdot t^{(i)} \cdot s^{(i)}
       + \sum_{k=1}^{5} \left(
-          \beta_{\text{age},k} \cdot (a^{(i)})^k + \beta_{\text{age,sex},k} \cdot (a^{(i)})^k \cdot s^{(i)}
+          :anchor:`beta-inc-age` \beta_{\text{age},k} \cdot (a^{(i)})^k
+          + :anchor:`beta-inc-age-sex` \beta_{\text{age,sex},k} \cdot (a^{(i)})^k \cdot s^{(i)}
         \right)
 
 
@@ -223,27 +226,27 @@ where:
      - the sex of individual :math:`i`
      -
      -
-   * - :math:`\beta_0`
+   * - :mref:`\beta_0 <beta-inc-0>`
      - intercept
      -
      - :math:`1`
-   * - :math:`\beta_{\text{sex}}`
+   * - :mref:`\beta_{\text{sex}} <beta-inc-sex>`
      - sex main effect
      -
      - :math:`s^{(i)}`
-   * - :math:`\beta_{\text{time}}`
+   * - :mref:`\beta_{\text{time}} <beta-inc-time>`
      - timepoint main effect
      -
      - :math:`t^{(i)}`
-   * - :math:`\beta_{\text{time,sex}}`
+   * - :mref:`\beta_{\text{time,sex}} <beta-inc-time-sex>`
      - timepoint :math:`\times` sex interaction
      -
      - :math:`t^{(i)} \cdot s^{(i)}`
-   * - :math:`\beta_{\text{age},k}`
+   * - :mref:`\beta_{\text{age},k} <beta-inc-age>`
      - age polynomial terms
      - :math:`k \in \{1, \ldots, 5\}`
      - :math:`(a^{(i)})^k`
-   * - :math:`\beta_{\text{age,sex},k}`
+   * - :mref:`\beta_{\text{age,sex},k} <beta-inc-age-sex>`
      - age :math:`\times` sex interaction terms
      - :math:`k \in \{1, \ldots, 5\}`
      - :math:`(a^{(i)})^k \cdot s^{(i)}`
@@ -260,11 +263,12 @@ There are :math:`4 + 5 + 5 = 14` coefficients in the incidence model.
   .. math::
 
       \log(:mref:`\phi_{\text{inc}}^{(i)} <phi-inc>`) = 
-          \sum_{m=0}^1 \beta_{01m} \cdot t^{(i)} \cdot (s^{(i)})^m +
-          \sum_{k=0}^{5} \sum_{m=0}^{1} \beta_{k0m} \cdot (a^{(i)})^k \cdot (s^{(i)})^m
+          \sum_{m=0}^1 :anchor:`beta-inc-klm` \beta_{01m} \cdot t^{(i)} \cdot (s^{(i)})^m +
+          \sum_{k=0}^{5} \sum_{m=0}^{1} \beta_{k0m} \cdot (a^{(i)})^k
+          \cdot (s^{(i)})^m
 
 
-  where :math:`\beta_{k\ell m}` is the coefficient for the feature
+  where :mref:`\beta_{k\ell m} <beta-inc-klm>` is the coefficient for the feature
   :math:`(a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m`
 
 
@@ -282,14 +286,21 @@ in asthma incidence and hence prevalence, so we should include sex in our formul
 .. math::
 
     \begin{align}
-        :anchor:`phi-prev` \log(\phi_{\text{prev}}^{(i)}) &= \beta_0 + \beta_{\text{sex}} \cdot s^{(i)} \\
+        :anchor:`phi-prev` \log(\phi_{\text{prev}}^{(i)}) &= :anchor:`beta-prev-0` \beta_0
+        + :anchor:`beta-prev-sex` \beta_{\text{sex}} \cdot s^{(i)} \\
         &+ \sum_{k=1}^{5} \left( 
-            \beta_{\text{age},k} \cdot (a^{(i)})^k 
-            + \beta_{\text{age,sex},k} \cdot (a^{(i)})^k  \cdot s^{(i)}  
+            :anchor:`beta-prev-age` \beta_{\text{age},k} \cdot (a^{(i)})^k 
+            + :anchor:`beta-prev-age-sex` \beta_{\text{age,sex},k} \cdot (a^{(i)})^k
+            \cdot s^{(i)}  
         \right) \\
-        &+ \sum_{\ell=1}^{2} \left( \beta_{\text{time},\ell} \cdot (t^{(i)})^\ell + \beta_{\text{time,sex},\ell} \cdot (t^{(i)})^\ell \cdot s^{(i)} \right) \\
-        &+ \sum_{\ell=1}^{2} \sum_{k=1}^{5} \left( \beta_{\text{age,time},k,\ell} \cdot (a^{(i)})^k  \cdot (t^{(i)})^\ell
-        + \beta_{\text{age,time,sex},k,\ell} \cdot (a^{(i)})^k  \cdot (t^{(i)})^\ell \cdot s^{(i)} \right)
+        &+ \sum_{\ell=1}^{2} \left( :anchor:`beta-prev-time` \beta_{\text{time},\ell}
+        \cdot (t^{(i)})^\ell + :anchor:`beta-prev-time-sex` \beta_{\text{time,sex},\ell}
+        \cdot (t^{(i)})^\ell \cdot s^{(i)} \right) \\
+        &+ \sum_{\ell=1}^{2} \sum_{k=1}^{5} \left(
+        :anchor:`beta-prev-age-time` \beta_{\text{age,time},k,\ell}
+        \cdot (a^{(i)})^k  \cdot (t^{(i)})^\ell
+        + :anchor:`beta-prev-age-time-sex` \beta_{\text{age,time,sex},k,\ell} \cdot (a^{(i)})^k
+        \cdot (t^{(i)})^\ell \cdot s^{(i)} \right)
     \end{align}
 
 
@@ -319,35 +330,35 @@ where:
      - the sex of individual :math:`i`
      -
      -
-   * - :math:`\beta_0`
+   * - :mref:`\beta_0 <beta-prev-0>`
      - intercept
      -
      - :math:`1`
-   * - :math:`\beta_{\text{sex}}`
+   * - :mref:`\beta_{\text{sex}} <beta-prev-sex>`
      - sex main effect
      -
      - :math:`s^{(i)}`
-   * - :math:`\beta_{\text{age},k}`
+   * - :mref:`\beta_{\text{age},k} <beta-prev-age>`
      - age polynomial terms
      - :math:`k \in \{1, \ldots, 5\}`
      - :math:`(a^{(i)})^k`
-   * - :math:`\beta_{\text{age,sex},k}`
+   * - :mref:`\beta_{\text{age,sex},k} <beta-prev-age-sex>`
      - age :math:`\times` sex interactions
      - :math:`k \in \{1, \ldots, 5\}`
      - :math:`(a^{(i)})^k \cdot s^{(i)}`
-   * - :math:`\beta_{\text{time},\ell}`
+   * - :mref:`\beta_{\text{time},\ell} <beta-prev-time>`
      - timepoint polynomial terms
      - :math:`\ell \in \{1, 2\}`
      - :math:`(t^{(i)})^\ell`
-   * - :math:`\beta_{\text{time,sex},\ell}`
+   * - :mref:`\beta_{\text{time,sex},\ell} <beta-prev-time-sex>`
      - timepoint :math:`\times` sex interactions
      - :math:`\ell \in \{1, 2\}`
      - :math:`(t^{(i)})^\ell \cdot s^{(i)}`
-   * - :math:`\beta_{\text{age,time},k,\ell}`
+   * - :mref:`\beta_{\text{age,time},k,\ell} <beta-prev-age-time>`
      - age :math:`\times` timepoint interactions
      - :math:`k \in \{1, \ldots, 5\}`, :math:`\ell \in \{1, 2\}`
      - :math:`(a^{(i)})^k \cdot (t^{(i)})^\ell`
-   * - :math:`\beta_{\text{age,time,sex},k,\ell}`
+   * - :mref:`\beta_{\text{age,time,sex},k,\ell} <beta-prev-age-time-sex>`
      - age :math:`\times` timepoint :math:`\times` sex interactions
      - :math:`k \in \{1, \ldots, 5\}`, :math:`\ell \in \{1, 2\}`
      - :math:`(a^{(i)})^k \cdot (t^{(i)})^\ell \cdot s^{(i)}`
@@ -362,10 +373,10 @@ There are :math:`(1 + 1 + 5 + 5) + (2 + 2 + 10 + 10) = 36` coefficients in the p
   .. math::
 
       \log(:mref:`\phi^{(i)} <phi-prev>`) = \sum_{k=0}^{5} \sum_{\ell=0}^2 \sum_{m=0}^1
-      \beta_{k \ell m} 
+      :anchor:`beta-prev-klm` \beta_{k \ell m} 
           \cdot (a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m
 
-  where :math:`\beta_{k\ell m}` is the coefficient for the feature
+  where :mref:`\beta_{k\ell m} <beta-prev-klm>` is the coefficient for the feature
   :math:`(a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m`
 
 
@@ -439,13 +450,15 @@ This is done in two phases:
         individual-level probabilities that must be population-weighted to match the
         :ref:`Model 1 <occurrence-model-1>` targets :mref:`\phi_{\text{prev}} <phi-prev>` and
         :mref:`\phi_{\text{inc}} <phi-inc>`. The log-odds ratios depend on age-dependent slope
-        parameters :math:`\beta_{\lambda,\text{age}}`, which are known from the literature for
-        prevalence but must be estimated for incidence — which creates the following sequence:
+        parameters :anchor:`beta-lambda-age` :math:`\beta_{\lambda,\text{age}}`, which are known
+        from the literature for prevalence but must be estimated for incidence — which creates the
+        following sequence:
 
         1. **Prevalence Calibration:** 
             The age-dependent odds ratio beta coefficients
-            (:math:`\beta_{\text{fhx,age}}`, :math:`\beta_{\text{abx,age}}`) for prevalence are
-            derived directly from the literature, so
+            (:mref:`\beta_{\text{fhx,age}} <beta-fhx-age>`,
+            :mref:`\beta_{\text{abx,age}} <beta-abx-age>`) for prevalence are derived directly from
+            the literature, so
             :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
             :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` are fully
             determined at each age. ``Broyden-Fletcher-Goldfarb-Shanno (BFGS)`` then solves for
@@ -453,20 +466,23 @@ This is done in two phases:
             population-weighted average of the individual prevalence probabilities match the
             :ref:`Model 1 <occurrence-model-1>` target :mref:`\phi_{\text{prev}} <phi-prev>`.
 
-        2. **Incidence** :math:`\beta_{\lambda,\text{age}}` **Estimation:**
+        2. **Incidence** :mref:`\beta_{\lambda,\text{age}} <beta-lambda-age>` **Estimation:**
             Because no published studies provide age-dependent odds ratio slopes for incidence,
             these are estimated by optimisation
-            under two constraining assumptions: the intercept :math:`\beta_0` and antibiotic dose
-            coefficient :math:`\beta_{\text{abx,dose}}` in the incidence odds ratio equations are inherited
-            directly from the prevalence values and held fixed — only the age slopes
-            :math:`\beta_{\text{fhx,age}}` and :math:`\beta_{\text{abx,age}}` are free to vary; and
-            the prevalence and incidence family history odds ratios are equal at age 3. This
-            second assumption is guaranteed because both family history equations share the beta
-            coefficient :math:`\beta_{\text{fhx,0}}`, and the family history age term is zero at
+            under two constraining assumptions: the intercepts
+            :mref:`\beta_{\text{fhx,0}} <beta-fhx-0>` and :mref:`\beta_{\text{abx,0}} <beta-abx-0>`,
+            and the antibiotic dose coefficient
+            :mref:`\beta_{\text{abx,dose}} <beta-abx-dose>` in the incidence odds ratio
+            equations are inherited directly from the prevalence values and held fixed — only the
+            age slopes :mref:`\beta_{\text{fhx,age}} <beta-fhx-age-inc>` and
+            :mref:`\beta_{\text{abx,age}} <beta-abx-age-inc>` are free to vary; and the prevalence
+            and incidence family history odds ratios are equal at age 3. This second assumption is
+            guaranteed because both family history equations share the beta coefficient
+            :mref:`\beta_{\text{fhx,0}} <beta-fhx-0>`, and the family history age term is zero at
             age 3. The antibiotic age term is not zero at age 3, so the prevalence and incidence
             antibiotic odds ratios are not equal there. The optimiser is initialised from the
-            prevalence beta coefficients and finds the age coefficients that simultaneously
-            satisfy two conditions: 
+            prevalence beta coefficients and finds the age coefficients that simultaneously satisfy
+            two conditions:
 
             (i) the average incidence across risk factor combinations :math:`\lambda`, weighted
                 by the probability :math:`p(\lambda \mid A = 0, t-1)` that an agent without asthma
@@ -480,7 +496,7 @@ This is done in two phases:
             The converged :math:`\beta` coefficients are saved to ``occurrence_calibration_parameters.json``.
 
         3. **Incidence Calibration:** 
-            With the estimated :math:`\beta_{\lambda,\text{age}}` coefficients
+            With the estimated :mref:`\beta_{\lambda,\text{age}} <beta-lambda-age>` coefficients
             from **Step 2**,
             :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
             :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` for
@@ -873,20 +889,23 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` is given by:
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
     + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
     - :mref:`\alpha <alpha-prev>`\right) \\
-    :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>` &= \sigma\left(\beta_{\phi}
+    :mref:`\varphi_{\lambda}^{(i)} <varphi-prev-lambda>`
+    &= \sigma\left(:mref:`\beta_{\phi} <beta-phi-prev>`
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`
     \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
     - :mref:`\alpha <alpha-prev>`\right) \\
-    &= \sigma\left(\beta_{\phi}
+    &= \sigma\left(:mref:`\beta_{\phi} <beta-phi-prev>`
     + \log(:mref:`\omega(f = f_{\lambda},  d = d_{\lambda}) <omega-lambda>`)
     - :mref:`\alpha <alpha-prev>`\right) \\
-    &= \sigma\left(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+    &= \sigma\left(:mref:`\beta_{\phi} <beta-phi-prev>`
+    + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
     - :mref:`\alpha <alpha-prev>`\right)
 
   where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
   :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
-  :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)} <phi-prev>`\ :math:`)` is determined by the
-  output of :ref:`Model 1 <occurrence-model-1>`.
+  :mref:`\beta_{\phi} <beta-phi-prev>`
+  :math:`= \sigma^{-1}(`\ :mref:`\phi^{(i)} <phi-prev>`\ :math:`)` is determined by the output of
+  :ref:`Model 1 <occurrence-model-1>`.
 
 
 Age-dependent Odds Ratios for Prevalence
@@ -908,9 +927,9 @@ in infancy, and is zero otherwise:
 
   \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`) =
     \begin{cases}
-      \beta_{\text{abx}_0} +
-      \beta_{\text{abx}_\text{age}} \cdot \min(a^{(i)}, 7) +
-      \beta_{\text{abx}_\text{dose}}  \cdot \min(d_{\lambda}, 3)
+      :mref:`\beta_{\text{abx}_0} <beta-abx-0>` +
+      :mref:`\beta_{\text{abx}_\text{age}} <beta-abx-age>` \cdot \min(a^{(i)}, 7) +
+      :mref:`\beta_{\text{abx}_\text{dose}} <beta-abx-dose>`  \cdot \min(d_{\lambda}, 3)
       & d_{\lambda} > 0 \text{ and } a^{(i)} \leq 7 \\[6pt]
       0 & \text{otherwise}
     \end{cases}
@@ -933,13 +952,13 @@ as an explicit covariate.
      - integer :math:`\in [0, 3]`
      - number of courses of antibiotics taken during the first year of life (capped at 3), for
        risk factor combination :math:`\lambda`
-   * - :math:`\beta_{\text{abx}_0}`
+   * - :anchor:`beta-abx-0` :math:`\beta_{\text{abx}_0}`
      - :math:`1.826`
      - constant coefficient from :cite:`lee2024`
-   * - :math:`\beta_{\text{abx}_\text{age}}`
+   * - :anchor:`beta-abx-age` :math:`\beta_{\text{abx}_\text{age}}`
      - :math:`-0.225`
      - constant coefficient from :cite:`lee2024`
-   * - :math:`\beta_{\text{abx}_\text{dose}}`
+   * - :anchor:`beta-abx-dose` :math:`\beta_{\text{abx}_\text{dose}}`
      - :math:`0.053`
      - constant coefficient from :cite:`lee2024`
    * - :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)`
@@ -958,8 +977,9 @@ the same study. The log-odds ratio applies to all ages but the age-dependent com
 .. math::
 
   \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`) = 
-    \beta_{\text{fhx}_0} \cdot f_{\lambda} +
-    \beta_{\text{fhx}_\text{age}} \cdot (\min(a^{(i)}, 5) - 3) \cdot f_{\lambda}
+    :mref:`\beta_{\text{fhx}_0} <beta-fhx-0>` \cdot f_{\lambda} +
+    :mref:`\beta_{\text{fhx}_\text{age}} <beta-fhx-age>` \cdot (\min(a^{(i)}, 5) - 3)
+    \cdot f_{\lambda}
 
 
 Both coefficients are derived from the two empirical odds ratios reported in
@@ -967,8 +987,9 @@ Both coefficients are derived from the two empirical odds ratios reported in
 The age-dependent :math:`\beta` coefficient is the linear interpolation between those two points on
 the log-odds ratio scale:
 
-* :math:`\beta_{\text{fhx}_0} = \log(1.13) = 0.122`
-* :math:`\beta_{\text{fhx}_\text{age}} = \dfrac{\log(2.40) - \log(1.13)}{2} = 0.377`
+* :mref:`\beta_{\text{fhx}_0} <beta-fhx-0>` :math:`= \log(1.13) = 0.122`
+* :mref:`\beta_{\text{fhx}_\text{age}} <beta-fhx-age>`
+  :math:`= \dfrac{\log(2.40) - \log(1.13)}{2} = 0.377`
 
 For ages above 5, the odds ratio is held constant at the age-5 value.
 
@@ -986,10 +1007,10 @@ For ages above 5, the odds ratio is held constant at the age-5 value.
      - integer :math:`\in [0, 1]`
      - family history of asthma for risk factor combination :math:`\lambda`; 1 = at least one
        parent has asthma, 0 = neither parent has asthma
-   * - :math:`\beta_{\text{fhx}_0}`
+   * - :anchor:`beta-fhx-0` :math:`\beta_{\text{fhx}_0}`
      - :math:`0.122`
      - constant coefficient from :cite:`patrick2020`
-   * - :math:`\beta_{\text{fhx}_\text{age}}`
+   * - :anchor:`beta-fhx-age` :math:`\beta_{\text{fhx}_\text{age}}`
      - :math:`0.377`
      - constant coefficient from :cite:`patrick2020`
    * - :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)`
@@ -1015,7 +1036,7 @@ correction term :mref:`\alpha <alpha-prev>` is solved once, prior to runtime:
     :mref:`\varphi_{\text{prev}} <varphi-prev>` &= \sum_{\lambda=0}^{n} p(\lambda)
     :mref:`\varphi_{\lambda} <varphi-prev-lambda>` \\
     &= \sum_{\lambda=0}^{n} p(\lambda)
-    \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+    \sigma(:mref:`\beta_{\phi} <beta-phi-prev>` + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
     - :mref:`\alpha <alpha-prev>`)
 
 
@@ -1030,7 +1051,8 @@ correction term :mref:`\alpha <alpha-prev>` is solved once, prior to runtime:
       - Description
     * - :math:`\sigma(x)`
       - logistic function
-    * - :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)} <phi-prev>`\ :math:`)`
+    * - :anchor:`beta-phi-prev`
+        :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)} <phi-prev>`\ :math:`)`
       - determined by the output of the first model
     * - :math:`p(\lambda)`
       - the probability of the risk factor combination indexed by :math:`\lambda`
@@ -1140,20 +1162,23 @@ where :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` is given by:
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`)
     + \log(:mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
     - :mref:`\alpha <alpha-inc>`\right) \\
-    :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>` &= \sigma\left(\beta_{\phi}
+    :mref:`\varphi_{\lambda}^{(i)} <varphi-inc-lambda>`
+    &= \sigma\left(:mref:`\beta_{\phi} <beta-phi-inc>`
     + \log(:mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`
     \cdot :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`)
     - :mref:`\alpha <alpha-inc>`\right) \\
-    &= \sigma\left(\beta_{\phi}
+    &= \sigma\left(:mref:`\beta_{\phi} <beta-phi-inc>`
     + \log(:mref:`\omega(f = f_{\lambda},  d = d_{\lambda}) <omega-lambda>`)
     - :mref:`\alpha <alpha-inc>`\right) \\
-    &= \sigma\left(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+    &= \sigma\left(:mref:`\beta_{\phi} <beta-phi-inc>`
+    + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
     - :mref:`\alpha <alpha-inc>`\right)
 
   where :math:`\sigma(x)` is the :ref:`logistic function <logistic>`,
   :math:`\sigma^{-1}(x)` is the :ref:`logit function <logit>`, and
-  :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)} <phi-inc>`\ :math:`)` is determined by the
-  output of :ref:`Model 1 <occurrence-model-1>`.
+  :mref:`\beta_{\phi} <beta-phi-inc>`
+  :math:`= \sigma^{-1}(`\ :mref:`\phi^{(i)} <phi-inc>`\ :math:`)` is determined by the output of
+  :ref:`Model 1 <occurrence-model-1>`.
 
 .. _optimizing-beta-parameters:
 
@@ -1166,15 +1191,18 @@ slopes of :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :
 incidence. Instead, the slopes are estimated by optimisation under two constraining
 assumptions:
 
-* The intercept :math:`\beta_0` and antibiotic dose coefficient :math:`\beta_{\text{abx,dose}}`
-  in the incidence odds ratio equations are **inherited from prevalence** and held fixed. Only the age
-  slopes :math:`\beta_{\text{fhx,age}}` and :math:`\beta_{\text{abx,age}}` are free to vary.
+* The intercepts :mref:`\beta_{\text{fhx,0}} <beta-fhx-0>` and
+  :mref:`\beta_{\text{abx,0}} <beta-abx-0>`, and the antibiotic dose coefficient
+  :mref:`\beta_{\text{abx,dose}} <beta-abx-dose>` in the incidence odds ratio equations are
+  **inherited from prevalence** and held fixed. Only the age slopes :anchor:`beta-fhx-age-inc`
+  :math:`\beta_{\text{fhx,age}}` and :anchor:`beta-abx-age-inc` :math:`\beta_{\text{abx,age}}` are
+  free to vary.
 * The prevalence and incidence family history odds ratios are **equal at age 3**. This is
   guaranteed because both family history equations share the beta coefficient
-  :math:`\beta_{\text{fhx,0}}`, and the family history age term is zero at age 3. It does not
-  hold for antibiotics: the antibiotic age term is not zero at age 3, so the prevalence and
+  :mref:`\beta_{\text{fhx,0}} <beta-fhx-0>`, and the family history age term is zero at age 3. It
+  does not hold for antibiotics: the antibiotic age term is not zero at age 3, so the prevalence and
   incidence antibiotic odds ratios differ there whenever the two equations have different beta
-  coefficients :math:`\beta_{\text{abx,age}}`.
+  coefficients :mref:`\beta_{\text{abx,age}} <beta-abx-age-inc>`.
 
 The optimiser is initialised from the corresponding prevalence slope values and must
 simultaneously satisfy two conditions:
@@ -1199,11 +1227,12 @@ risk factor combination :math:`\lambda` against asthma diagnosis. The labels :ma
 1. **Build the baseline table at** :math:`t=0` so that its odds ratio equals the (literature-anchored)
    prevalence odds ratio at the previous timepoint.
 2. **Step forward one timepoint** by applying reassessment to those who already had asthma and
-   **new incidence — computed with the candidate age-slopes** :math:`\beta_{\lambda,\text{age}}` —
-   to those who did not, producing the combined table at :math:`t=1`.
+   **new incidence — computed with the candidate age-slopes**
+   :mref:`\beta_{\lambda,\text{age}} <beta-lambda-age>` — to those who did not, producing the
+   combined table at :math:`t=1`.
 3. **Compare** the odds ratio of that combined table (the prevalence odds ratio the model actually
    produces at age :math:`a`) against the target prevalence odds ratio, and adjust
-   :math:`\beta_{\lambda,\text{age}}` until they match.
+   :mref:`\beta_{\lambda,\text{age}} <beta-lambda-age>` until they match.
 
 The four tables below build this up step by step, and the diagram summarises the flow.
 
@@ -1564,13 +1593,12 @@ From these values, we can compute the odds ratio:
 Optimization
 ~~~~~~~~~~~~~
 
-We want to find the age-dependent coefficients (:math:`\beta_{\lambda, \text{age}}`) 
-that minimize the absolute difference between the predicted log odds ratio
-:math:`\log(\hat{\omega})` and the observed log odds ratio
+We want to find the age-dependent coefficients
+(:mref:`\beta_{\lambda, \text{age}} <beta-lambda-age>`) that minimize the absolute difference
+between the predicted log odds ratio :math:`\log(\hat{\omega})` and the observed log odds ratio
 :math:`\log(`\ :mref:`\omega_{\lambda} <omega-lambda>`\ :math:`)`, summed over the non-baseline risk
-factor combinations
-(7 for ages 7 and under, 1 above age 7) and averaged over the :math:`N` (age, sex, timepoint)
-strata:
+factor combinations (7 for ages 7 and under, 1 above age 7) and averaged over the :math:`N` (age,
+sex, timepoint) strata:
 
 .. math::
 
@@ -1578,7 +1606,7 @@ strata:
         \dfrac{\left| \log(\hat{\omega}^{(i)})
         - \log(:mref:`\omega_{\lambda}^{(i)} <omega-lambda>`) \right|}{N}
 
-Once optimised, these coefficients (:math:`\beta_{\lambda, \text{age}}`) are used
+Once optimised, these coefficients (:mref:`\beta_{\lambda, \text{age}} <beta-lambda-age>`) are used
 to compute :math:`\log(`\ :mref:`\omega_{\text{fhx}}(f_{\lambda}) <omega-fhx>`\ :math:`)` and
 :math:`\log(`\ :mref:`\omega_{\text{abx}}(d_{\lambda}) <omega-abx>`\ :math:`)` for
 each (age, sex, timepoint) stratum.
@@ -1616,7 +1644,7 @@ asthma-free agents are included because incidence counts new diagnoses only.
     :mref:`\varphi_{\text{prev}} <varphi-prev>`(t-1) &= \sum_{\lambda=0}^{n} p(\lambda, t-1)
     :mref:`\varphi_{\text{prev}, \lambda} <varphi-prev-lambda>`(t-1) \\
     &= \sum_{\lambda=0}^{n} p(\lambda, t-1)
-    \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+    \sigma(:mref:`\beta_{\phi} <beta-phi-prev>` + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
     - :mref:`\alpha <alpha-prev>`)
 
   Now, what we want to find is the probability of each risk factor combination given that
@@ -1660,7 +1688,7 @@ asthma-free agents are included because incidence counts new diagnoses only.
     :mref:`\varphi_{\text{inc}} <varphi-inc>`(t) &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
       :mref:`\varphi_{\text{inc}, \lambda} <varphi-inc-lambda>`(t) \\
     &= \sum_{\lambda=0}^{n} p(\lambda \mid A = 0, t-1)
-      \sigma(\beta_{\phi} + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
+      \sigma(:mref:`\beta_{\phi} <beta-phi-inc>` + \log(:mref:`\omega_{\lambda} <omega-lambda>`)
       - :mref:`\alpha <alpha-inc>`)
 
 
@@ -1672,7 +1700,8 @@ asthma-free agents are included because incidence counts new diagnoses only.
 
     * - Variable
       - Description
-    * - :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)}(t) <phi-inc>`\ :math:`)`
+    * - :anchor:`beta-phi-inc`
+        :math:`\beta_{\phi} = \sigma^{-1}(`\ :mref:`\phi^{(i)}(t) <phi-inc>`\ :math:`)`
       - determined by the output of the first model
     * - :mref:`\phi^{(i)}(t) <phi-inc>`
       - defined above; the predicted incidence from the first model
