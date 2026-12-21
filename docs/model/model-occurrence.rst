@@ -105,7 +105,7 @@ The ``incidence`` is defined for a given year, age group, and sex (in BC):
 
 .. math::
 
-    y_{\text{inc}}
+    :anchor:`y-inc` y_{\text{inc}}
         := \dfrac{
             \text{# people diagnosed with asthma during the year}
         }{
@@ -116,7 +116,7 @@ and the ``prevalence`` is defined for a given year, age group, and sex (in BC):
 
 .. math::
 
-    y_{\text{prev}}
+    :anchor:`y-prev` y_{\text{prev}}
         := \dfrac{
             \text{# people living with asthma during the year}
         }{
@@ -158,12 +158,16 @@ Probability Distribution
 
     P(Y = y) = p(y; \mu^{(i)}) = \dfrac{(\mu^{(i)})^{y} ~ e^{-\mu^{(i)}}}{y!}
 
+where :math:`y` is the incidence :mref:`y_{\text{inc}} <y-inc>` or the prevalence
+:mref:`y_{\text{prev}} <y-prev>`.
+
 
 .. info:: Probability Distribution: Poisson
   :collapsible:
 
   When fitting a ``GLM``, first you must choose a distribution for the ``response variable``. In our
-  case, the response variable is the asthma prevalence or incidence. Incidence and prevalence are
+  case, the response variable is the asthma prevalence :mref:`y_{\text{prev}} <y-prev>` or incidence
+  :mref:`y_{\text{inc}} <y-inc>`. Incidence and prevalence are
   counts of the number of people diagnosed with asthma and the number of people with asthma,
   respectively, in a given time interval (a year, in our case). Since these are counts, we need a
   discrete probability distribution. The ``Poisson distribution`` is a good choice for our data.
