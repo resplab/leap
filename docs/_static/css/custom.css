@@ -197,6 +197,23 @@ div.nboutput.container div.prompt {
     mask-size: contain;
 }
 
+/* :mref: links (_ext/mathtips.py), in text and inside formulas: same teal as the hover boxes */
+
+.md-typeset a:has(> .math),
+.md-typeset mjx-container a {
+    border-radius: 0.15rem;
+    color: #00b8d4;
+    /* thin symbols look paler than the solid info icon, so thicken them slightly */
+    -webkit-text-stroke: 0.3px currentColor;
+    transition: background-color 150ms;
+}
+
+.md-typeset a:has(> .math):is(:hover, :focus),
+.md-typeset mjx-container a:is(:hover, :focus) {
+    background-color: rgba(0, 184, 212, 0.1);
+    color: #00b8d4;
+}
+
 /* :anchor: targets (_ext/mathtips.py): land below the header, and briefly highlight the
    table row the anchor sits in so it's clear where the link went. */
 
