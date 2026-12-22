@@ -187,7 +187,7 @@ def get_reassessment_data(
 
         # Get the predicted prevalence for the current timepoint
         df_timepoint_1 = df_asthma_grouped.get_group(timepoint)
-        df_timepoint_1 = df_timepoint_1.loc[df_timepoint_1["age"] > 3]
+        df_timepoint_1 = df_timepoint_1.loc[df_timepoint_1["age"] >= 4]
         df_timepoint_1.rename(columns={"age": "age_current", "timepoint": "timepoint_current"}, inplace=True)
 
 
