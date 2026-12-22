@@ -206,11 +206,13 @@ def test_processed_data(time_delta):
     assert (df["age"] >= 0).all()
     assert pd.api.types.is_integer_dtype(df["age"])
 
-    # Check that prevalence >= incidence
+    # Check that prevalence >= incidence. Age 3 is excluded because incidence and prevalence are
+    # the same thing at that age, but are predicted by separate models.
+    df = filter_ages(df, MIN_INCIDENCE_AGE)
     mask = df.loc[df["prevalence"] < df["incidence"]]
     if not mask.empty:
         logger.info(mask)
-        raise AssertionError("Prevalence should be greater than or equal to incidence for all rows.")
+        raise AssertionError("Prevalence should be greater than or equal to incidence.")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -225,8 +227,8 @@ def test_processed_data(time_delta):
 # * prevalence: a point-in-time state, so the monthly CSV stores the GLM-predicted (annual-scale)
 #   prevalence at each month, with no conversion.
 #
-# Ages above 63 (the midpoint of the oldest training age group) are excluded: predictions are capped at age 63 at runtime. Incidence at age 3 is excluded
-# because it contains the age-3 prevalence.
+# Ages above 63 (the midpoint of the oldest training age group) are excluded: predictions are capped 
+# at age 63 at runtime. Incidence at age 3 is excluded because it contains the age-3 prevalence.
 # ---------------------------------------------------------------------------------------------
 
 MAX_PREDICTION_AGE = 63
