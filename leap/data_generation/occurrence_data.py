@@ -350,6 +350,8 @@ def generate_occurrence_data():
     """Generate the asthma incidence and prevalence data.
     
     Saves the data to a CSV file: ``processed_data/asthma_occurrence_predictions.csv``.
+    The ``alpha_incidence`` and ``alpha_prevalence`` columns are set to 0 here, and are filled in
+    by ``occurrence_calibration_data.py``.
 
     The data is also plotted and saved to the following files:
     
@@ -389,6 +391,8 @@ def generate_occurrence_data():
         max_age=63,
         file_path=get_data_path("data_generation/figures/asthma_prevalence_predicted.png")
     )
+    df["alpha_incidence"] = 0
+    df["alpha_prevalence"] = 0
     df.to_csv(get_data_path("processed_data/asthma_occurrence_predictions.csv"), index=False)
 
 
