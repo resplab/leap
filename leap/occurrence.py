@@ -1,12 +1,11 @@
 from __future__ import annotations
-import abc
 import copy
 from sqlite3 import Time
 import pandas as pd
 import numpy as np
 import datetime as dt
 from scipy.special import logit, expit
-from leap.utils import get_data_path, poly, get_time_delta_tag, TimeDelta
+from leap.utils import get_data_path, get_time_delta_tag, TimeDelta
 from leap.logger import get_logger
 from typing import TYPE_CHECKING, Dict
 if TYPE_CHECKING:
@@ -74,6 +73,7 @@ class Occurrence:
         * ``timepoint (datetime)``: the timepoint, e.g. ``2024-01-01``.
         * ``sex (str)``: ``F`` = female, ``M`` = male.
         * ``age (int)``: integer age.
+        * ``incidence``/``prevalence`` (float): The predicted incidence or prevalence.
         * ``correction (float)``: The correction term for the occurrence equation.
 
         See ``asthma_occurrence_predictions.csv``.
@@ -121,6 +121,7 @@ class Occurrence:
             * ``timepoint (datetime)``: the timepoint, e.g. ``2024-01-01``.
             * ``sex (str)``: ``"F"`` = female, ``"M"`` = male.
             * ``age (int)``: integer age.
+            * ``incidence``/``prevalence`` (float): The predicted incidence or prevalence.
             * ``correction (float)``: The correction term for the occurrence equation.
 
         """
@@ -129,13 +130,14 @@ class Occurrence:
             get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv"),
             parse_dates=["timepoint"]
         )
-        df = df[["timepoint", "sex", "age", f"alpha_{occurrence_type}"]]
+        df = df[["timepoint", "sex", "age", f"{occurrence_type}", f"alpha_{occurrence_type}"]]
         df = df.rename(columns={f"alpha_{occurrence_type}": "correction"})
         grouped_df = df.groupby(["timepoint", "sex", "age"])
         return grouped_df
 
     def equation(
-        self, sex: Sex, age: int, timepoint: dt.datetime, has_family_history: bool, dose: int
+        self, sex: Sex, age: int, timepoint: dt.datetime, has_family_history: bool, dose: int,
+        occurrence_type: str
     ) -> float:
         r"""Compute the asthma incidence / prevalence for a given risk factor combination.
 
@@ -157,12 +159,9 @@ class Occurrence:
             has_family_history: ``True`` if one or more parents of the agent has asthma,
                 otherwise ``False``.
             dose: The number of courses of antibiotics taken during the first year of life.
+            occurrence_type: One of ``"incidence"`` or ``"prevalence"``.
         """
         correction_timepoint = min(timepoint, self.max_timepoint)
-        timepoint = min(timepoint, self.max_timepoint)
-
-        # Calculate asthma incidence / prevalence based on Model 1
-        β_eta = self.crude_occurrence(sex, age, timepoint)
 
         # Calculate the odds ratio for asthma incidence / prevalence based on family history
         odds_ratio_fhx = self.calculate_odds_ratio_fam_history(age, has_family_history)
@@ -170,19 +169,15 @@ class Occurrence:
         # Calculate the odds ratio for asthma incidence / prevalence based on antibiotic doses
         odds_ratio_abx = self.calculate_odds_ratio_abx(age, dose)
 
-        # Get the incidence or prevalence correction term
-        α = self.correction_table.get_group(
+        # Get the incidence or prevalence correction term and incidence / prevalence based on Model 1
+        β_eta, α = self.correction_table.get_group(
             (correction_timepoint, str(sex), min(age, 63))
-        )["correction"].values[0]
+        )[[occurrence_type, "correction"]].values[0]
 
         p = expit(
             logit(β_eta) + np.log(odds_ratio_fhx) + np.log(odds_ratio_abx) + α
         )
         return p
-
-    @abc.abstractmethod
-    def crude_occurrence(self, sex: Sex, age: int, timepoint: dt.datetime) -> float:
-        return
 
     def calculate_odds_ratio_fam_history(self, age: int, fam_hist: int) -> float:
         r"""Calculate the odds ratio for asthma prevalence based on family history.
@@ -364,52 +359,35 @@ class Incidence(Occurrence):
         )
         return grouped_df
 
-    def crude_occurrence(
-        self,
+    def equation(
+        self, 
         sex: Sex,
         age: int,
-        timepoint: dt.datetime
+        timepoint: dt.datetime,
+        has_family_history: bool,
+        dose: int,
+        occurrence_type: str = "incidence"
     ) -> float:
-        r"""Calculate the crude asthma incidence.
-
-        .. math::
-
-            \eta^{(i)} = 
-                \sum_{m=0}^1 \beta_{01m} t^{(i)} \cdot (s^{(i)})^m +
-                \sum_{k=0}^{5} \sum_{m=0}^{1} \beta_{k0m} \cdot (a^{(i)})^k \cdot (s^{(i)})^m
-
-
-        where:
-
-        * :math:`\eta^{(i)}` is the crude asthma incidence
-        * :math:`\beta_{k\ell m}` is the coefficient for the feature
-          :math:`(a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m`
-        * :math:`a^{(i)}` is the age
-        * :math:`t^{(i)}` is the year
-        * :math:`s^{(i)}` is the sex
+        r"""Calculate the asthma occurrence based on the specified equation.
 
         Args:
             sex: The sex of the agent.
             age: The age of the agent.
             timepoint: The calendar year.
+            has_family_history: Whether the agent has a family history of asthma.
+            dose: The dose of the exposure.
+            occurrence_type: The type of occurrence, either ``"incidence"`` or ``"prevalence"``.
 
         Returns:
-            A float representing the crude asthma incidence for the given timepoint, age, and sex.
+            A float representing the asthma occurrence for the given inputs.
         """
-
-        poly_age = poly(
-            age,
-            degree=5,
-            alpha=self.poly_parameters["alpha_age"],
-            norm2=self.poly_parameters["norm2_age"]
-        ).flatten()
-        return np.exp(
-            self.parameters["β0"] +
-            self.parameters["βsex"] * int(sex) +
-            self.parameters["βtime"] * timepoint.year +
-            self.parameters["βsextime"] * int(sex) * timepoint.year +
-            np.dot(self.parameters["βage"], poly_age) +
-            np.dot(self.parameters["βsexage"], poly_age) * int(sex)
+        return super().equation(
+            sex=sex,
+            age=age,
+            timepoint=timepoint,
+            has_family_history=has_family_history,
+            dose=dose,
+            occurrence_type=occurrence_type
         )
 
 
@@ -561,60 +539,35 @@ class Prevalence(Occurrence):
         )
         return grouped_df
 
-    def crude_occurrence(
-        self,
+    def equation(
+        self, 
         sex: Sex,
         age: int,
-        timepoint: dt.datetime
+        timepoint: dt.datetime,
+        has_family_history: bool,
+        dose: int,
+        occurrence_type: str = "prevalence"
     ) -> float:
-        r"""Calculate the crude asthma prevalence.
+        r"""Calculate the asthma occurrence based on the specified equation.
 
-        .. math::
-
-            \eta^{(i)} = \sum_{k=0}^{5} \sum_{\ell=0}^2 \sum_{m=0}^1 \beta_{k \ell m} 
-                \cdot (a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m
-
-        where:
-
-        * :math:`\beta_{k\ell m}` is the coefficient for the feature
-          :math:`(a^{(i)})^k \cdot (t^{(i)})^{\ell} \cdot (s^{(i)})^m`
-        * :math:`a^{(i)}` is the age
-        * :math:`t^{(i)}` is the year
-        * :math:`s^{(i)}` is the sex
-
-        There are :math:`6 * 3 * 2 = 36` coefficients in the prevalence model.
-        
         Args:
             sex: The sex of the agent.
             age: The age of the agent.
-            timepoint: The timepoint.
+            timepoint: The calendar year.
+            has_family_history: Whether the agent has a family history of asthma.
+            dose: The dose of the exposure.
+            occurrence_type: The type of occurrence, either ``"incidence"`` or ``"prevalence"``.
 
         Returns:
-            A float representing the crude asthma prevalence for the given timepoint, age, and sex.
+            A float representing the asthma occurrence for the given inputs.
         """
-
-        poly_year = poly(
-            timepoint.year,
-            degree=2,
-            alpha=self.poly_parameters["alpha_time"],
-            norm2=self.poly_parameters["norm2_time"]
-        ).flatten()
-        poly_age = poly(
-            age,
-            degree=5,
-            alpha=self.poly_parameters["alpha_age"],
-            norm2=self.poly_parameters["norm2_age"]
-        ).flatten()
-        poly_yearage = np.outer(poly_year, poly_age).flatten()
-        return np.exp(
-            self.parameters["β0"] +
-            self.parameters["βsex"] * int(sex) +
-            np.dot(self.parameters["βtime"], poly_year) +
-            np.dot(self.parameters["βage"], poly_age) +
-            np.dot(self.parameters["βsextime"], poly_year) * int(sex) +
-            np.dot(self.parameters["βsexage"], poly_age) * int(sex) +
-            np.dot(self.parameters["βtimeage"], poly_yearage) +
-            np.dot(self.parameters["βsextimeage"], poly_yearage) * int(sex)
+        return super().equation(
+            sex=sex,
+            age=age,
+            timepoint=timepoint,
+            has_family_history=has_family_history,
+            dose=dose,
+            occurrence_type=occurrence_type
         )
 
 
