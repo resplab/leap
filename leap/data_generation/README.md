@@ -461,7 +461,8 @@ python3 leap/data_generation/occurrence_data.py
 ```
 
 This will update the file `leap/processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv`. This file
-contains the predicted 
+contains the predicted incidence and prevalence for each timepoint, sex, and age. The
+`alpha_incidence` and `alpha_prevalence` columns are set to `0` until the calibration below is run.
 This will also create 4 figures:
 
 1. `leap/data_generation/figures/asthma_incidence_comparison.png`
@@ -556,16 +557,21 @@ cd LEAP
 python3 leap/data_generation/occurrence_calibration_data.py
 ```
 
-This will update the file `leap/processed_data/{time_delta_tag}/asthma_occurrence_correction.csv`. This file
-contains the incidence / prevalence correction parameters and is formatted as follows:
+This will update the file `leap/processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv`,
+filling in the `alpha_incidence` and `alpha_prevalence` columns. The file is formatted as follows:
 
 | Column | Type | Description |
 | --- | --- | --- |
-| `year` | `int` | format `XXXX`, e.g `2000`, range `[2000, 2026]` |
+| `timepoint` | `datetime` | the start of the time interval, e.g. `2024-01-01` |
 | `sex` | `str` | `"M"` or `"F"` |
-| `age` | `int` | range `[3, 63]` |
-| `correction` | `float` | the correction term for the asthma incidence / prevalence equation |
-| `type` | `str` | one of `"incidence"` or `"prevalence"` |
+| `age` | `int` | range `[3, 109]` |
+| `incidence` | `float` | the asthma incidence predicted by `Occurrence Model 1` |
+| `prevalence` | `float` | the asthma prevalence predicted by `Occurrence Model 1` |
+| `alpha_incidence` | `float` | the correction term for the asthma incidence equation |
+| `alpha_prevalence` | `float` | the correction term for the asthma prevalence equation |
+
+The correction terms are `0` for ages above 63 and for timepoints before 2000. After 2026, the
+incidence, prevalence, and correction terms are all held at their 2026 values.
 
 If you want to rerun the optimization for the $\beta$ parameters, add the flag `--retrain-beta`:
 
@@ -575,7 +581,7 @@ cd LEAP
 python3 leap/data_generation/occurrence_calibration_data.py --retrain-beta
 ```
 
-This will update the file `leap/processed_data/{time_delta_tag}/asthma_occurrence_correction.csv` as described
+This will update the file `leap/processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv` as described
 above, and will also update `leap/processed_data/{time_delta_tag}/occurrence_calibration_parameters.json`:
 
 ```json
