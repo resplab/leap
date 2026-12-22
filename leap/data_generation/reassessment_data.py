@@ -70,6 +70,9 @@ def get_asthma_df(
         parse_dates=["timepoint"]
     )
 
+    # Drop unused alpha columns
+    df_occ_pred = df_occ_pred.drop(columns=["alpha_incidence", "alpha_prevalence"])
+
     df_asthma["age_capped"] = df_asthma["age"].clip(upper=max_asthma_age)
     df_asthma["timepoint_capped"] = df_asthma["timepoint"].clip(upper=stabilization_timepoint)
 
