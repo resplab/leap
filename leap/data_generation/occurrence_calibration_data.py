@@ -1122,7 +1122,8 @@ def generate_occurrence_calibration_data(
 
     # Fill in the corrections in the predictions dataframe
     df = DF_OCC_PRED.astype({"alpha_incidence": float, "alpha_prevalence": float})
-    mask = df["year"].between(baseline_year - 1, stabilization_year) & (df["age"] <= max_age)
+    max_calibrated_year = stabilization_year + 1
+    mask = df["year"].between(baseline_year - 1, max_calibrated_year) & (df["age"] <= max_age)
 
     df.loc[mask, "alpha_prevalence"] = df.loc[mask].apply(
         lambda x: calibrate_asthma_prevalence(
@@ -1150,6 +1151,11 @@ def generate_occurrence_calibration_data(
     # Set incidence = prevalence for age = 3
     mask = mask & (df["year"] >= BASELINE_YEAR) & (df["age"] == MIN_ASTHMA_AGE)
     df.loc[mask, "alpha_incidence"] = df.loc[mask, "alpha_prevalence"]
+
+    # Hold the corrections constant after the last calibrated year
+    columns = ["alpha_incidence", "alpha_prevalence"]
+    df[columns] = df[columns].where(df["year"] <= max_calibrated_year)
+    df[columns] = df.sort_values("year").groupby(["sex", "age"])[columns].ffill()
 
     df.to_csv(get_data_path("processed_data/asthma_occurrence_predictions.csv"), index=False)
 

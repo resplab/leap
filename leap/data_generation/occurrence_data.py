@@ -18,6 +18,8 @@ logger = get_logger(__name__, 20)
 
 STARTING_YEAR = 2000
 MAX_YEAR = 2019
+# incidence and prevalence are held constant after this year
+STABILIZATION_YEAR = 2026
 MAX_AGE = 65
 
 
@@ -241,7 +243,9 @@ def get_predicted_data(
         columns=["year", "sex", "age"]
     )
 
-    df[pred_col] = np.exp(model.predict(df, which="linear"))
+    # Predictions are held constant after the stabilization year
+    df_model = df.assign(year=df["year"].clip(upper=STABILIZATION_YEAR))
+    df[pred_col] = np.exp(model.predict(df_model, which="linear"))
     df["sex"] = df.apply(
         lambda x: "F" if x["sex"] == 1 else "M",
         axis=1
