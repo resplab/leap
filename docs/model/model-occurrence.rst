@@ -1736,29 +1736,6 @@ prediction and the correction together for each agent at each timepoint of life.
    :widths: 20 15 65
    :header-rows: 1
 
-
-
-      </tr>
-      <tr>
-        <td><code class="notranslate">alpha_incidence</code></td>
-        <td><code class="notranslate">float</code></td>
-        <td>
-          The calibration term \(\alpha\) for incidence. It ensures that the population-weighted
-          average probability matches \(\bar{p}_{\text{inc}}\) from
-          <a href="#occurrence-model-1">Model 1</a>.
-        </td>
-      </tr>
-      <tr>
-        <td><code class="notranslate">alpha_prevalence</code></td>
-        <td><code class="notranslate">float</code></td>
-        <td>
-          The calibration term \(\alpha\) for prevalence. It ensures that the population-weighted
-          average probability matches \(\bar{p}_{\text{prev}}\) from
-          <a href="#occurrence-model-1">Model 1</a>.
-        </td>
-      </tr>
-    </tbody>
-  </table>
    * - Column
      - Type
      - Description
@@ -1773,10 +1750,10 @@ prediction and the correction together for each agent at each timepoint of life.
      - Age in years
    * - ``incidence``
      - ``float``
-     - The predicted asthma incidence from <a href="#occurrence-model-1">Model 1</a>
+     - The predicted asthma incidence from :ref:`Model 1 <occurrence-model-1>`
    * - ``prevalence``
      - ``float``
-     - The predicted asthma prevalence from <a href="#occurrence-model-1">Model 1</a>
+     - The predicted asthma prevalence from :ref:`Model 1 <occurrence-model-1>`
    * - ``alpha_incidence``
      - ``float``
      - The incidence calibration term :math:`\alpha` for this stratum. Subtracted from the log-odds in the
