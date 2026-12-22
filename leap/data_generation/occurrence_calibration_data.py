@@ -1070,6 +1070,9 @@ def generate_occurrence_calibration_data(
 ):
     """Generate the occurrence calibration data for the given province and year range.
 
+    Saves the corrections to the ``alpha_incidence`` and ``alpha_prevalence`` columns of
+    ``processed_data/asthma_occurrence_predictions.csv``.
+
     Args:
         province: The province to load data for.
         min_year: The minimum year to load data for.
@@ -1117,16 +1120,11 @@ def generate_occurrence_calibration_data(
         }
     }
 
-    df_correction = pd.DataFrame(
-        list(itertools.product(
-            range(baseline_year - 1, stabilization_year + 1),
-            ["F", "M"],
-            range(3, max_age + 1)
-        )),
-        columns=["year", "sex", "age"]
-    )
+    # Fill in the corrections in the predictions dataframe
+    df = DF_OCC_PRED.astype({"alpha_incidence": float, "alpha_prevalence": float})
+    mask = df["year"].between(baseline_year - 1, stabilization_year) & (df["age"] <= max_age)
 
-    df_correction["prev_correction"] = df_correction.apply(
+    df.loc[mask, "alpha_prevalence"] = df.loc[mask].apply(
         lambda x: calibrate_asthma_prevalence(
             year=x["year"],
             sex=x["sex"],
@@ -1134,9 +1132,9 @@ def generate_occurrence_calibration_data(
             model_abx=model_abx,
             df_prevalence=df_prevalence,
         )["α"], axis=1
-    ).reset_index(drop=True)
+    )
 
-    df_correction["inc_correction"] = df_correction.apply(
+    df.loc[mask, "alpha_incidence"] = df.loc[mask].apply(
         lambda x: calibrate_asthma_incidence(
             year=x["year"],
             sex=x["sex"],
@@ -1147,35 +1145,13 @@ def generate_occurrence_calibration_data(
             β_risk_factors=β_risk_factors,
             min_year=min_year
         )["α"], axis=1
-    ).reset_index(drop=True)
+    )
 
     # Set incidence = prevalence for age = 3
-    df_correction["inc_correction"] = df_correction.apply(
-        lambda x: x["prev_correction"] 
-            if x["year"] >= BASELINE_YEAR and x["age"] == MIN_ASTHMA_AGE 
-            else x["inc_correction"],
-        axis=1
-    ).reset_index(drop=True)
+    mask = mask & (df["year"] >= BASELINE_YEAR) & (df["age"] == MIN_ASTHMA_AGE)
+    df.loc[mask, "alpha_incidence"] = df.loc[mask, "alpha_prevalence"]
 
-    df_correction.sort_values(by=["sex", "age", "year"], inplace=True)
-
-    df_correction_prevalence = df_correction[["year", "sex", "age", "prev_correction"]].copy()
-    df_correction_prevalence.rename(columns={"prev_correction": "correction"}, inplace=True)
-    df_correction_prevalence["type"] = ["prevalence"] * df_correction_prevalence.shape[0] 
-    
-    df_correction_incidence = df_correction[["year", "sex", "age", "inc_correction"]].copy()
-    df_correction_incidence.rename(columns={"inc_correction": "correction"}, inplace=True)
-    df_correction_incidence["type"] = ["incidence"] * df_correction_incidence.shape[0]
-
-    df_correction = pd.concat(
-        [df_correction_prevalence, df_correction_incidence],
-        ignore_index=True
-    )
-
-    df_correction.to_csv(
-        get_data_path("processed_data/asthma_occurrence_correction.csv"),
-        index=False
-    )
+    df.to_csv(get_data_path("processed_data/asthma_occurrence_predictions.csv"), index=False)
 
     
 if __name__ == "__main__":
