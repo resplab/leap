@@ -195,7 +195,9 @@ def test_processed_data(time_delta):
     )
 
     # Check that the dataframe contains the expected columns
-    assert set(df.columns) == set(["age", "sex", "timepoint", "incidence", "prevalence"])
+    assert set(df.columns) == set([
+        "age", "sex", "timepoint", "incidence", "prevalence", "alpha_incidence", "alpha_prevalence"
+    ])
 
     # Check that the sex is one of "M" or "F"
     assert df["sex"].isin(["M", "F"]).all()
