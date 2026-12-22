@@ -7,7 +7,7 @@ import datetime as dt
 from scipy.special import logit, expit
 from leap.utils import get_data_path, get_time_delta_tag, TimeDelta
 from leap.logger import get_logger
-from typing import TYPE_CHECKING, Dict
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from pandas.core.groupby.generic import DataFrameGroupBy
     from dateutil.relativedelta import relativedelta
@@ -27,7 +27,6 @@ class Occurrence:
         self,
         config: dict | None = None,
         parameters: dict | None = None,
-        poly_parameters: Dict[str, list[float]] | None = None,
         max_age: int = 110,
         correction_table: DataFrameGroupBy | None = None,
         time_delta: dt.timedelta | relativedelta | TimeDelta = TimeDelta(years=1)
@@ -35,15 +34,11 @@ class Occurrence:
         if config is not None:
             self.parameters = config["parameters"]
             self.max_age = config["max_age"]
-            self.poly_parameters = config["poly_parameters"]
-        elif parameters is not None and poly_parameters is not None:
+        elif parameters is not None:
             self.parameters = parameters
             self.max_age = max_age
-            self.poly_parameters = poly_parameters
         else:
-            raise ValueError(
-                "Either config dict or parameters and poly_parameters must be provided."
-            )
+            raise ValueError("Either config dict or parameters must be provided.")
 
         if correction_table is None:
             self.correction_table = self.load_occurrence_correction_table(
@@ -260,12 +255,11 @@ class Incidence(Occurrence):
         self,
         config: dict | None = None,
         parameters: dict | None = None,
-        poly_parameters: Dict[str, list[float]] | None = None,
         max_age: int = 110,
         correction_table: DataFrameGroupBy | None = None,
         time_delta: dt.timedelta | relativedelta | TimeDelta = TimeDelta(years=1)
     ):
-        super().__init__(config, parameters, poly_parameters, max_age, correction_table, time_delta)
+        super().__init__(config, parameters, max_age, correction_table, time_delta)
 
     @property
     def parameters(self) -> dict:
@@ -286,26 +280,6 @@ class Incidence(Occurrence):
             if key not in parameters.keys():
                 raise ValueError(f"Missing key {key} in parameters.")
         self._parameters = copy.deepcopy(parameters)
-
-    @property
-    def poly_parameters(self) -> Dict[str, list[float]]:
-        r"""A dictionary containing the following keys:
-        
-            * ``alpha_age (list[float])``: The alpha vector from the normalization of the training
-              data in the ``poly`` function. Length = degree of age polynomial = 5.
-            * ``norm2_age (list[float])``: The :math:`\text{norm}^2` vector from the normalization
-              of the training data in the ``poly`` function.
-              Length = degree of age polynomial + 1 = 6.
-        """
-        return self._poly_parameters
-    
-    @poly_parameters.setter
-    def poly_parameters(self, poly_parameters: Dict[str, list[float]]):
-        KEYS = ["alpha_age", "norm2_age"]
-        for key in KEYS:
-            if key not in poly_parameters.keys():
-                raise ValueError(f"Missing key {key} in poly_parameters.")
-        self._poly_parameters = copy.deepcopy(poly_parameters)
 
     def load_occurrence_correction_table(
         self, time_delta: dt.timedelta | relativedelta | TimeDelta
@@ -367,13 +341,12 @@ class Prevalence(Occurrence):
         self,
         config: dict | None = None,
         parameters: dict | None = None,
-        poly_parameters: Dict[str, list[float]] | None = None,
         max_age: int = 110,
         correction_table: DataFrameGroupBy | None = None,
         time_delta: dt.timedelta | relativedelta | TimeDelta = TimeDelta(years=1)
     ):
         super().__init__(
-            config, parameters, poly_parameters, max_age, correction_table, time_delta
+            config, parameters, max_age, correction_table, time_delta
         )
 
     @property
@@ -396,31 +369,6 @@ class Prevalence(Occurrence):
             if key not in parameters.keys():
                 raise ValueError(f"Missing key {key} in parameters.")
         self._parameters = copy.deepcopy(parameters)
-
-    @property
-    def poly_parameters(self) -> Dict[str, list[float]]:
-        r"""A dictionary containing the following keys:
-        
-            * ``alpha_age (list[float])``: The alpha vector from the normalization of the training
-              data in the ``poly`` function. Length = degree of age polynomial = 5.
-            * ``norm2_age (list[float])``: The :math:`\text{norm}^2` vector from the normalization
-              of the training data in the ``poly`` function.
-              Length = degree of age polynomial + 1 = 6.
-            * ``alpha_time (list[float])``: The alpha vector from the normalization of the training
-              data in the ``poly`` function. Length = degree of time polynomial = 2.
-            * ``norm2_time (list[float])``: The :math:`\text{norm}^2` vector from the normalization
-              of the training data in the ``poly`` function.
-              Length = degree of time polynomial + 1 = 3.
-        """
-        return self._poly_parameters
-    
-    @poly_parameters.setter
-    def poly_parameters(self, poly_parameters: Dict[str, list[float]]):
-        KEYS = ["alpha_age", "norm2_age", "alpha_time", "norm2_time"]
-        for key in KEYS:
-            if key not in poly_parameters.keys():
-                raise ValueError(f"Missing key {key} in poly_parameters.")
-        self._poly_parameters = copy.deepcopy(poly_parameters)
 
     def load_occurrence_correction_table(
         self, time_delta: dt.timedelta | relativedelta | TimeDelta
