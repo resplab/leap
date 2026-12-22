@@ -493,15 +493,14 @@ def generate_occurrence_data(time_delta: TimeDelta):
             mkdirs=True
         )
     )
+    df["alpha_incidence"] = 0
+    df["alpha_prevalence"] = 0
     df.to_csv(
         get_data_path(
             f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv", mkdirs=True
         ),
         index=False
     )
-    df["alpha_incidence"] = 0
-    df["alpha_prevalence"] = 0
-    df.to_csv(get_data_path("processed_data/asthma_occurrence_predictions.csv"), index=False)
 
 
     with open(get_data_path(f"processed_data/{time_delta_tag}/config.json"), "r") as f:
