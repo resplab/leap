@@ -266,42 +266,11 @@ class Incidence(Occurrence):
         time_delta: dt.timedelta | relativedelta | TimeDelta = TimeDelta(years=1)
     ):
         super().__init__(config, parameters, poly_parameters, max_age, correction_table, time_delta)
-        self.parameters["βage"] = np.array(self.parameters["βage"])
-        self.parameters["βsexage"] = np.array(self.parameters["βsexage"])
 
     @property
     def parameters(self) -> dict:
         r"""A dictionary containing the following keys:
         
-            * ``β0 (float)``: A constant parameter.
-            * ``βsex (float)``: The parameter for the sex term, i.e.
-              :math:`\beta_{\text{sex}} * \text{sex}`.
-            * ``βtime (float)``: The parameter for the time term, i.e.
-              :math:`\beta_{\text{time}} * \text{time}`.
-            * ``βsextime (float)``: The parameter to be multiplied by sex and time, i.e.
-              :math:`\beta_{\text{sextime}} * \text{time} * \text{sex}`.
-            * ``βage (list[float])``: An array of 5 parameters to be multiplied by powers of age,
-              i.e.
-
-              .. math::
-
-                \beta_{\text{age}1} * \text{age} + 
-                \beta_{\text{age}2} * \text{age}^2 + 
-                \beta_{\text{age}3} * \text{age}^3 +
-                \beta_{\text{age}4} * \text{age}^4 +
-                \beta_{\text{age}5} * \text{age}^5
-            
-            * ``βsexage (list[float])``: An array of 5 parameters to be multiplied by the sex and
-              powers of age, i.e.
-
-              .. math::
-
-                \beta_{\text{sexage}1} * \text{sex} * \text{age} + 
-                \beta_{\text{sexage}2} * \text{sex} * \text{age}^2 + 
-                \beta_{\text{sexage}3} * \text{sex} * \text{age}^3 + \\
-                \beta_{\text{sexage}4} * \text{sex} * \text{age}^4 +
-                \beta_{\text{sexage}5} * \text{sex} * \text{age}^5
-
             * ``β_fam_hist (dict)``: A dictionary of 2 parameters to be multiplied by functions of
               age. See ``calculate_odds_ratio_fam_history``.
             * ``β_abx (dict)``: A dictionary of 3 parameters to be multiplied by functions of
@@ -312,7 +281,7 @@ class Incidence(Occurrence):
     
     @parameters.setter
     def parameters(self, parameters: dict):
-        KEYS = ["β0", "βsex", "βage", "βtime", "βsexage", "βsextime", "β_fam_hist", "β_abx"]
+        KEYS = ["β_fam_hist", "β_abx"]
         for key in KEYS:
             if key not in parameters.keys():
                 raise ValueError(f"Missing key {key} in parameters.")
@@ -406,87 +375,10 @@ class Prevalence(Occurrence):
         super().__init__(
             config, parameters, poly_parameters, max_age, correction_table, time_delta
         )
-        self.parameters["βage"] = np.array(self.parameters["βage"])
-        self.parameters["βsexage"] = np.array(self.parameters["βsexage"])
-        self.parameters["βsextime"] = np.array(self.parameters["βsextime"])
-        self.parameters["βtimeage"] = np.array(self.parameters["βtimeage"])
-        self.parameters["βsextimeage"] = np.array(self.parameters["βsextimeage"])
 
     @property
     def parameters(self) -> dict:
         r"""A dictionary containing the following keys:
-
-            * ``β0 (float)``: A constant parameter, determined by Model 1.
-            * ``βsex (float)``: The parameter for the sex term, i.e.
-              :math:`\beta_{\text{sex}} * \text{sex}`.
-            * ``βtime (list[float])``: An array of 2 parameters to be multiplied by powers of year,
-              i.e.
-              
-              .. math::
-              
-                \beta_{\text{time}1} * \text{time} + \beta_{\text{time}2} * \text{time}^2
-
-            * ``βsextime (list[float])``: An array of 2 parameters to be multiplied by sex and
-              powers of time, i.e.
-
-              .. math::
-              
-                \beta_{\text{sextime}1} * \text{sex} * \text{time} + 
-                \beta_{\text{sextime}2} * \text{sex} * \text{time}^2
-
-            * ``βage (list[float])``: An array of 5 parameters to be multiplied by powers of age,
-              i.e.
-
-              .. math::
-
-                \beta_{\text{age}1} * \text{age} + 
-                \beta_{\text{age}2} * \text{age}^2 + 
-                \beta_{\text{age}3} * \text{age}^3 +
-                \beta_{\text{age}4} * \text{age}^4 +
-                \beta_{\text{age}5} * \text{age}^5
-
-            * ``βsexage (list[float])``: An array of 5 parameters to be multiplied by the sex and
-              powers of age, i.e.
-
-              .. math::
-
-                \beta_{\text{sexage}1} * \text{sex} * \text{age} + 
-                \beta_{\text{sexage}2} * \text{sex} * \text{age}^2 + 
-                \beta_{\text{sexage}3} * \text{sex} * \text{age}^3 + \\
-                \beta_{\text{sexage}4} * \text{sex} * \text{age}^4 +
-                \beta_{\text{sexage}5} * \text{sex} * \text{age}^5
-
-            * ``βtimeage (list[float])``: An array of 10 parameters to be multiplied by powers of
-              age and time, i.e.
-
-              .. math::
-
-                \beta_{\text{timeage}1} * \text{time} * \text{age} +
-                \beta_{\text{timeage}2} * \text{time}^2 * \text{age} + \\
-                \beta_{\text{timeage}3} * \text{time} * \text{age}^2 +
-                \beta_{\text{timeage}4} * \text{time}^2 * \text{age}^2 + \\
-                \beta_{\text{timeage}5} * \text{time} * \text{age}^3 +
-                \beta_{\text{timeage}6} * \text{time}^2 * \text{age}^3 + \\
-                \beta_{\text{timeage}7} * \text{time} * \text{age}^4 +
-                \beta_{\text{timeage}8} * \text{time}^2 * \text{age}^4 + \\
-                \beta_{\text{timeage}9} * \text{time} * \text{age}^5 +
-                \beta_{\text{timeage}10} * \text{time}^2 * \text{age}^5
-
-            * ``βsextimeage (list[float])``: An array of 10 parameters to be multiplied by sex and
-              powers of age and time, i.e.
-
-              .. math::
-
-                \beta_{\text{sextimeage}1} * \text{sex} * \text{time} * \text{age} +
-                \beta_{\text{sextimeage}2} * \text{sex} * \text{time}^2 * \text{age} + \\
-                \beta_{\text{sextimeage}3} * \text{sex} * \text{time} * \text{age}^2 +
-                \beta_{\text{sextimeage}4} * \text{sex} * \text{time}^2 * \text{age}^2 + \\
-                \beta_{\text{sextimeage}5} * \text{sex} * \text{time} * \text{age}^3 +
-                \beta_{\text{sextimeage}6} * \text{sex} * \text{time}^2 * \text{age}^3 + \\
-                \beta_{\text{sextimeage}7} * \text{sex} * \text{time} * \text{age}^4 +
-                \beta_{\text{sextimeage}8} * \text{sex} * \text{time}^2 * \text{age}^4 + \\
-                \beta_{\text{sextimeage}9} * \text{sex} * \text{time} * \text{age}^5 +
-                \beta_{\text{sextimeage}10} * \text{sex} * \text{time}^2 * \text{age}^5
 
             * ``β_fam_hist (dict)``: A dictionary of 2 parameters to be multiplied by functions of
               age. See ``calculate_odds_ratio_fam_history``.
@@ -498,8 +390,7 @@ class Prevalence(Occurrence):
     @parameters.setter
     def parameters(self, parameters: dict):
         KEYS = [
-            "β0", "βsex", "βage", "βtime", "βsexage", "βsextime", "βtimeage",
-            "βsextimeage", "β_fam_hist", "β_abx"
+            "β_fam_hist", "β_abx"
         ]
         for key in KEYS:
             if key not in parameters.keys():
