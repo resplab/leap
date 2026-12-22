@@ -195,7 +195,7 @@ def get_reassessment_data(
             df_timepoint_0, df_timepoint_1,
             on=["age_current", "sex"],
             suffixes=("_past", "_current"),
-            how="outer"
+            how="inner"
         )
         df["prob"] = df.apply(
             lambda x: calculate_reassessment_probability(
