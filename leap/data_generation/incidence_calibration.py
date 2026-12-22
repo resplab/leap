@@ -243,7 +243,7 @@ def inc_correction_calculator(
     """
 
     # target asthma incidence from the BC Ministry of Health data model
-    β_0 = logit(asthma_inc_target)
+    β_phi = logit(asthma_inc_target)
     
     # asthma prevalence ~ risk factor parameters for the previous year
     asthma_prev_risk_factor_params_past = optimize_prevalence_β_parameters(
@@ -257,7 +257,7 @@ def inc_correction_calculator(
         asthma_prev_risk_factor_params=asthma_prev_risk_factor_params_past,
         odds_ratio_target=list(odds_ratio_target_past),
         risk_factor_prob=list(risk_factor_prob_past),
-        β_0=logit(asthma_prev_target_past)
+        β_phi=logit(asthma_prev_target_past)
     )
 
     # joint probability of risk factors and no asthma in the previous year
@@ -283,7 +283,7 @@ def inc_correction_calculator(
         asthma_prev_risk_factor_params=asthma_prev_risk_factor_params,
         odds_ratio_target=risk_set["odds_ratio"].to_list(),
         risk_factor_prob=list(risk_factor_prob_past_no_asthma),
-        β_0=β_0
+        β_phi=β_phi
     )
 
     return asthma_inc_correction, asthma_inc_calibrated, asthma_prev_calibrated_past
