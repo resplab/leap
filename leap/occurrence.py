@@ -76,7 +76,7 @@ class Occurrence:
         * ``age (int)``: integer age.
         * ``correction (float)``: The correction term for the occurrence equation.
 
-        See ``asthma_occurrence_correction.csv``.
+        See ``asthma_occurrence_predictions.csv``.
         """
         return self._correction_table
     
@@ -126,11 +126,11 @@ class Occurrence:
         """
         time_delta_tag = get_time_delta_tag(time_delta)
         df = pd.read_csv(
-            get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_correction.csv"),
+            get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv"),
             parse_dates=["timepoint"]
         )
-        df = df[df["type"] == occurrence_type]
-        df.drop(columns=["type"], inplace=True)
+        df = df[["timepoint", "sex", "age", f"alpha_{occurrence_type}"]]
+        df = df.rename(columns={f"alpha_{occurrence_type}": "correction"})
         grouped_df = df.groupby(["timepoint", "sex", "age"])
         return grouped_df
 
