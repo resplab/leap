@@ -170,7 +170,7 @@ def get_reassessment_data(
     df_reassessment = pd.DataFrame({
         "timepoint": np.array([], dtype=dt.datetime),
         "province": [],
-        "age": np.array([], dtype=float),
+        "age": np.array([], dtype=int),
         "sex": [],
         "prob": []
     })
