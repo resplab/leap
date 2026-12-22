@@ -21,6 +21,13 @@ def has_private_data() -> bool:
         return False
 
 
+@pytest.fixture(autouse=True)
+def no_plots(monkeypatch):
+    """Stop the tests from overwriting the real figures with plots of the test data."""
+    monkeypatch.setattr(
+        "leap.data_generation.occurrence_data.plot_occurrence", lambda *args, **kwargs: None
+    )
+
 
 @pytest.fixture
 def df_asthma():
