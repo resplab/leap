@@ -10,7 +10,7 @@ pd.options.mode.copy_on_write = True
 
 logger = get_logger(__name__, 20)
 
-MIN_TIMEPOINT = dt.datetime(1999, 1, 1)
+MIN_TIMEPOINT = dt.datetime(2000, 1, 1)
 STABILIZATION_TIMEPOINT = dt.datetime(2025, 1, 1)
 MIN_ASTHMA_AGE = 3  # Minimum age for asthma diagnosis
 MAX_ASTHMA_AGE = 62
