@@ -25,6 +25,7 @@ MAX_TIMEPOINT = dt.datetime(2066, 12, 31)
 # incidence and prevalence are held constant after this year
 STABILIZATION_YEAR = 2026
 MAX_AGE = 65
+TIME_DELTA_OD = TimeDelta(years=1)
 
 
 def load_asthma_df(min_timepoint: dt.datetime = MIN_TIMEPOINT) -> pd.DataFrame:
@@ -39,7 +40,7 @@ def load_asthma_df(min_timepoint: dt.datetime = MIN_TIMEPOINT) -> pd.DataFrame:
         Columns:
         
         * ``timepoint (dt.datetime)``: The date and time.
-        * ``age_group (str)``: The age group.
+        * ``age_group (str)``: The age group, in the format ``XX-XX years``.
         * ``age (int)``: The average age of the age group.
         * ``sex (str)``: One of ``F`` = female, ``M`` = male.
         * ``incidence (float)``: The incidence of asthma.
@@ -322,6 +323,28 @@ def get_predicted_data(
     return df
 
 
+def convert_incidence_time_interval(
+    incidence: float, time_delta: TimeDelta, time_delta_od: TimeDelta = TIME_DELTA_OD
+) -> float:
+    r"""Convert incidence from the original time delta to the new time delta.
+
+    .. math::
+        \phi_{\text{inc}}^{(i)}(t) =
+            1 - \left(1 - \widetilde{\phi}_{\text{inc}}^{(i)}(t)\right)^{\tau_b / \tau_a}
+
+    Args:
+        incidence: The asthma incidence.
+        time_delta: The new time delta.
+        time_delta_od: The time delta of the original data, i.e. 1 year.
+
+    Returns:
+        The converted incidence.
+    """
+
+    return 1 - (1 - incidence) ** (time_delta.total_years() / time_delta_od.total_years())
+
+
+
 def plot_occurrence(
     df: pd.DataFrame,
     y: str,
@@ -457,6 +480,9 @@ def generate_occurrence_data(time_delta: TimeDelta):
         max_age=110,
         min_timepoint=MIN_TIMEPOINT,
         max_timepoint=max_timepoint
+    )
+    df_incidence["incidence"] = df_incidence["incidence"].apply(
+        lambda x: convert_incidence_time_interval(x, time_delta, TIME_DELTA_OD)
     )
     df_prevalence = get_predicted_data(
         prevalence_model,
