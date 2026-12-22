@@ -281,9 +281,8 @@ The following assumptions are applied when generating predictions from the fitte
   rates predicted for age 63.
 
 * **Timepoint**: Incidence and prevalence trends are predicted for all timepoints using the
-  fitted GLM. At runtime, the timepoint is capped at ``2026-01-01`` — the maximum timepoint in
-  ``asthma_occurrence_correction.csv`` — so that incidence and prevalence remain constant at
-  the ``2026`` rates for all subsequent timepoints.
+  fitted GLM up to ``2026-01-01``. In ``asthma_occurrence_predictions.csv``, all subsequent
+  timepoints are held at the ``2026`` rates, so that incidence and prevalence remain constant.
 
 
 Processed Data
@@ -366,8 +365,8 @@ This is done in two phases:
   population-weighted average of the risk-factor-adjusted probabilities still matches the
   target rates :math:`\bar{p}_{\text{prev}}` and :math:`\bar{p}_{\text{inc}}` from
   :ref:`Model 1 <occurrence-model-1>`.
-  The results are saved to
-  ``asthma_occurrence_correction.csv``.
+  The results are saved to the ``alpha_prevalence`` and ``alpha_incidence`` columns of
+  ``asthma_occurrence_predictions.csv``.
 
 * **Simulation** (at runtime): each agent's individual risk factors are combined with
   :math:`\alpha` from the lookup table to produce a personalised asthma probability on every
@@ -660,7 +659,7 @@ The predicted prevalence for an individual agent is:
    * - :math:`\alpha`
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
-     - per-stratum calibration term; looked up from ``asthma_occurrence_correction.csv`` at runtime
+     - per-stratum calibration term; looked up from ``asthma_occurrence_predictions.csv`` at runtime
    * - :math:`p_{\text{prev}}`
      - probability :math:`\in [0, 1]`
      - Output
@@ -831,7 +830,7 @@ individual agent is:
    * - :math:`\alpha`
      - log-odds :math:`\in \mathbb{R}`
      - Intermediate
-     - per-stratum calibration term; looked up from ``asthma_occurrence_correction.csv`` at runtime
+     - per-stratum calibration term; looked up from ``asthma_occurrence_predictions.csv`` at runtime
    * - :math:`p_{\text{inc}}`
      - probability :math:`\in [0, 1]`
      - Output
@@ -1572,7 +1571,7 @@ Once optimised, these slopes (:math:`\beta_{\lambda, \text{age}}`) are used
 to compute :math:`\log(\omega_{\text{fhx}})` and :math:`\log(\omega_{\text{abx}})` for
 each (age, sex, timepoint) stratum. BFGS then uses those stratum-specific log-ORs to solve for
 the calibration term :math:`\alpha` per stratum, which is stored in
-`asthma_occurrence_correction.csv <https://github.com/resplab/leap/blob/main/leap/processed_data/time_delta_365/asthma_occurrence_correction.csv>`_
+`asthma_occurrence_predictions.csv <https://github.com/resplab/leap/blob/main/leap/processed_data/time_delta_365/asthma_occurrence_predictions.csv>`_
 as described in the :ref:`occurrence-model-2-processed-data` section below.
 
 .. info:: Math: Optimization
@@ -1589,11 +1588,11 @@ Processed Data
 --------------
 
 The calibration terms produced by :ref:`Model 2 <occurrence-model-2>` are stored in
-`asthma_occurrence_correction.csv <https://github.com/resplab/leap/blob/main/leap/processed_data/time_delta_365/asthma_occurrence_correction.csv>`_
-(under the ``time_delta_<days>`` directory matching the simulation's time step). Each row gives
-the value of :math:`\alpha` for a specific age, sex, timepoint, and outcome type
-(prevalence or incidence). This file is used at runtime by the simulation to look up the
-correction for each agent at each timepoint of life.
+`asthma_occurrence_predictions.csv <https://github.com/resplab/leap/blob/main/leap/processed_data/time_delta_365/asthma_occurrence_predictions.csv>`_
+(under the ``time_delta_<days>`` directory matching the simulation's time step). This is the
+same file as the :ref:`Model 1 <occurrence-model-1>` predictions, with one column of
+:math:`\alpha` values for incidence and one for prevalence. The simulation looks up the
+prediction and the correction together for each agent at each timepoint of life.
 
 .. raw:: html
 
@@ -1625,21 +1624,35 @@ correction for each agent at each timepoint of life.
         <td>Age in years</td>
       </tr>
       <tr>
-        <td><code class="notranslate">correction</code></td>
+        <td><code class="notranslate">incidence</code></td>
         <td><code class="notranslate">float</code></td>
         <td>
-          The calibration term \(\alpha\) for this stratum. Subtracted from the log-odds
-          in the simulation to ensure the population-weighted average probability matches
-          \(\bar{p}_{\text{prev}}\) or \(\bar{p}_{\text{inc}}\) from <a href="#occurrence-model-1">Model 1</a>.
+          The predicted asthma incidence from <a href="#occurrence-model-1">Model 1</a>
         </td>
       </tr>
       <tr>
-        <td><code class="notranslate">type</code></td>
-        <td><code class="notranslate">str</code></td>
+        <td><code class="notranslate">prevalence</code></td>
+        <td><code class="notranslate">float</code></td>
         <td>
-          <code class="notranslate">"prevalence"</code> or
-          <code class="notranslate">"incidence"</code> — separate correction terms are
-          computed for each outcome type.
+          The predicted asthma prevalence from <a href="#occurrence-model-1">Model 1</a>
+        </td>
+      </tr>
+      <tr>
+        <td><code class="notranslate">alpha_incidence</code></td>
+        <td><code class="notranslate">float</code></td>
+        <td>
+          The calibration term \(\alpha\) for incidence. It ensures that the population-weighted
+          average probability matches \(\bar{p}_{\text{inc}}\) from
+          <a href="#occurrence-model-1">Model 1</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><code class="notranslate">alpha_prevalence</code></td>
+        <td><code class="notranslate">float</code></td>
+        <td>
+          The calibration term \(\alpha\) for prevalence. It ensures that the population-weighted
+          average probability matches \(\bar{p}_{\text{prev}}\) from
+          <a href="#occurrence-model-1">Model 1</a>.
         </td>
       </tr>
     </tbody>

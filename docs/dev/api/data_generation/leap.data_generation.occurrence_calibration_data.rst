@@ -11,9 +11,10 @@ To run the data generation for the incidence/prevalence calibration:
 
 
 This will update the file 
-`leap/processed_data/asthma_occurrence_correction.csv
-<https://github.com/resplab/leap/blob/main/leap/processed_data/asthma_occurrence_correction.csv>`_.
-This file contains the incidence / prevalence correction parameters and is formatted as follows:
+`leap/processed_data/time_delta_365/asthma_occurrence_predictions.csv
+<https://github.com/resplab/leap/blob/main/leap/processed_data/time_delta_365/asthma_occurrence_predictions.csv>`_.
+The ``alpha_incidence`` and ``alpha_prevalence`` columns are filled in with the correction terms.
+The file is formatted as follows:
 
 .. raw:: html
 
@@ -27,12 +28,12 @@ This file contains the incidence / prevalence correction parameters and is forma
     </thead>
     <tbody>
       <tr>
-        <td><code class="notranslate">year</code></td>
+        <td><code class="notranslate">timepoint</code></td>
         <td>
-          <code class="notranslate">int</code>
+          <code class="notranslate">datetime</code>
         </td>
         <td>
-          format <code>XXXX</code>, e.g <code>2000</code>, range <code>[2000, 2026]</code>
+          The start of the time interval, e.g. <code>2024-01-01</code>
         </td>
       </tr>
       <tr>
@@ -41,7 +42,7 @@ This file contains the incidence / prevalence correction parameters and is forma
           <code class="notranslate">int</code>
         </td>
         <td>
-          The age in years, a value in <code class="notranslate">[3, 63]</code>
+          The age in years, a value in <code class="notranslate">[3, 109]</code>
         </td>
       </tr>
       <tr>
@@ -55,22 +56,39 @@ This file contains the incidence / prevalence correction parameters and is forma
         </td>
       </tr>
       <tr>
-        <td><code class="notranslate">correction</code></td>
+        <td><code class="notranslate">incidence</code></td>
         <td>
           <code class="notranslate">float</code>
         </td>
         <td>
-          The correction term for the asthma incidence / prevalence equation
+          The asthma incidence predicted by Model 1
         </td>
       </tr>
       <tr>
-        <td><code class="notranslate">type</code></td>
+        <td><code class="notranslate">prevalence</code></td>
         <td>
-          <code class="notranslate">str</code>
+          <code class="notranslate">float</code>
         </td>
         <td>
-          One of <code class="notranslate">"incidence"</code>
-          <code class="notranslate">"prevalence"</code>
+          The asthma prevalence predicted by Model 1
+        </td>
+      </tr>
+      <tr>
+        <td><code class="notranslate">alpha_incidence</code></td>
+        <td>
+          <code class="notranslate">float</code>
+        </td>
+        <td>
+          The correction term for the asthma incidence equation
+        </td>
+      </tr>
+      <tr>
+        <td><code class="notranslate">alpha_prevalence</code></td>
+        <td>
+          <code class="notranslate">float</code>
+        </td>
+        <td>
+          The correction term for the asthma prevalence equation
         </td>
       </tr>
     </tbody>
@@ -88,8 +106,8 @@ If you want to rerun the optimization for the :math:`\beta` parameters, add the 
 
 
 
-This will update the file `leap/processed_data/asthma_occurrence_correction.csv
-<https://github.com/resplab/leap/blob/main/leap/processed_data/asthma_occurrence_correction.csv>`_
+This will update the file `leap/processed_data/time_delta_365/asthma_occurrence_predictions.csv
+<https://github.com/resplab/leap/blob/main/leap/processed_data/time_delta_365/asthma_occurrence_predictions.csv>`_
 as described above, and will also update `leap/processed_data/occurrence_calibration_parameters.json
 <https://github.com/resplab/leap/blob/main/leap/processed_data/occurrence_calibration_parameters.json>`_:
 

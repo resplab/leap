@@ -307,7 +307,7 @@ asthma at the agent's current age, sex, and timepoint, adjusted for their indivi
 where :math:`\bar{p}_{\text{prev}}` is the Model 1 prevalence target for the agent's stratum,
 :math:`\omega_{\text{fhx}}` and :math:`\omega_{\text{abx}}` are the odds ratios for the agent's
 family history and antibiotic exposure, and :math:`\alpha` is the per-stratum calibration term
-looked up from ``asthma_occurrence_correction.csv``. The agent is then assigned an asthma status
+looked up from ``asthma_occurrence_predictions.csv``. The agent is then assigned an asthma status
 via a Bernoulli draw:
 
 .. math::
@@ -469,7 +469,7 @@ where :math:`\bar{p}_{\text{inc}}` is the Model 1 incidence target for the agent
 :math:`\omega_{\text{fhx}}` and :math:`\omega_{\text{abx}}` are the odds ratios for the agent's
 family history and antibiotic exposure (both age-dependent and zero once the agent ages out of
 the relevant windows), and :math:`\alpha` is the per-stratum calibration term looked up from
-``asthma_occurrence_correction.csv``.
+``asthma_occurrence_predictions.csv``.
 
 .. math::
 
