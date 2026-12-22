@@ -7,8 +7,52 @@ Asthma Reassessment Model
 An asthma diagnosis is not permanent. A person who was diagnosed with asthma may later be
 reassessed as not having it — either because the original diagnosis was incorrect, or because
 their underlying symptoms resolved. The reassessment model estimates the probability that a person with
-an asthma diagnosis at time :math:`t=0` retains that diagnosis at time :math:`t=1`, stratified
+an asthma diagnosis at time :math:`t` retains that diagnosis at time :math:`t+\Delta t`, stratified
 by age, sex, timepoint, and province.
+
+Data
+====
+
+The reassessment data is calculated from the asthma incidence and prevalence predicted by
+:ref:`Occurrence Model 1 <occurrence-model-1>`:
+
+.. list-table::
+   :class: long-table
+   :widths: 25 15 15 40
+   :header-rows: 1
+
+   * - Column
+     - Symbol
+     - Type
+     - Description
+   * - ``timepoint``
+     - :math:`t`
+     - :code:`dt.datetime`
+     - the start of the time interval, format ``YYYY-MM-DD``, starting at ``2000-01-01``
+   * - ``sex``
+     - :math:`s`
+     - :code:`str`
+     - ``M`` for male, ``F`` for female
+   * - ``age``
+     - :math:`a`
+     - :code:`int`
+     - integer age in years, range ``[3, 109]``
+   * - ``incidence``
+     - :math:`\phi_{\text{inc}}(t)`
+     - :code:`float`
+     - the predicted incidence of asthma for a given time interval, age, and sex
+   * - ``prevalence``
+     - :math:`\phi_{\text{prev}}(t)`
+     - :code:`float`
+     - the predicted prevalence of asthma for a given timepoint, age, and sex
+   * - ``alpha_incidence``
+     - :math:`\alpha_{\text{inc}}`
+     - :code:`float`
+     - the correction term for incidence, not used here
+   * - ``alpha_prevalence``
+     - :math:`\alpha_{\text{prev}}`
+     - :code:`float`
+     - the correction term for prevalence, not used here
 
 Derivation
 ==========
@@ -19,33 +63,45 @@ population-level asthma prevalence and incidence predictions provided by the
 
 Let:
 
-- :math:`P_0` = prevalence of asthma at time :math:`t=0` (i.e., at age :math:`a`, timepoint :math:`t`)
-- :math:`P_1` = prevalence of asthma at time :math:`t=1` (i.e., at age :math:`a+1`, timepoint :math:`t+1`)
-- :math:`I_1` = incidence of asthma at time :math:`t=1` (probability of a new diagnosis at age :math:`a+1`, timepoint :math:`t+1`)
-- :math:`\rho` = probability that a person with an asthma diagnosis at :math:`t=0` retains it at :math:`t=1`
+.. list-table::
+   :class: long-table
+   :widths: 25 50
+   :header-rows: 1
 
-The prevalence at :math:`t=1` can be decomposed into two groups:
+   * - Variable
+     - Description
+   * - :math:`\phi_{\text{prev}}(t)`
+     - prevalence of asthma at time :math:`t` (i.e. at age :math:`a`, timepoint :math:`t`)
+   * - :math:`\phi_{\text{prev}}(t+ \Delta t)`
+     - prevalence of asthma at time :math:`t+\Delta t` (i.e. at age :math:`a+\Delta t`, timepoint :math:`t+\Delta t`)
+   * - :math:`\phi_{\text{inc}}(t + \Delta t)`
+     - incidence of asthma at time :math:`t + \Delta t` (probability of a new diagnosis at age :math:`a+\Delta t`, timepoint :math:`t+\Delta t`)
+   * - :math:`\rho`
+     - probability that a person with an asthma diagnosis at :math:`t` retains it at :math:`t+ \Delta t`
 
-1. People who had asthma at :math:`t=0` and retained their diagnosis: :math:`P_0 \cdot \rho`
-2. People who did not have asthma at :math:`t=0` but received a new diagnosis: :math:`(1 - P_0) \cdot I_1`
+
+The prevalence at :math:`t+\Delta t` can be decomposed into two groups:
+
+1. People who had asthma at :math:`t` and retained their diagnosis: :math:`\phi_{\text{prev}}(t) \cdot \rho`
+2. People who did not have asthma at :math:`t` but received a new diagnosis: :math:`(1 - \phi_{\text{prev}}(t)) \cdot \phi_{\text{inc}}(t + \Delta t)`
 
 This gives:
 
 .. math::
 
-    P_1 = P_0 \cdot \rho + (1 - P_0) \cdot I_1
+    \phi_{\text{prev}}(t + \Delta t) 
+    = \rho \cdot \phi_{\text{prev}}(t) 
+    + (1 - \phi_{\text{prev}}(t)) \cdot \phi_{\text{inc}}(t + \Delta t)
 
 Solving for :math:`\rho`:
 
 .. math::
 
-    \rho = \frac{P_1 - I_1 \cdot (1 - P_0)}{P_0}
+    \rho = \frac{\phi_{\text{prev}}(t + \Delta t) - \phi_{\text{inc}}(t + \Delta t) \cdot (1 - \phi_{\text{prev}}(t))}{\phi_{\text{prev}}(t)}
 
 This is computed by ``calculate_reassessment_probability()`` in
 `leap/data_generation/reassessment_data.py
 <https://github.com/resplab/leap/blob/main/leap/data_generation/reassessment_data.py>`_.
-The result is clamped to :math:`[0, 1]` to handle edge cases where the formula yields values
-outside that range due to model uncertainty.
 
 Age range
 **********
@@ -55,12 +111,6 @@ possible reassessment is at age 4 (one year after the minimum diagnosis age of 3
 
 For ages greater than 62, incidence and prevalence are assumed to remain constant at the rates
 predicted for age 62, so reassessment probabilities are also held constant beyond that age.
-
-Data Source
-===========
-
-The prevalence and incidence inputs :math:`P_0`, :math:`P_1`, and :math:`I_1` come from the
-asthma occurrence predictions in Model 1 of the :doc:`Occurrence Model <model-occurrence>`.
 
 Processed Data
 ==============
@@ -95,5 +145,5 @@ and saved to:
      - the 2-letter province code; one of ``"BC"`` (British Columbia) or ``"CA"`` (Canada)
    * - ``prob``
      - :code:`float`
-     - :math:`\rho`: the probability that a person with an asthma diagnosis at :math:`t=0`
-       retains their diagnosis at :math:`t=1`; range :math:`[0, 1]`
+     - :math:`\rho`: the probability that a person with an asthma diagnosis at :math:`t`
+       retains their diagnosis at :math:`t+\Delta t`; range :math:`[0, 1]`

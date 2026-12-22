@@ -188,6 +188,40 @@ def convert_numeric_to_sex(sex: int) -> str:
         raise ValueError(f"Invalid sex: {sex}")
 
 
+
+
+def convert_age_to_int(
+    df: pd.DataFrame,
+    agg: Dict[str, str],
+    groupby_cols: list[str]
+) -> pd.DataFrame:
+    """Convert age values to integer years.
+    
+    Args:
+        df: A dataframe containing an ``age`` column with age values which may be non-integer
+            years.
+        agg: A dictionary specifying the aggregation method to use for other columns when
+            grouping by integer age. The keys should be the column names, and the values should be
+            the aggregation method to use for that column, e.g. ``"sum"`` or ``"mean"``.
+        groupby_cols: The columns to group by when converting age to integer. Should not include
+            the ``age`` column, but should include all other columns which are needed to uniquely
+            identify rows after grouping by integer age.
+
+    Returns:
+        A dataframe with the same columns as the input dataframe, but with the ``age`` column
+        converted to integer years. The values in the other columns are aggregated according to the
+        specified aggregation methods when grouping by integer age.
+    """
+    # Convert the age back to integer
+    df["age_int"] = df["age"].apply(lambda x: x.years).astype(int)
+    df = df.groupby(
+        groupby_cols + ["age_int"],
+        as_index=False
+    ).agg(agg)
+    df.rename(columns={"age_int": "age"}, inplace=True)
+    return df
+
+
 def get_max_timepoint(
     min_timepoint: dt.datetime, max_timepoint: dt.datetime, time_delta: TimeDelta
 ) -> dt.datetime:
