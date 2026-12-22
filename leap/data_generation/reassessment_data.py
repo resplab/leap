@@ -4,7 +4,7 @@ import datetime as dt
 import itertools
 from leap.utils import get_data_path, get_time_delta_tag, date_range, TimeDelta
 from leap.logger import get_logger
-from leap.data_generation.utils import get_parser
+from leap.data_generation.utils import get_parser, split_ages, convert_age_to_int
 
 pd.options.mode.copy_on_write = True
 
@@ -20,6 +20,8 @@ MAX_TIMEPOINTS = {
     "BC": dt.datetime(2043, 1, 1),
     "CA": dt.datetime(2066, 1, 1)
 }
+
+TIME_DELTA_OD = TimeDelta(years=1)
 
 
 def get_asthma_df(
@@ -85,6 +87,10 @@ def get_asthma_df(
         lambda x: x["prevalence"] if x["age"] == 3 else x["incidence"],
         axis=1
     )
+
+    # Convert ages to float
+    if time_delta <= TIME_DELTA_OD:
+        df_asthma = split_ages(df_asthma, time_delta, TIME_DELTA_OD, [])
     return df_asthma
 
 
@@ -164,7 +170,7 @@ def get_reassessment_data(
     df_reassessment = pd.DataFrame({
         "timepoint": np.array([], dtype=dt.datetime),
         "province": [],
-        "age": np.array([], dtype=int),
+        "age": np.array([], dtype=float),
         "sex": [],
         "prob": []
     })
@@ -174,11 +180,10 @@ def get_reassessment_data(
         # Get the predicted prevalence for the previous timepoint
         df_timepoint_0 = df_asthma_grouped.get_group(timepoint - time_delta)
         df_timepoint_0 = df_timepoint_0.loc[df_timepoint_0["age"] < max_age]
-        df_timepoint_0["age_current"] = df_timepoint_0.apply(
-            lambda x: x["age"] + 1,
-            axis=1
+        df_timepoint_0["age_current"] = df_timepoint_0["age"] + time_delta.total_years()
+        df_timepoint_0.rename(
+            columns={"age": "age_past", "timepoint": "timepoint_past"}, inplace=True
         )
-        df_timepoint_0.rename(columns={"age": "age_past", "timepoint": "timepoint_past"}, inplace=True)
 
         # Get the predicted prevalence for the current timepoint
         df_timepoint_1 = df_asthma_grouped.get_group(timepoint)
@@ -210,8 +215,18 @@ def get_reassessment_data(
             columns={"timepoint_current": "timepoint", "age_current": "age"}, inplace=True
         )
         df["province"] = province
+
+
+        # Convert the age back to integer
+        df = convert_age_to_int(
+            df.copy(),
+            agg={
+                "prob": "mean"
+            },
+            groupby_cols=["province", "timepoint", "sex"]
+        )
         df_reassessment = pd.concat([df_reassessment, df], axis=0)
-    
+
     return df_reassessment
 
 
