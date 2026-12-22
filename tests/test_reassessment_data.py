@@ -23,7 +23,7 @@ def df_asthma_dict():
         df = pd.DataFrame(
             list(itertools.product(
                 list(date_range(min_timepoint, max_timepoint + time_delta, time_delta)),
-                [Age(value=x) for x in np.arange(0, 4, 1/n_intervals)],
+                [Age(value=x) for x in np.arange(0, 10, 1/n_intervals)],
                 ["F", "M"]
             )),
             columns=[
