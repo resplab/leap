@@ -481,7 +481,7 @@ def risk_factor_generator(
     """
 
 
-    birth_year = timepoint - age
+    birth_year = timepoint.year - age
     df_abx_prob = compute_antibiotic_dose_prob(max(birth_year, 2000), sex, model_abx)
 
     # combine n_abx = 3, 4, 5+ into 3+
