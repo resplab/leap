@@ -20,6 +20,8 @@ pd.options.mode.copy_on_write = True
 logger = get_logger(__name__, 20)
 
 MIN_TIMEPOINT = dt.datetime(2000, 1, 1)
+# Predictions start a year earlier, since the reassessment data needs the previous timepoint
+MIN_TIMEPOINT_PRED = dt.datetime(1999, 1, 1)
 MAX_TIMEPOINT = dt.datetime(2066, 12, 31)
 
 # incidence and prevalence are held constant after this year
@@ -478,7 +480,7 @@ def generate_occurrence_data(time_delta: TimeDelta):
         "incidence",
         time_delta,
         max_age=110,
-        min_timepoint=MIN_TIMEPOINT,
+        min_timepoint=MIN_TIMEPOINT_PRED,
         max_timepoint=max_timepoint
     )
     df_incidence["incidence"] = df_incidence["incidence"].apply(
@@ -489,7 +491,7 @@ def generate_occurrence_data(time_delta: TimeDelta):
         "prevalence",
         time_delta,
         max_age=110,
-        min_timepoint=MIN_TIMEPOINT,
+        min_timepoint=MIN_TIMEPOINT_PRED,
         max_timepoint=max_timepoint
     )
     df = pd.merge(df_incidence, df_prevalence, on=["timepoint", "sex", "age"], how="left")
