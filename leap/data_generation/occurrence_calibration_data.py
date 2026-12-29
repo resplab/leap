@@ -278,6 +278,7 @@ def compute_antibiotic_dose_prob(
     # Get the predicted average number of courses of antibiotics
     df = get_predicted_abx_data(
         model=model_abx,
+        time_delta=time_delta,
         df=df
     )
 
