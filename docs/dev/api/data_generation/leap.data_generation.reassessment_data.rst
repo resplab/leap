@@ -54,7 +54,7 @@ The reassessment data is calculated from the asthma incidence and prevalence pre
      - Description
    * - ``timepoint``
      - :code:`dt.datetime`
-     - the start of the time interval, format ``YYYY-MM-DD``, starting at ``2000-01-01``
+     - the start of the time interval, format ``YYYY-MM-DD``, starting at ``1999-01-01``
    * - ``sex``
      - :code:`str`
      - ``M`` for male, ``F`` for female
@@ -88,32 +88,32 @@ The reassessment data is calculated from the asthma incidence and prevalence pre
       - age
       - incidence
       - prevalence
-    * - 2000-01-01
+    * - 1999-01-01
       - F
       - 3
       - 0.034587
       - 0.029384
-    * - 2000-01-01
+    * - 1999-01-01
       - F
       - 4
       - 0.0123984
       - 0.097435
-    * - 2000-01-01
+    * - 1999-01-01
       - F
       - 5
       - 0.0098374
       - 0.012387
-    * - 2000-01-01
+    * - 1999-01-01
       - F
       - 6
       - 0.0029348
       - 0.0239847
-    * - 2000-01-01
+    * - 1999-01-01
       - F
       - 7
       - 0.001298
       - 0.023487
-    * - 2000-01-01
+    * - 1999-01-01
       - F
       - 8
       - 0.0039485
@@ -182,12 +182,12 @@ We end up with:
       - ``prevalence``
     * - 3.00000 years
       - F
-      - 2000-01-01
+      - 1999-01-01
       - 0.0565
       - 0.0565
     * - 3.00000 years
       - F
-      - 2001-01-01
+      - 2000-01-01
       - 0.0463
       - 0.0463
     * - ...
@@ -197,12 +197,12 @@ We end up with:
       - ...
     * - 4.00000 years
       - F
-      - 2000-01-01
+      - 1999-01-01
       - 0.0124
       - 0.1029
     * - 4.00000 years
       - F
-      - 2001-01-01
+      - 2000-01-01
       - 0.0118
       - 0.1043
     * - ...
@@ -217,7 +217,7 @@ We end up with:
       - 0.3647
     * - 3.00000 years
       - M
-      - 2000-01-01
+      - 1999-01-01
       - 0.0443
       - 0.0443
     * - ...
@@ -253,8 +253,9 @@ prevalence at age :math:`a` and time :math:`t` with the incidence and prevalence
 If the result is below 0 or above 1, we set it to 0 or 1. See the
 :ref:`Reassessment Model <reassessment-model>` for the derivation.
 
-Each probability needs the prevalence from the previous timepoint, so the first timepoint is one
-``time_delta`` after ``2000-01-01``. The youngest age is 4.
+Each probability needs the prevalence from the previous timepoint, so we start with the
+predictions one ``time_delta`` before ``2000-01-01``. The first reassessment is then at
+``2000-01-01``, for both annual and monthly data. The youngest age is 4.
 
 
 3. Convert the Age to Integer Years
@@ -294,8 +295,8 @@ and saved to:
      - Description
    * - ``timepoint``
      - :code:`str`
-     - the starting date of the time interval (e.g., ``2001-01-01 00:00:00``);
-       starts at ``2001-01-01`` for annual data, and ``2000-02-01`` for monthly data
+     - the starting date of the time interval (e.g., ``2000-01-01 00:00:00``);
+       covers timepoints from ``2000-01-01`` onward
    * - ``age``
      - :code:`int`
      - age in years, range :math:`[4, 110]`

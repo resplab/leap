@@ -775,7 +775,7 @@ The columns used here are:
 
 | Column | Type | Description |
 | --- | --- | --- |
-| `timepoint` | `datetime` | the start of the time interval, starting at `2000-01-01` |
+| `timepoint` | `datetime` | the start of the time interval, starting at `1999-01-01` |
 | `sex` | `str` | `"M"` or `"F"` |
 | `age` | `int` | range `[3, 109]` |
 | `incidence` | `float` | the asthma incidence predicted by `Occurrence Model 1` |
@@ -812,7 +812,7 @@ follows:
 
 | Column | Type | Description |
 | --- | --- | --- |
-| `timepoint` | `datetime` | the start of the time interval. The first is one `--time-delta` after `2000-01-01`; the last is `2043-01-01` for BC and `2066-01-01` for Canada |
+| `timepoint` | `datetime` | the start of the time interval. The first is `2000-01-01`; the last is `2043-01-01` for BC and `2066-01-01` for Canada |
 | `province` | `str` | two-letter province ID, `"BC"` or `"CA"` |
 | `age` | `int` | range `[4, 110]` |
 | `sex` | `str` | `"M"` or `"F"` |
