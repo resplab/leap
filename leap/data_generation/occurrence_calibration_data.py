@@ -243,14 +243,14 @@ def load_abx_exposure_data(β_abx: Dict[str, float] | None = None) -> pd.DataFra
 
 
 def compute_antibiotic_dose_prob(
-    year: int,
+    birth_year: int,
     sex: str,
     model_abx: GLMResultsWrapper
 ) -> pd.DataFrame:
     """Compute the probability of number of courses of antibiotics during infancy.
 
     Args:
-        year: The birth year of the person.
+        birth_year: The birth year of the person.
         sex: The sex of the infant, one of ``"M"`` or ``"F"``.
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
             This model was fitted using BC Ministry of Health data on antibiotic prescriptions.
@@ -267,12 +267,12 @@ def compute_antibiotic_dose_prob(
     """
 
     if sex == "M":
-        year = min(2028 - 1, year)
+        birth_year = min(2028 - 1, birth_year)
     else:
-        year = min(2025 - 1, year)
+        birth_year = min(2025 - 1, birth_year)
 
     df = pd.DataFrame({
-        "year": [year], "sex": [sex], "n_abx": [1]
+        "year": [birth_year], "sex": [sex], "n_abx": [1]
     })
 
     # Get the predicted average number of courses of antibiotics
