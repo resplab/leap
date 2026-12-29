@@ -246,10 +246,13 @@ def generate_reassessment_data(time_delta: TimeDelta):
         "prob": []
     })
 
+    # Each probability needs the previous timepoint, so start one time_delta before MIN_TIMEPOINT
+    min_timepoint = MIN_TIMEPOINT - time_delta
+
     for province in PROVINCES:
         df_asthma = get_asthma_df(
             time_delta=time_delta,
-            min_timepoint=MIN_TIMEPOINT,
+            min_timepoint=min_timepoint,
             max_timepoint=MAX_TIMEPOINTS[province],
             min_age=MIN_ASTHMA_AGE,
             max_age=MAX_AGE,
@@ -260,6 +263,7 @@ def generate_reassessment_data(time_delta: TimeDelta):
             df_asthma=df_asthma,
             time_delta=time_delta,
             province=province,
+            min_timepoint=min_timepoint,
             max_timepoint=MAX_TIMEPOINTS[province],
             max_age=MAX_AGE
         )
