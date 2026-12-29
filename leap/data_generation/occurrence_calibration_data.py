@@ -1099,7 +1099,9 @@ def generate_occurrence_calibration_data(
 
     df_reassessment = load_reassessment_data(time_delta=time_delta, province=province)
 
-    model_abx: GLMResultsWrapper = generate_antibiotic_data(return_type="model") # type: ignore
+    model_abx: GLMResultsWrapper = generate_antibiotic_data(
+        time_delta=time_delta, return_type="model"
+    ) # type: ignore
 
     if retrain_beta:
         beta_params_age_optimizer(
