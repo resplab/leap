@@ -343,7 +343,7 @@ def calculate_odds_ratio_abx(
     if β_abx is None:
         β_abx = β_RISK_FACTORS["abx"]
 
-    if dose == 0:
+    if dose == 0 or age > MAX_ABX_AGE:
         return 1.0
     else:
         return np.exp(
