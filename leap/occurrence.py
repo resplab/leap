@@ -138,11 +138,11 @@ class Occurrence:
 
         .. math::
 
-            \zeta_{\lambda} = \sigma(\beta_{\eta} + \log(\omega_{\lambda}) - \alpha)
+            \varphi_{\lambda} = \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
 
         where:
 
-        * :math:`\beta_{\eta} = \sigma^{-1}(\eta(t))` is determined by the output of Model 1
+        * :math:`\beta_{\phi} = \sigma^{-1}(\phi(t))` is determined by the output of Model 1
         * :math:`\omega_{\lambda}` is the odds ratio for asthma incidence / prevalence based on
           family history and antibiotic doses
         * :math:`\alpha` is the incidence / prevalence correction term
@@ -150,7 +150,7 @@ class Occurrence:
         Args:
             sex: The sex of the agent.
             age: The age of the agent.
-            timepoint: The calendar year.
+            timepoint: The timepoint.
             has_family_history: ``True`` if one or more parents of the agent has asthma,
                 otherwise ``False``.
             dose: The number of courses of antibiotics taken during the first year of life.
@@ -165,29 +165,30 @@ class Occurrence:
         odds_ratio_abx = self.calculate_odds_ratio_abx(age, dose)
 
         # Get the incidence or prevalence correction term and incidence / prevalence based on Model 1
-        β_eta, α = self.correction_table.get_group(
+        β_phi, α = self.correction_table.get_group(
             (correction_timepoint, str(sex), min(age, 63))
         )[[occurrence_type, "correction"]].values[0]
 
         p = expit(
-            logit(β_eta) + np.log(odds_ratio_fhx) + np.log(odds_ratio_abx) + α
+            logit(β_phi) + np.log(odds_ratio_fhx) + np.log(odds_ratio_abx) - α
         )
         return p
 
     def calculate_odds_ratio_fam_history(self, age: int, fam_hist: int) -> float:
-        r"""Calculate the odds ratio for asthma prevalence based on family history.
+        r"""Calculate the odds ratio for asthma incidence / prevalence based on family history.
 
         .. math::
 
-            \log(\omega(f_{\lambda})) = 
-                \beta_{\text{fhx_0}} \cdot f + 
-                \beta_{\text{fhx_age}} \cdot (\text{min}(a, 5) - 3) \cdot f
+            \log(\omega_{\text{fhx}}(f_{\lambda})) = 
+                \beta_{\text{fhx}_0} \cdot f_{\lambda} + 
+                \beta_{\text{fhx}_\text{age}} \cdot (\min(a^{(i)}, 5) - 3) \cdot f_{\lambda}
 
         where:
 
-        * :math:`\beta_{\text{fhx_xxx}}` is a constant coefficient
-        * :math:`a` is the age
-        * :math:`f` is the family history of asthma; 1 = at least one parent has asthma,
+        * :math:`\beta_{\text{fhx}_0}` and :math:`\beta_{\text{fhx}_\text{age}}` are constant
+          coefficients
+        * :math:`a^{(i)}` is the age
+        * :math:`f_{\lambda}` is the family history of asthma; 1 = at least one parent has asthma,
           0 = neither parent has asthma
 
         Args:
@@ -196,7 +197,7 @@ class Occurrence:
                 at least one parent has asthma.
 
         Returns:
-            The odds ratio for asthma prevalence based on family history and age.
+            The odds ratio for asthma incidence / prevalence based on family history and age.
         """
         β_fam_hist = self.parameters["β_fam_hist"]
 
@@ -209,24 +210,26 @@ class Occurrence:
         )
 
     def calculate_odds_ratio_abx(self, age: int, dose: int) -> float:
-        r"""Calculate the odds ratio for asthma prevalence based on antibiotic exposure.
+        r"""Calculate the odds ratio for asthma incidence / prevalence based on antibiotic exposure.
 
         .. math::
 
-            \log(\omega(d_{\lambda})) =
+            \log(\omega_{\text{abx}}(d_{\lambda})) =
                 \begin{cases}
-                \beta_{\text{abx_0}} + 
-                \beta_{\text{abx_age}} \cdot \text{min}(a, 7) +
-                \beta_{\text{abx_dose}} \cdot \text{min}(d, 3)
-                && d > 0 \text{ and } a \leq 7 \\ \\
+                \beta_{\text{abx}_0} + 
+                \beta_{\text{abx}_\text{age}} \cdot \min(a^{(i)}, 7) +
+                \beta_{\text{abx}_\text{dose}} \cdot \min(d_{\lambda}, 3)
+                && d_{\lambda} > 0 \text{ and } a^{(i)} \leq 7 \\ \\
                 0 && \text{otherwise}
                 \end{cases}
 
         where:
 
-        * :math:`\beta_{\text{abx_xxx}}` is a constant coefficient
-        * :math:`a` is the age
-        * :math:`d` is the number of courses of antibiotics taken during the first year of life
+        * :math:`\beta_{\text{abx}_0}`, :math:`\beta_{\text{abx}_\text{age}}`, and
+          :math:`\beta_{\text{abx}_\text{dose}}` are constant coefficients
+        * :math:`a^{(i)}` is the age
+        * :math:`d_{\lambda}` is the number of courses of antibiotics taken during the first year of
+          life
 
         Args:
             age: The age of the individual in years.
@@ -234,7 +237,7 @@ class Occurrence:
                 an integer in ``[0, 5]``, where 5 indicates 5 or more courses.
 
         Returns:
-            The odds ratio for asthma prevalence based on antibiotic exposure and age.
+            The odds ratio for asthma incidence / prevalence based on antibiotic exposure and age.
         """
         β_abx = self.parameters["β_abx"]
 
@@ -293,8 +296,7 @@ class Incidence(Occurrence):
             * ``timepoint (datetime)``: timepoint.
             * ``sex (str)``: ``"F"`` = female, ``"M"`` = male.
             * ``age (int)``: integer age.
-            * ``correction (float)``: The correction term for the asthma incidence / prevalence
-              equation.
+            * ``correction (float)``: The correction term for the asthma incidence equation.
 
         """
         grouped_df = super().load_occurrence_correction_table(
@@ -316,7 +318,7 @@ class Incidence(Occurrence):
         Args:
             sex: The sex of the agent.
             age: The age of the agent.
-            timepoint: The calendar year.
+            timepoint: The timepoint.
             has_family_history: Whether the agent has a family history of asthma.
             dose: The dose of the exposure.
             occurrence_type: The type of occurrence, either ``"incidence"`` or ``"prevalence"``.
@@ -392,7 +394,7 @@ class Prevalence(Occurrence):
         Args:
             sex: The sex of the agent.
             age: The age of the agent.
-            timepoint: The calendar year.
+            timepoint: The timepoint.
             has_family_history: Whether the agent has a family history of asthma.
             dose: The dose of the exposure.
             occurrence_type: The type of occurrence, either ``"incidence"`` or ``"prevalence"``.
