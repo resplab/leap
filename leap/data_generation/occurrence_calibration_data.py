@@ -1128,7 +1128,12 @@ def generate_occurrence_calibration_data(
     }
 
     # Fill in the corrections in the predictions dataframe
-    df = DF_OCC_PRED.astype({"alpha_incidence": float, "alpha_prevalence": float})
+    time_delta_tag = get_time_delta_tag(time_delta)
+    df_occ_pred = pd.read_csv(
+        get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv"),
+        parse_dates=["timepoint"]
+    )
+    df = df_occ_pred.astype({"alpha_incidence": float, "alpha_prevalence": float})
     max_calibrated_timepoint = stabilization_timepoint + time_delta
     mask = df["timepoint"].between(baseline_timepoint - time_delta, max_calibrated_timepoint) & (df["age"] <= max_age)
 
@@ -1164,7 +1169,10 @@ def generate_occurrence_calibration_data(
     df[columns] = df[columns].where(df["timepoint"] <= max_calibrated_timepoint)
     df[columns] = df.sort_values("timepoint").groupby(["sex", "age"])[columns].ffill()
 
-    df.to_csv(get_data_path("processed_data/asthma_occurrence_predictions.csv"), index=False)
+    df.to_csv(
+        get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv"),
+        index=False
+    )
 
     
 if __name__ == "__main__":
