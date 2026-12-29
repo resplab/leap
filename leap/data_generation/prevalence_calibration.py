@@ -23,7 +23,7 @@ def get_asthma_prevalence_correction(
     where:
 
     * :math:`\alpha` is the correction term for the asthma prevalence
-    * :math:`p(\lambda)` is the prevalence of risk factor level :math:`\lambda`,
+    * :math:`p(\lambda)` is the probability of risk factor level :math:`\lambda`,
       ``risk_factor_prob[λ]``
     * :math:`\beta_{\lambda}` is the parameter for risk factor level :math:`\lambda`,
       ``asthma_prev_risk_factor_params[λ]``
@@ -31,7 +31,7 @@ def get_asthma_prevalence_correction(
     Args:
         asthma_prev_risk_factor_params: A vector of parameters for the risk factors, with
             shape ``(n - 1, 1)``.
-        risk_factor_prob: A vector of the prevalence of the risk factor levels, with shape
+        risk_factor_prob: A vector of the probabilities of the risk factor levels, with shape
             ``(n, 1)``.
     
     Returns:
@@ -47,17 +47,17 @@ def compute_asthma_prevalence_λ(
     asthma_prev_risk_factor_params: list[float],
     odds_ratio_target: list[float],
     risk_factor_prob: list[float],
-    β_0: float
+    β_phi: float
 ) -> np.ndarray:
     r"""Compute the asthma prevalence based on the risk factors and the parameters provided.
 
     .. math::
 
-        \zeta_{\lambda} = \sigma(\beta_0 + \log(\omega_{\lambda}) - \alpha)
+        \varphi_{\lambda} = \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha)
 
     where:
 
-    * :math:`\beta_0 = \sigma^{-1}(\eta)`
+    * :math:`\beta_{\phi} = \sigma^{-1}(\phi)`
     * :math:`\omega_{\lambda}` is the odds ratio for risk factor level :math:`\lambda`,
       ``odds_ratio_target[λ]``
     * :math:`\alpha` is the correction term for the asthma prevalence, computed by
@@ -68,9 +68,9 @@ def compute_asthma_prevalence_λ(
             shape ``(n - 1, 1)``.
         odds_ratio_target: A vector of odds ratios between the risk factors and asthma, with
             shape ``(n, 1)``.
-        risk_factor_prob: A vector of the prevalence of the risk factor levels, with shape
+        risk_factor_prob: A vector of the probabilities of the risk factor levels, with shape
             ``(n, 1)``.
-        β_0: The intercept of the logistic regression model.
+        β_phi: The intercept of the logistic regression model, :math:`\beta_{\phi}`.
     
     Returns:
         The calibrated asthma prevalence.
@@ -85,7 +85,7 @@ def compute_asthma_prevalence_λ(
 
     # asthma_prev_λ: asthma prevalence at risk factor level λ
     asthma_prev_λ = logistic.cdf(
-        β_0 * np.ones(n) + 
+        β_phi * np.ones(n) + 
         np.log(odds_ratio_target) - 
         prev_correction * np.ones(n)
     )
@@ -97,34 +97,34 @@ def compute_asthma_prevalence(
     asthma_prev_risk_factor_params: list[float],
     odds_ratio_target: list[float],
     risk_factor_prob: list[float],
-    β_0: float
+    β_phi: float
 ) -> float:
     r"""Compute the asthma prevalence based on the risk factors and the parameters provided.
 
-    We want to find the calibrated asthma prevalence :math:`\zeta`:
+    We want to find the calibrated asthma prevalence :math:`\varphi`:
 
     .. math::
 
-        \zeta &= \sum_{\lambda=0}^{n} p(\lambda) \zeta_{\lambda} \\
+        \varphi &= \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda} \\
 
     where:
 
     * :math:`p(\lambda)` is the probability of risk factor level :math:`\lambda`,
       ``risk_factor_prob[λ]``
-    * :math:`\zeta_{\lambda}` is the predicted asthma prevalence at risk factor level
+    * :math:`\varphi_{\lambda}` is the predicted asthma prevalence at risk factor level
       :math:`\lambda`, ``asthma_prev_λ``
 
-    We compute :math:`\zeta_{\lambda}` as follows:
+    We compute :math:`\varphi_{\lambda}` as follows:
 
     .. math::
 
-        \zeta_{\lambda} &= \sigma(\beta_0 + \log(\omega_{\lambda}) - \alpha) \\
-        \beta_0 &= \sigma^{-1}(\eta) \\
+        \varphi_{\lambda} &= \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha) \\
+        \beta_{\phi} &= \sigma^{-1}(\phi) \\
         \alpha &= \sum_{\lambda=1}^{n} p(\lambda) \cdot \beta_{\lambda}
 
     where:
 
-    * :math:`\eta` is the target asthma prevalence, ``asthma_prev_target``, from the model of
+    * :math:`\phi` is the target asthma prevalence, ``asthma_prev_target``, from the model of
       the BC Ministry of Health data.
     * :math:`\omega_{\lambda}` is the odds ratio for risk factor level :math:`\lambda`,
       ``odds_ratio_target[λ]``
@@ -138,9 +138,9 @@ def compute_asthma_prevalence(
             shape ``(n - 1, 1)``.
         odds_ratio_target: A vector of odds ratios between the risk factors and asthma, with
             shape ``(n, 1)``.
-        risk_factor_prob: A vector of the prevalence of the risk factor levels, with shape
+        risk_factor_prob: A vector of the probabilities of the risk factor levels, with shape
             ``(n, 1)``.
-        β_0: The intercept of the logistic regression model.
+        β_phi: The intercept of the logistic regression model, :math:`\beta_{\phi}`.
     
     Returns:
         The calibrated asthma prevalence.
@@ -148,7 +148,7 @@ def compute_asthma_prevalence(
 
     # asthma_prev_λ: asthma prevalence at risk factor level λ
     asthma_prev_λ = compute_asthma_prevalence_λ(
-        asthma_prev_risk_factor_params, odds_ratio_target, risk_factor_prob, β_0
+        asthma_prev_risk_factor_params, odds_ratio_target, risk_factor_prob, β_phi
     )
 
     # asthma_prev: predicted asthma prevalence
@@ -161,7 +161,7 @@ def compute_asthma_prevalence_difference(
     asthma_prev_risk_factor_params: list[float],
     odds_ratio_target: list[float],
     risk_factor_prob: list[float],
-    β_0: float,
+    β_phi: float,
     asthma_prev_target: float
 ) -> float:
     r"""Compute the absolute difference between the calibrated and target asthma prevalence.
@@ -170,13 +170,13 @@ def compute_asthma_prevalence_difference(
 
     .. math::
 
-        |\zeta - \eta|
+        |\varphi - \phi|
 
     where:
 
-    * :math:`\zeta` is the calibrated asthma prevalence, computed by
+    * :math:`\varphi` is the calibrated asthma prevalence, computed by
       ``compute_asthma_prevalence``
-    * :math:`\eta` is the target asthma prevalence, ``asthma_prev_target``, from the model of
+    * :math:`\phi` is the target asthma prevalence, ``asthma_prev_target``, from the model of
       the BC Ministry of Health data.
 
     Args:
@@ -184,9 +184,9 @@ def compute_asthma_prevalence_difference(
             shape ``(n - 1, 1)``.
         odds_ratio_target: A vector of odds ratios between the risk factors and asthma, with
             shape ``(n, 1)``.
-        risk_factor_prob: A vector of the prevalence of the risk factor levels, with shape
+        risk_factor_prob: A vector of the probabilities of the risk factor levels, with shape
             ``(n, 1)``.
-        β_0: The intercept of the logistic regression model.
+        β_phi: The intercept of the logistic regression model, :math:`\beta_{\phi}`.
         asthma_prev_target: The target prevalence of asthma.
 
     Returns:
@@ -194,7 +194,7 @@ def compute_asthma_prevalence_difference(
     """
 
     asthma_prev_calibrated = compute_asthma_prevalence(
-        asthma_prev_risk_factor_params, odds_ratio_target, risk_factor_prob, β_0
+        asthma_prev_risk_factor_params, odds_ratio_target, risk_factor_prob, β_phi
     )
     return np.abs(asthma_prev_calibrated - asthma_prev_target)
 
@@ -204,7 +204,7 @@ def optimize_prevalence_β_parameters(
     asthma_prev_target: float,
     odds_ratio_target: list[float],
     risk_factor_prob: list[float],
-    β_0: float | None = None,
+    β_phi: float | None = None,
     verbose: bool = False
 ) -> list[float]:
     r"""Calibrate asthma prevalence based on the target prevalence and odds ratios of risk factors.
@@ -215,24 +215,25 @@ def optimize_prevalence_β_parameters(
 
     .. math::
 
-        \beta_0 &= \sigma^{-1}(\eta) \\
-        \zeta_{\lambda} &= \sigma(\beta_0 + \log(\omega_{\lambda}) - \alpha) \\
+        \beta_{\phi} &= \sigma^{-1}(\phi) \\
+        \varphi_{\lambda} &= \sigma(\beta_{\phi} + \log(\omega_{\lambda}) - \alpha) \\
         \alpha &= \sum_{\lambda=1}^{n} p(\lambda) \cdot \beta_{\lambda} \\
-        \zeta &= \sum_{\lambda=0}^{n} p(\lambda) \zeta_{\lambda}
+        \varphi &= \sum_{\lambda=0}^{n} p(\lambda) \varphi_{\lambda}
 
     where:
 
-    * :math:`\eta` is the target asthma prevalence, ``asthma_prev_target``, from the model of
+    * :math:`\phi` is the target asthma prevalence, ``asthma_prev_target``, from the model of
       the BC Ministry of Health data.
     * :math:`\omega_{\lambda}` is the odds ratio for risk factor level :math:`\lambda`,
-      ``odds_ratio_target[i]``
-    * :math:`p(\lambda)` is the prevalence of risk factor level :math:`\lambda`,
-      ``risk_factor_prob[i]``
+      ``odds_ratio_target[λ]``
+    * :math:`p(\lambda)` is the probability of risk factor level :math:`\lambda`,
+      ``risk_factor_prob[λ]``
     * :math:`\beta_{\lambda}` is the parameter for risk factor level :math:`\lambda`,
-      ``asthma_prev_risk_factor_params[i]``
+      ``asthma_prev_risk_factor_params[λ]``
     * :math:`\alpha` is the correction term for the asthma prevalence
-    * :math:`\zeta_{\lambda}` is the predicted asthma prevalence at risk factor level :math:`\lambda`
-    * :math:`\zeta` is the predicted / calibrated asthma prevalence
+    * :math:`\varphi_{\lambda}` is the predicted asthma prevalence at risk factor level
+      :math:`\lambda`
+    * :math:`\varphi` is the predicted / calibrated asthma prevalence
 
     The function uses the ``BFGS`` optimization algorithm to minimize the absolute difference
     between the calibrated asthma prevalence and the target asthma prevalence.
@@ -240,9 +241,10 @@ def optimize_prevalence_β_parameters(
     Args:
         asthma_prev_target: The target prevalence of asthma from the BC Ministry of Health model.
         odds_ratio_target: A vector of odds ratios for the risk factors, with shape ``(n, 1)``.
-        risk_factor_prob: A vector of the prevalence of the risk factors, with shape ``(n, 1)``.
-        β_0: The intercept of the logistic regression model. If ``None``, it is set to
-            the ``logit`` of the target prevalence.
+        risk_factor_prob: A vector of the probabilities of the risk factor levels, with
+            shape ``(n, 1)``.
+        β_phi: The intercept of the logistic regression model, :math:`\beta_{\phi}`.
+            If ``None``, it is set to the ``logit`` of the target prevalence.
         verbose: A boolean indicating if the trace should be printed.
 
     Returns:
@@ -250,8 +252,8 @@ def optimize_prevalence_β_parameters(
         ``(n - 1, 1)``.
     """
 
-    if β_0 is None:
-        β_0 = logit(asthma_prev_target)
+    if β_phi is None:
+        β_phi = logit(asthma_prev_target)
 
     # set initial beta parameters to 0
     asthma_prev_risk_factor_params = np.zeros(len(odds_ratio_target) - 1)
@@ -259,7 +261,7 @@ def optimize_prevalence_β_parameters(
     res = optimize.minimize(
         fun=compute_asthma_prevalence_difference,
         x0=asthma_prev_risk_factor_params,
-        args=(odds_ratio_target, risk_factor_prob, β_0, asthma_prev_target),
+        args=(odds_ratio_target, risk_factor_prob, β_phi, asthma_prev_target),
         method="BFGS",
         tol=1e-15,
         hess=True,
