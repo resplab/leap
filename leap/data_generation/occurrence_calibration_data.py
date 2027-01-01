@@ -911,7 +911,6 @@ def compute_mean_diff_log_OR(
             * ``year (int)``: the year
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``index (int)``: the index of the row in the dataframe
 
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
@@ -963,23 +962,26 @@ def compute_mean_diff_log_OR(
 
     df["mean_log_diff_OR"] = df.apply(
         lambda x: compute_odds_ratio_difference(
-            risk_factor_prob_past=inc_calibration_results[x["index"]]["risk_sets"]["past_prev"]["prob"].to_numpy(),
-            odds_ratio_target_past=inc_calibration_results[x["index"]]["risk_sets"]["past_prev"]["odds_ratio"].to_numpy(),
-            asthma_prev_calibrated_past=inc_calibration_results[x["index"]]["ζ_prev_λ"],
-            asthma_inc_calibrated=inc_calibration_results[x["index"]]["ζ_λ"],
-            odds_ratio_target=inc_calibration_results[x["index"]]["risk_sets"]["inc"]["odds_ratio"].to_numpy(),
+            risk_factor_prob_past=inc_calibration_results[x.name]["risk_sets"]["past_prev"]["prob"].to_numpy(),
+            odds_ratio_target_past=inc_calibration_results[x.name]["risk_sets"]["past_prev"]["odds_ratio"].to_numpy(),
+            asthma_prev_calibrated_past=inc_calibration_results[x.name]["ζ_prev_λ"],
+            asthma_inc_calibrated=inc_calibration_results[x.name]["ζ_λ"],
+            odds_ratio_target=inc_calibration_results[x.name]["risk_sets"]["inc"]["odds_ratio"].to_numpy(),
             ra_target=df_reassessment.loc[
                 (df_reassessment["age"] == x["age"]) &
                 (df_reassessment["year"] == x["year"]) &
                 (df_reassessment["sex"] == x["sex"])
             ]["prob"].iloc[0],
-            mis_dx=0, # target misdiagnosis
-            dx=1, # target diagnosis
         ),
         axis=1
     )
 
-    return df["mean_log_diff_OR"].mean()
+    mean_diff_log_OR = df["mean_log_diff_OR"].mean()
+    logger.info(
+        f"Tried β_fhx_age = {β_risk_factors_age[0]:.7f}, β_abx_age = {β_risk_factors_age[1]:.7f}: "
+        f"mean difference in log odds ratio = {mean_diff_log_OR:.7f}"
+    )
+    return mean_diff_log_OR
 
 
 def beta_params_age_optimizer(
@@ -1038,6 +1040,12 @@ def beta_params_age_optimizer(
         columns=["year", "sex", "age"]
     )
 
+    logger.info(
+        f"Fitting β_fhx_age and β_abx_age using {df.shape[0]} combinations of year, sex, and age "
+        f"(years {baseline_year} to {stabilization_year + 1}, ages 4 to {max_age}). "
+        "This is slow: each pair of values tried is printed below."
+    )
+
     res = optimize.minimize(
         fun=compute_mean_diff_log_OR,
         x0=β_risk_factors_age,
@@ -1045,7 +1053,14 @@ def beta_params_age_optimizer(
             df, model_abx, df_incidence, df_prevalence, df_reassessment, min_year
         ),
         method="BFGS",
-        options={"maxiter": 1, "disp": True, "gtol": 1e-2}
+        options={"maxiter": 1, "disp": False, "gtol": 1e-2}
+    )
+
+    logger.info(
+        f"Finished after {res.nfev} tries: {res.message}\n"
+        f"    β_fhx_age: {β_risk_factors_age[0]:.7f} -> {res.x[0]:.7f}\n"
+        f"    β_abx_age: {β_risk_factors_age[1]:.7f} -> {res.x[1]:.7f}\n"
+        f"    mean difference in log odds ratio: {res.fun:.7f}"
     )
 
     with open(get_data_path("processed_data/occurrence_calibration_parameters.json"), "w") as f:
