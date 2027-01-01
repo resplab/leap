@@ -580,8 +580,19 @@ def generate_risk_factor_data(
         max_age: The maximum age.
 
     Returns:
-        The dataframes from :func:`risk_factor_generator`, grouped by ``timepoint``, ``sex``,
-        and ``age``.
+        A set of dataframes grouped by timepoint, sex, and age.
+        Each entry is a dataframe with the following columns:
+
+        * ``fam_history (int)``: ``0`` = neither parent has asthma, ``1`` = one or more parents
+          has asthma
+        * ``n_abx (int)``: the number of courses of antibiotics taken in the first year of
+          life, an integer in ``[0, 3]``, where ``3`` indicates 3 or more courses
+        * ``timepoint (dt.datetime)``: the timepoint
+        * ``sex (str)``: ``M`` = male, ``F`` = female
+        * ``age (int)``: the age in years
+        * ``prob (float)``: the probability of the given family history and number of courses
+          of antibiotics
+        * ``odds_ratio (float)``: the combined odds ratio for family history and antibiotics
     """
     df = pd.concat([
         risk_factor_generator(timepoint, age, sex, model_abx, time_delta)
@@ -674,8 +685,20 @@ def calibrate_asthma_prevalence(
         timepoint: The timepoint for the calibration.
         sex: One of ``M`` = male, ``F`` = female.
         age: The age in years.
-        risk_factors: The risk factor data, grouped by ``timepoint``, ``sex``, and ``age``.
-            See :func:`generate_risk_factor_data`.
+        df_risk_factors: A set of dataframes grouped by timepoint, sex, and age. Each entry is a
+            dataframe with the following columns:
+
+            * ``fam_history (int)``: ``0`` = neither parent has asthma, ``1`` = one or more parents
+              has asthma
+            * ``n_abx (int)``: the number of courses of antibiotics taken in the first year of
+              life, an integer in ``[0, 3]``, where ``3`` indicates 3 or more courses
+            * ``timepoint (dt.datetime)``: the timepoint
+            * ``sex (str)``: ``M`` = male, ``F`` = female
+            * ``age (int)``: the age in years
+            * ``prob (float)``: the probability of the given family history and number of courses
+              of antibiotics
+            * ``odds_ratio (float)``: the combined odds ratio for family history and antibiotics
+
         df_prevalence: A dataframe with the prevalence of asthma, with the following columns:
 
             * ``timepoint (dt.datetime)``: the timepoint
@@ -770,8 +793,20 @@ def calibrate_asthma_incidence(
         timepoint: The timepoint for the calibration.
         age: The age of the person. May be a non-integer number of years.
         sex: One of ``M`` = male, ``F`` = female.
-        risk_factors: The risk factor data, grouped by ``timepoint``, ``sex``, and ``age``.
-            See :func:`generate_risk_factor_data`.
+        df_risk_factors: A set of dataframes grouped by timepoint, sex, and age. Each entry is a
+            dataframe with the following columns:
+
+            * ``fam_history (int)``: ``0`` = neither parent has asthma, ``1`` = one or more parents
+              has asthma
+            * ``n_abx (int)``: the number of courses of antibiotics taken in the first year of
+              life, an integer in ``[0, 3]``, where ``3`` indicates 3 or more courses
+            * ``timepoint (dt.datetime)``: the timepoint
+            * ``sex (str)``: ``M`` = male, ``F`` = female
+            * ``age (int)``: the age in years
+            * ``prob (float)``: the probability of the given family history and number of courses
+              of antibiotics
+            * ``odds_ratio (float)``: the combined odds ratio for family history and antibiotics
+
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
 
             * ``timepoint (dt.datetime)``: the timepoint
@@ -826,7 +861,7 @@ def calibrate_asthma_incidence(
             }
         }
 
-    risk_set = risk_factors.get_group((timepoint, sex, age.years))
+    risk_set = df_risk_factors.get_group((timepoint, sex, age.years))
 
     if age > MAX_ABX_AGE:
         # group the all the antibiotic levels into one
@@ -953,8 +988,20 @@ def compute_mean_diff_log_OR(
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
 
-        risk_factors: The risk factor data, grouped by ``timepoint``, ``sex``, and ``age``.
-            See :func:`generate_risk_factor_data`.
+        df_risk_factors: A set of dataframes grouped by timepoint, sex, and age. Each entry is a
+            dataframe with the following columns:
+
+            * ``fam_history (int)``: ``0`` = neither parent has asthma, ``1`` = one or more parents
+              has asthma
+            * ``n_abx (int)``: the number of courses of antibiotics taken in the first year of
+              life, an integer in ``[0, 3]``, where ``3`` indicates 3 or more courses
+            * ``timepoint (dt.datetime)``: the timepoint
+            * ``sex (str)``: ``M`` = male, ``F`` = female
+            * ``age (int)``: the age in years
+            * ``prob (float)``: the probability of the given family history and number of courses
+              of antibiotics
+            * ``odds_ratio (float)``: the combined odds ratio for family history and antibiotics
+
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
 
             * ``timepoint (dt.datetime)``: the timepoint
@@ -1049,8 +1096,20 @@ def beta_params_age_optimizer(
 
     Args:
         time_delta: The duration of time between data points.
-        risk_factors: The risk factor data, grouped by ``timepoint``, ``sex``, and ``age``.
-            See :func:`generate_risk_factor_data`.
+        df_risk_factors: A set of dataframes grouped by timepoint, sex, and age. Each entry is a
+            dataframe with the following columns:
+
+            * ``fam_history (int)``: ``0`` = neither parent has asthma, ``1`` = one or more parents
+              has asthma
+            * ``n_abx (int)``: the number of courses of antibiotics taken in the first year of
+              life, an integer in ``[0, 3]``, where ``3`` indicates 3 or more courses
+            * ``timepoint (dt.datetime)``: the timepoint
+            * ``sex (str)``: ``M`` = male, ``F`` = female
+            * ``age (int)``: the age in years
+            * ``prob (float)``: the probability of the given family history and number of courses
+              of antibiotics
+            * ``odds_ratio (float)``: the combined odds ratio for family history and antibiotics
+
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
 
             * ``timepoint (dt.datetime)``: the timepoint
