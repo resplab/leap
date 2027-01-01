@@ -608,7 +608,7 @@ def calibrate_asthma_prevalence(
     timepoint: dt.datetime,
     sex: str,
     age: int,
-    risk_factors: DataFrameGroupBy,
+    df_risk_factors: DataFrameGroupBy,
     df_prevalence: pd.DataFrame
 ) -> ResultsPrevalence:
     r"""Calibrate the asthma prevalence for the given timepoint, age, and sex.
@@ -695,7 +695,7 @@ def calibrate_asthma_prevalence(
         * ``φ (float)``: The calibrated asthma prevalence for the current timepoint.
     """
 
-    risk_set = risk_factors.get_group((timepoint, sex, age))
+    risk_set = df_risk_factors.get_group((timepoint, sex, age))
 
     if age > MAX_ABX_AGE:
         # group the all the antibiotic levels into one
@@ -757,7 +757,7 @@ def calibrate_asthma_incidence(
     timepoint: dt.datetime,
     sex: str,
     age: Age,
-    risk_factors: DataFrameGroupBy,
+    df_risk_factors: DataFrameGroupBy,
     df_incidence: pd.DataFrame,
     df_prevalence: pd.DataFrame,
     time_delta: TimeDelta,
@@ -853,7 +853,7 @@ def calibrate_asthma_incidence(
         (df_prevalence["sex"] == sex) 
     ]["prevalence"].iloc[0]
 
-    past_risk_set = risk_factors.get_group(
+    past_risk_set = df_risk_factors.get_group(
         (max(min_timepoint, timepoint - time_delta), sex, age_prev.years)
     )
 
@@ -869,7 +869,7 @@ def calibrate_asthma_incidence(
             timepoint=max(min_timepoint, timepoint - time_delta),
             sex=sex,
             age=age_prev.years,
-            risk_factors=risk_factors,
+            df_risk_factors=df_risk_factors,
             df_prevalence=df_prevalence
         )
         past_risk_set["asthma_prev_cal_λ"] = prev_calibration_past["φ_λ"]
@@ -889,7 +889,7 @@ def calibrate_asthma_incidence(
         past_risk_set["odds_ratio"] = [1, odds_ratio_past]
 
 
-    inc_risk_set = risk_factors.get_group((timepoint, sex, age.years))
+    inc_risk_set = df_risk_factors.get_group((timepoint, sex, age.years))
 
     if age.years > MAX_ABX_AGE:
         # select only antibiotic dose = 0
@@ -935,7 +935,7 @@ def calibrate_asthma_incidence(
 def compute_mean_diff_log_OR(
     β_risk_factors_age: list[float],
     df: pd.DataFrame,
-    risk_factors: DataFrameGroupBy,
+    df_risk_factors: DataFrameGroupBy,
     df_incidence: pd.DataFrame,
     df_prevalence: pd.DataFrame,
     df_reassessment: pd.DataFrame,
@@ -998,7 +998,7 @@ def compute_mean_diff_log_OR(
 
     inc_calibration_results = df.apply(
         lambda x: calibrate_asthma_incidence(
-            x["timepoint"], x["sex"], Age(value=x["age"]), risk_factors, df_incidence,
+            x["timepoint"], x["sex"], Age(value=x["age"]), df_risk_factors, df_incidence,
             df_prevalence, time_delta, β_risk_factors, min_timepoint
         ),
         axis=1
@@ -1030,7 +1030,7 @@ def compute_mean_diff_log_OR(
 
 def beta_params_age_optimizer(
     time_delta: TimeDelta,
-    risk_factors: DataFrameGroupBy,
+    df_risk_factors: DataFrameGroupBy,
     df_incidence: pd.DataFrame,
     df_prevalence: pd.DataFrame,
     df_reassessment: pd.DataFrame,
@@ -1104,7 +1104,7 @@ def beta_params_age_optimizer(
         fun=compute_mean_diff_log_OR,
         x0=β_risk_factors_age,
         args=(
-            df, risk_factors, df_incidence, df_prevalence, df_reassessment, time_delta,
+            df, df_risk_factors, df_incidence, df_prevalence, df_reassessment, time_delta,
             min_timepoint
         ),
         method="BFGS",
@@ -1170,7 +1170,7 @@ def generate_occurrence_calibration_data(
     model_abx: GLMResultsWrapper = generate_antibiotic_data(
         time_delta=time_delta, return_type="model"
     ) # type: ignore
-    risk_factors = generate_risk_factor_data(
+    df_risk_factors = generate_risk_factor_data(
         model_abx=model_abx,
         time_delta=time_delta,
         min_timepoint=min_timepoint,
@@ -1181,7 +1181,7 @@ def generate_occurrence_calibration_data(
     if retrain_beta:
         beta_params_age_optimizer(
             time_delta=time_delta,
-            risk_factors=risk_factors,
+            df_risk_factors=df_risk_factors,
             df_incidence=df_incidence,
             df_prevalence=df_prevalence,
             df_reassessment=df_reassessment,
@@ -1222,7 +1222,7 @@ def generate_occurrence_calibration_data(
             timepoint=x["timepoint"],
             sex=x["sex"],
             age=x["age"],
-            risk_factors=risk_factors,
+            df_risk_factors=df_risk_factors,
             df_prevalence=df_prevalence
         )["α"], axis=1
     )
@@ -1238,7 +1238,7 @@ def generate_occurrence_calibration_data(
             timepoint=x["timepoint"],
             sex=x["sex"],
             age=x["age"],
-            risk_factors=risk_factors,
+            df_risk_factors=df_risk_factors,
             df_incidence=df_incidence,
             df_prevalence=df_prevalence,
             time_delta=time_delta,
