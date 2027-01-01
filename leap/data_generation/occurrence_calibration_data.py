@@ -562,6 +562,37 @@ def risk_factor_generator(
     return df_risk_factors
 
 
+def generate_risk_factor_data(
+    model_abx: GLMResultsWrapper,
+    time_delta: TimeDelta,
+    min_timepoint: dt.datetime,
+    max_timepoint: dt.datetime,
+    max_age: int = MAX_AGE
+) -> DataFrameGroupBy:
+    """Generate the risk factor data for every timepoint, sex, and age.
+
+    Args:
+        model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
+        time_delta: The duration of time between data points.
+        min_timepoint: The first timepoint.
+        max_timepoint: The last timepoint.
+        max_age: The maximum age.
+
+    Returns:
+        The dataframes from :func:`risk_factor_generator`, grouped by ``timepoint``, ``sex``,
+        and ``age``.
+    """
+    df = pd.concat([
+        risk_factor_generator(timepoint, age, sex, model_abx, time_delta)
+        for timepoint, sex, age in itertools.product(
+            date_range(min_timepoint, max_timepoint + time_delta, time_delta),
+            ["F", "M"],
+            range(MIN_ASTHMA_AGE, max_age + 1)
+        )
+    ])
+    return df.groupby(["timepoint", "sex", "age"])
+
+
 ResultsPrevalence = TypedDict(
     "ResultsPrevalence", 
     {
