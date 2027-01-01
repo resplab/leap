@@ -978,7 +978,12 @@ def compute_mean_diff_log_OR(
         axis=1
     )
 
-    return df["mean_log_diff_OR"].mean()
+    mean_diff_log_OR = df["mean_log_diff_OR"].mean()
+    logger.info(
+        f"Tried β_fhx_age = {β_risk_factors_age[0]:.7f}, β_abx_age = {β_risk_factors_age[1]:.7f}: "
+        f"mean difference in log odds ratio = {mean_diff_log_OR:.7f}"
+    )
+    return mean_diff_log_OR
 
 
 def beta_params_age_optimizer(
@@ -1045,6 +1050,13 @@ def beta_params_age_optimizer(
         columns=["timepoint", "sex", "age"]
     )
 
+    logger.info(
+        f"Fitting β_fhx_age and β_abx_age using {df.shape[0]} combinations of timepoint, sex, and "
+        f"age ({df['timepoint'].min():%Y-%m-%d} to {df['timepoint'].max():%Y-%m-%d}, "
+        f"ages 4 to {max_age}). "
+        "This is slow: each pair of values tried is printed below."
+    )
+
     res = optimize.minimize(
         fun=compute_mean_diff_log_OR,
         x0=β_risk_factors_age,
@@ -1052,7 +1064,14 @@ def beta_params_age_optimizer(
             df, model_abx, df_incidence, df_prevalence, df_reassessment, min_timepoint
         ),
         method="BFGS",
-        options={"maxiter": 1, "disp": True, "gtol": 1e-2}
+        options={"maxiter": 1, "disp": False, "gtol": 1e-2}
+    )
+
+    logger.info(
+        f"Finished after {res.nfev} tries: {res.message}\n"
+        f"    β_fhx_age: {β_risk_factors_age[0]:.7f} -> {res.x[0]:.7f}\n"
+        f"    β_abx_age: {β_risk_factors_age[1]:.7f} -> {res.x[1]:.7f}\n"
+        f"    mean difference in log odds ratio: {res.fun:.7f}"
     )
 
     config_path = get_data_path(f"processed_data/{get_time_delta_tag(time_delta)}/config.json")
