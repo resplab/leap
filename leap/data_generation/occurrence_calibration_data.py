@@ -3,9 +3,11 @@ import datetime as dt
 import json
 import numpy as np
 from pandas.core.groupby.generic import DataFrameGroupBy
+from tqdm import tqdm  # type: ignore
 from statsmodels.genmod.generalized_linear_model import GLMResultsWrapper
 from scipy import optimize
 import itertools
+import sys
 from leap.utils import get_data_path, get_time_delta_tag, date_range, TimeDelta, Age
 from leap.data_generation.prevalence_calibration import optimize_prevalence_β_parameters, \
     compute_asthma_prevalence_λ, get_asthma_prevalence_correction
@@ -1260,7 +1262,8 @@ def generate_occurrence_calibration_data(
     max_calibrated_timepoint = stabilization_timepoint + time_delta
     mask = df["timepoint"].between(baseline_timepoint - time_delta, max_calibrated_timepoint) & (df["age"] <= max_age)
 
-    df.loc[mask, "alpha_prevalence"] = df.loc[mask].apply(
+    tqdm.pandas(file=sys.stdout)
+    df.loc[mask, "alpha_prevalence"] = df.loc[mask].progress_apply(  # type: ignore
         lambda x: calibrate_asthma_prevalence(
             timepoint=x["timepoint"],
             sex=x["sex"],
@@ -1276,7 +1279,7 @@ def generate_occurrence_calibration_data(
     )
 
     mask = df["timepoint"].between(baseline_timepoint, max_calibrated_timepoint) & (df["age"] < max_age + 1)
-    df.loc[mask, "alpha_incidence"] = df.loc[mask].apply(
+    df.loc[mask, "alpha_incidence"] = df.loc[mask].progress_apply(  # type: ignore
         lambda x: calibrate_asthma_incidence(
             timepoint=x["timepoint"],
             sex=x["sex"],
