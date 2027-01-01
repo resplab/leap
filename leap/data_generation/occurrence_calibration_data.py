@@ -2,7 +2,7 @@ import pandas as pd
 import datetime as dt
 import json
 import numpy as np
-from pandas.api.typing import DataFrameGroupBy
+from pandas.core.groupby.generic import DataFrameGroupBy
 from statsmodels.genmod.generalized_linear_model import GLMResultsWrapper
 from scipy import optimize
 import itertools
