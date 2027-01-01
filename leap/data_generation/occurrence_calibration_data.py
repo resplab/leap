@@ -911,7 +911,6 @@ def compute_mean_diff_log_OR(
             * ``year (int)``: the year
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``index (int)``: the index of the row in the dataframe
 
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
@@ -963,11 +962,11 @@ def compute_mean_diff_log_OR(
 
     df["mean_log_diff_OR"] = df.apply(
         lambda x: compute_odds_ratio_difference(
-            risk_factor_prob_past=inc_calibration_results[x["index"]]["risk_sets"]["past_prev"]["prob"].to_numpy(),
-            odds_ratio_target_past=inc_calibration_results[x["index"]]["risk_sets"]["past_prev"]["odds_ratio"].to_numpy(),
-            asthma_prev_calibrated_past=inc_calibration_results[x["index"]]["ζ_prev_λ"],
-            asthma_inc_calibrated=inc_calibration_results[x["index"]]["ζ_λ"],
-            odds_ratio_target=inc_calibration_results[x["index"]]["risk_sets"]["inc"]["odds_ratio"].to_numpy(),
+            risk_factor_prob_past=inc_calibration_results[x.name]["risk_sets"]["past_prev"]["prob"].to_numpy(),
+            odds_ratio_target_past=inc_calibration_results[x.name]["risk_sets"]["past_prev"]["odds_ratio"].to_numpy(),
+            asthma_prev_calibrated_past=inc_calibration_results[x.name]["ζ_prev_λ"],
+            asthma_inc_calibrated=inc_calibration_results[x.name]["ζ_λ"],
+            odds_ratio_target=inc_calibration_results[x.name]["risk_sets"]["inc"]["odds_ratio"].to_numpy(),
             ra_target=df_reassessment.loc[
                 (df_reassessment["age"] == x["age"]) &
                 (df_reassessment["year"] == x["year"]) &
