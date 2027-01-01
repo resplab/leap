@@ -861,23 +861,11 @@ def calibrate_asthma_incidence(
             }
         }
 
-    risk_set = df_risk_factors.get_group((timepoint, sex, age.years))
-
-    if age > MAX_ABX_AGE:
-        # group the all the antibiotic levels into one
-        # only two risk levels: family history = {0, 1}
-        risk_set = risk_set.groupby(["fam_history", "timepoint", "sex", "age"]).agg(
-            prob=("prob", "sum"),
-            odds_ratio=("odds_ratio", "mean")
-        ).reset_index()
-
     # Previous age, one time step prior
     age_prev = age - time_delta.total_years()
 
     # target asthma incidence for current timepoint and age from BC Ministry of Health data
-    risk_set["inc"] = [
-        df_incidence.at[(timepoint, sex, age.years), "incidence"]
-    ] * risk_set.shape[0]
+    asthma_inc_target = df_incidence.at[(timepoint, sex, age.years), "incidence"]
 
     # target asthma prevalence for the previous timepoint and age from BC Ministry of Health data
     past_asthma_prev_target = df_prevalence.at[
@@ -945,7 +933,7 @@ def calibrate_asthma_incidence(
 
     asthma_inc_correction, asthma_inc_calibrated, asthma_prev_calibrated_past = \
         inc_correction_calculator(
-        asthma_inc_target=risk_set["inc"].iloc[0],
+        asthma_inc_target=asthma_inc_target,
         asthma_prev_target_past=past_asthma_prev_target,
         odds_ratio_target_past=past_risk_set["odds_ratio"],
         risk_factor_prob_past=past_risk_set["prob"],
