@@ -982,6 +982,7 @@ def compute_mean_diff_log_OR(
 
 
 def beta_params_age_optimizer(
+    time_delta: TimeDelta,
     model_abx: GLMResultsWrapper,
     df_incidence: pd.DataFrame,
     df_prevalence: pd.DataFrame,
@@ -997,6 +998,7 @@ def beta_params_age_optimizer(
     """Optimize the risk factor beta parameters for the age terms.
 
     Args:
+        time_delta: The duration of time between data points.
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
 
@@ -1104,6 +1106,7 @@ def generate_occurrence_calibration_data(
 
     if retrain_beta:
         beta_params_age_optimizer(
+            time_delta=time_delta,
             model_abx=model_abx,
             df_incidence=df_incidence,
             df_prevalence=df_prevalence,
