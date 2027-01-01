@@ -134,8 +134,12 @@ def load_occurrence_data(
     df_asthma["incidence"] = df_asthma["prevalence"].where(df_asthma["age"] == 3, df_asthma["incidence"])
     df_asthma["province"] = province
 
-    df_incidence = df_asthma[["timepoint", "age", "sex", "incidence"]].copy()
-    df_prevalence = df_asthma[["timepoint", "age", "sex", "prevalence"]].copy()
+    df_incidence = df_asthma[["timepoint", "age", "sex", "incidence"]].copy().set_index(
+        ["timepoint", "sex", "age"]
+    )
+    df_prevalence = df_asthma[["timepoint", "age", "sex", "prevalence"]].copy().set_index(
+        ["timepoint", "sex", "age"]
+    )
 
     return df_incidence, df_prevalence
 
@@ -729,11 +733,7 @@ def calibrate_asthma_prevalence(
         ).reset_index()
 
     # target asthma prevalence from Model 1: BC Ministry of Health
-    asthma_prev_target = df_prevalence.loc[
-        (df_prevalence["age"] == age) &
-        (df_prevalence["timepoint"] == timepoint) &
-        (df_prevalence["sex"] == sex)
-    ]["prevalence"].iloc[0]
+    asthma_prev_target = df_prevalence.at[(timepoint, sex, age), "prevalence"]
 
     # add target asthma prevalence to the risk set dataframe
     risk_set["prev"] = [asthma_prev_target] * risk_set.shape[0]
@@ -875,18 +875,14 @@ def calibrate_asthma_incidence(
     age_prev = age - time_delta.total_years()
 
     # target asthma incidence for current timepoint and age from BC Ministry of Health data
-    risk_set["inc"] = [df_incidence.loc[
-        (df_incidence["age"] == age.years) &
-        (df_incidence["timepoint"] == timepoint) &
-        (df_incidence["sex"] == sex)
-    ]["incidence"].iloc[0]] * risk_set.shape[0]
+    risk_set["inc"] = [
+        df_incidence.at[(timepoint, sex, age.years), "incidence"]
+    ] * risk_set.shape[0]
 
     # target asthma prevalence for the previous timepoint and age from BC Ministry of Health data
-    past_asthma_prev_target = df_prevalence.loc[
-        (df_prevalence["age"] == age_prev.years) &
-        (df_prevalence["timepoint"] == max(min_timepoint, timepoint - time_delta)) &
-        (df_prevalence["sex"] == sex) 
-    ]["prevalence"].iloc[0]
+    past_asthma_prev_target = df_prevalence.at[
+        (max(min_timepoint, timepoint - time_delta), sex, age_prev.years), "prevalence"
+    ]
 
     past_risk_set = df_risk_factors.get_group(
         (max(min_timepoint, timepoint - time_delta), sex, age_prev.years)
