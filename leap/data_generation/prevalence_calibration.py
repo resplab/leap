@@ -264,7 +264,6 @@ def optimize_prevalence_β_parameters(
         args=(odds_ratio_target, risk_factor_prob, β_phi, asthma_prev_target),
         method="BFGS",
         tol=1e-15,
-        hess=True,
         options={"maxiter": 10000, "disp": verbose}
     )
 
