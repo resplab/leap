@@ -997,6 +997,9 @@ def beta_params_age_optimizer(
 ) -> None:
     """Optimize the risk factor beta parameters for the age terms.
 
+    Saves ``β_fhx_age`` and ``β_abx_age`` to the ``incidence`` parameters in
+    ``processed_data/{time_delta_tag}/config.json``.
+
     Args:
         time_delta: The duration of time between data points.
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
@@ -1052,14 +1055,15 @@ def beta_params_age_optimizer(
         options={"maxiter": 1, "disp": True, "gtol": 1e-2}
     )
 
-    with open(get_data_path("processed_data/occurrence_calibration_parameters.json"), "w") as f:
-        json.dump(
-            {
-                "β_fhx_age": res.x[0],
-                "β_abx_age": res.x[1],
-            },
-            f, indent=4
-        )
+    config_path = get_data_path(f"processed_data/{get_time_delta_tag(time_delta)}/config.json")
+    with open(config_path, "r", encoding="utf-8") as f:
+        config = json.load(f)
+
+    config["incidence"]["parameters"]["β_fam_hist"]["β_fhx_age"] = res.x[0]
+    config["incidence"]["parameters"]["β_abx"]["β_abx_age"] = res.x[1]
+
+    with open(config_path, "w", encoding="utf-8") as f:
+        json.dump(config, f, indent=4, ensure_ascii=False)
 
 
 def generate_occurrence_calibration_data(
@@ -1086,7 +1090,7 @@ def generate_occurrence_calibration_data(
         stabilization_timepoint: The stabilization timepoint for the calibration.
         max_age: The maximum age to consider for the calibration.
         retrain_beta: If ``True``, re-run the fit for the ``β_risk_factors``. Otherwise, load
-            the saved parameters from a ``json`` file.
+            the saved parameters from ``config.json``.
     """
 
     max_timepoint = get_max_timepoint(min_timepoint, max_timepoint, time_delta)
@@ -1116,23 +1120,25 @@ def generate_occurrence_calibration_data(
             max_age=max_age
         )
     
-    with open(get_data_path("processed_data/occurrence_calibration_parameters.json"), "r") as f:
-        params = json.load(f)
+    time_delta_tag = get_time_delta_tag(time_delta)
+    with open(
+        get_data_path(f"processed_data/{time_delta_tag}/config.json"), "r", encoding="utf-8"
+    ) as f:
+        params = json.load(f)["incidence"]["parameters"]
 
     β_risk_factors = {
         "fam_history": {
             "β_fhx_0": BETA_FHX_0,
-            "β_fhx_age": params["β_fhx_age"]
+            "β_fhx_age": params["β_fam_hist"]["β_fhx_age"]
         },
         "abx": {
             "β_abx_0": BETA_ABX_0,
-            "β_abx_age": params["β_abx_age"],
+            "β_abx_age": params["β_abx"]["β_abx_age"],
             "β_abx_dose": BETA_ABX_DOSE
         }
     }
 
     # Fill in the corrections in the predictions dataframe
-    time_delta_tag = get_time_delta_tag(time_delta)
     df_occ_pred = pd.read_csv(
         get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv"),
         parse_dates=["timepoint"]

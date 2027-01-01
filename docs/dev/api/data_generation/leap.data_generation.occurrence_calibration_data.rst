@@ -108,14 +108,23 @@ If you want to rerun the optimization for the :math:`\beta` parameters, add the 
 
 This will update the file `leap/processed_data/time_delta_365/asthma_occurrence_predictions.csv
 <https://github.com/resplab/leap/blob/main/leap/processed_data/time_delta_365/asthma_occurrence_predictions.csv>`_
-as described above, and will also update `leap/processed_data/occurrence_calibration_parameters.json
-<https://github.com/resplab/leap/blob/main/leap/processed_data/occurrence_calibration_parameters.json>`_:
+as described above, and will also update ``β_fhx_age`` and ``β_abx_age`` in the ``incidence``
+parameters in `leap/processed_data/time_delta_365/config.json
+<https://github.com/resplab/leap/blob/main/leap/processed_data/time_delta_365/config.json>`_:
 
 .. code-block:: json
 
    {
-      "β_fhx_age": 0.6445257,
-      "β_abx_age": -0.2968535
+      "incidence": {
+         "parameters": {
+            "β_fam_hist": {
+               "β_fhx_age": 0.5
+            },
+            "β_abx": {
+               "β_abx_age": -0.1
+            }
+         }
+      }
    }
 
 .. warning::

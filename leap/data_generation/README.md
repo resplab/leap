@@ -585,13 +585,22 @@ python3 leap/data_generation/occurrence_calibration_data.py --retrain-beta
 ```
 
 This will update the file `leap/processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv` as described
-above, and will also update `leap/processed_data/{time_delta_tag}/occurrence_calibration_parameters.json`:
+above, and will also update `β_fhx_age` and `β_abx_age` in the `incidence` parameters in
+`leap/processed_data/{time_delta_tag}/config.json`:
 
 ```json
 
 {
-    "β_fhx_age": 0.6445257,
-    "β_abx_age": -0.2968535
+    "incidence": {
+        "parameters": {
+            "β_fam_hist": {
+                "β_fhx_age": 0.5
+            },
+            "β_abx": {
+                "β_abx_age": -0.1
+            }
+        }
+    }
 }
 ```
 
