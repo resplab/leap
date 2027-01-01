@@ -164,13 +164,13 @@ def compute_asthma_prevalence_difference(
     β_phi: float,
     asthma_prev_target: float
 ) -> float:
-    r"""Compute the absolute difference between the calibrated and target asthma prevalence.
+    r"""Compute the squared difference between the calibrated and target asthma prevalence.
 
     We want to find:
 
     .. math::
 
-        |\varphi - \phi|
+        (\varphi - \phi)^2
 
     where:
 
@@ -190,13 +190,13 @@ def compute_asthma_prevalence_difference(
         asthma_prev_target: The target prevalence of asthma.
 
     Returns:
-        The absolute difference between the calibrated and target asthma prevalence.
+        The squared difference between the calibrated and target asthma prevalence.
     """
 
     asthma_prev_calibrated = compute_asthma_prevalence(
         asthma_prev_risk_factor_params, odds_ratio_target, risk_factor_prob, β_phi
     )
-    return np.abs(asthma_prev_calibrated - asthma_prev_target)
+    return (asthma_prev_calibrated - asthma_prev_target) ** 2
 
 
 
@@ -235,7 +235,7 @@ def optimize_prevalence_β_parameters(
       :math:`\lambda`
     * :math:`\varphi` is the predicted / calibrated asthma prevalence
 
-    The function uses the ``BFGS`` optimization algorithm to minimize the absolute difference
+    The function uses the ``BFGS`` optimization algorithm to minimize the squared difference
     between the calibrated asthma prevalence and the target asthma prevalence.
 
     Args:
