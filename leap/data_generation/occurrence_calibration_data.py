@@ -1033,7 +1033,7 @@ def compute_mean_diff_log_OR(
 
 def beta_params_age_optimizer(
     time_delta: TimeDelta,
-    model_abx: GLMResultsWrapper,
+    risk_factors: DataFrameGroupBy,
     df_incidence: pd.DataFrame,
     df_prevalence: pd.DataFrame,
     df_reassessment: pd.DataFrame,
@@ -1052,7 +1052,8 @@ def beta_params_age_optimizer(
 
     Args:
         time_delta: The duration of time between data points.
-        model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
+        risk_factors: The risk factor data, grouped by ``timepoint``, ``sex``, and ``age``.
+            See :func:`generate_risk_factor_data`.
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
 
             * ``timepoint (dt.datetime)``: the timepoint
@@ -1106,7 +1107,7 @@ def beta_params_age_optimizer(
         fun=compute_mean_diff_log_OR,
         x0=β_risk_factors_age,
         args=(
-            df, model_abx, df_incidence, df_prevalence, df_reassessment, time_delta,
+            df, risk_factors, df_incidence, df_prevalence, df_reassessment, time_delta,
             min_timepoint
         ),
         method="BFGS",
@@ -1172,11 +1173,18 @@ def generate_occurrence_calibration_data(
     model_abx: GLMResultsWrapper = generate_antibiotic_data(
         time_delta=time_delta, return_type="model"
     ) # type: ignore
+    risk_factors = generate_risk_factor_data(
+        model_abx=model_abx,
+        time_delta=time_delta,
+        min_timepoint=min_timepoint,
+        max_timepoint=stabilization_timepoint + time_delta,
+        max_age=max_age
+    )
 
     if retrain_beta:
         beta_params_age_optimizer(
             time_delta=time_delta,
-            model_abx=model_abx,
+            risk_factors=risk_factors,
             df_incidence=df_incidence,
             df_prevalence=df_prevalence,
             df_reassessment=df_reassessment,
