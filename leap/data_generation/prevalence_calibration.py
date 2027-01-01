@@ -255,6 +255,9 @@ def optimize_prevalence_β_parameters(
     if β_phi is None:
         β_phi = logit(asthma_prev_target)
 
+    odds_ratio_target = np.asarray(odds_ratio_target)
+    risk_factor_prob = np.asarray(risk_factor_prob)
+
     # set initial beta parameters to 0
     asthma_prev_risk_factor_params = np.zeros(len(odds_ratio_target) - 1)
 
