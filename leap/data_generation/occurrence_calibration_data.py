@@ -1,16 +1,21 @@
 import pandas as pd
+import datetime as dt
 import json
+import pathlib
 import numpy as np
-import argparse
+import plotly.express as px
 from statsmodels.genmod.generalized_linear_model import GLMResultsWrapper
 from scipy import optimize
 import itertools
-from leap.utils import get_data_path
+from leap.utils import get_data_path, get_time_delta_tag, date_range, TimeDelta, Age
+from leap.occurrence import Incidence, Prevalence
 from leap.data_generation.prevalence_calibration import optimize_prevalence_β_parameters, \
     compute_asthma_prevalence_λ, get_asthma_prevalence_correction
 from leap.data_generation.incidence_calibration import inc_correction_calculator, \
     compute_odds_ratio_difference
 from leap.data_generation.antibiotic_data import get_predicted_abx_data, generate_antibiotic_data
+from leap.data_generation.utils import get_parser, get_max_timepoint, \
+    split_ages, convert_age_to_int
 from leap.logger import get_logger
 from typing import Tuple, Dict, TypedDict, Literal
 from scipy.stats import nbinom
@@ -21,15 +26,15 @@ pd.options.mode.copy_on_write = True
 logger = get_logger(__name__, 20)
 
 PROVINCE = "CA"
-MAX_YEAR = 2065 # 2065 for CA; 2043 for BC
-MIN_YEAR = 2000
-STABILIZATION_YEAR = 2025
-BASELINE_YEAR = 2001
+MAX_TIMEPOINT = dt.datetime(2065, 12, 31) # 2065 for CA; 2043 for BC
+MIN_TIMEPOINT = dt.datetime(1999, 1, 1)
+STABILIZATION_TIMEPOINT = dt.datetime(2025, 1, 1)
+BASELINE_TIMEPOINT = dt.datetime(2000, 1, 1)
 MAX_AGE = 63
-MAX_AGE = 9
 MAX_ASTHMA_AGE = 62
 MIN_ASTHMA_AGE = 3
 MAX_ABX_AGE = 7
+TIME_DELTA_OD = TimeDelta(years=1)
 # odds ratio between asthma prevalence at age 3 and family history (CHILD Study)
 OR_ASTHMA_AGE_3 = 1.13
 # odds ratio between asthma prevalence at age 5 and family history (CHILD Study)
@@ -59,52 +64,24 @@ BETA_ABX_0 = 1.82581
 # the probability that one or more parents have asthma (CHILD Study)
 PROB_FAM_HIST = 0.2927242
 
-DF_OCC_PRED = pd.read_csv(get_data_path("processed_data/asthma_occurrence_predictions.csv"))
-
-
-def get_asthma_occurrence_prediction(
-    age: int,
-    sex: str,
-    year: int,
-    occurrence_type: str,
-    max_asthma_age: int = MAX_ASTHMA_AGE,
-    stabilization_year: int = STABILIZATION_YEAR
-) -> float:
-    """Predicts the asthma prevalence or incidence based on the given parameters.
-
-    Args:
-        age: Age of the individual in years.
-        sex: One of ``"M"`` or ``"F"``.
-        year: Year of the prediction.
-        occurrence_type: One of ``"prevalence"`` or ``"incidence"``.
-        max_asthma_age: The maximum age for asthma prediction (default is ``62``).
-        stabilization_year: The year when asthma stabilization occurs (default is ``2025``).
-
-    Returns:
-        A float representing the predicted asthma prevalence or incidence.
-    """
-
-    age = min(age, max_asthma_age)
-    year = min(year, stabilization_year)
-
-    return DF_OCC_PRED.loc[
-        (DF_OCC_PRED["age"] == age) &
-        (DF_OCC_PRED["year"] == year) &
-        (DF_OCC_PRED["sex"] == sex)
-    ][occurrence_type].values[0]
-
 
 def load_occurrence_data(
+    time_delta: TimeDelta,
     province: str = PROVINCE,
-    min_year: int = MIN_YEAR,
-    max_year: int = MAX_YEAR
+    min_timepoint: dt.datetime = MIN_TIMEPOINT,
+    max_timepoint: dt.datetime = MAX_TIMEPOINT,
+    max_asthma_age: int = MAX_ASTHMA_AGE,
+    stabilization_timepoint: dt.datetime = STABILIZATION_TIMEPOINT
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """Load the asthma incidence and prevalence data for the given province and year range.
+    """Load the asthma incidence and prevalence data for the given province and timepoint range.
 
     Args:
+        time_delta: The duration of time between data points.
         province: The province to load data for.
-        min_year: The minimum year to load data for.
-        max_year: The maximum year to load data for.
+        min_timepoint: The minimum timepoint to load data for.
+        max_timepoint: The maximum timepoint to load data for.
+        max_asthma_age: The maximum age for asthma prediction (default is ``62``).
+        stabilization_timepoint: The timepoint when asthma stabilization occurs (default is ``2025``).
 
     Returns:
         A tuple of two DataFrames.
@@ -112,46 +89,61 @@ def load_occurrence_data(
 
         1. Incidence dataframe with columns:
 
-           * ``year (int)``: The year of the prediction.
+           * ``timepoint (dt.datetime)``: The date / time of the prediction.
            * ``age (int)``: The age of the individual in years, ranging from 3 to 110.
            * ``sex (str)``: One of ``"M"`` or ``"F"``.
-           * ``incidence (float)``: The predicted asthma incidence for the given year, age,
+           * ``incidence (float)``: The predicted asthma incidence for the given timepoint, age,
              and sex.
         2. Prevalence dataframe with columns:
 
-           * ``year (int)``: The year of the prediction.
+           * ``timepoint (dt.datetime)``: The date / time of the prediction.
            * ``age (int)``: The age of the individual in years, ranging from 3 to 110.
            * ``sex (str)``: One of ``"M"`` or ``"F"``.
-           * ``prevalence (float)``: The predicted asthma prevalence for the given year, age,
+           * ``prevalence (float)``: The predicted asthma prevalence for the given timepoint, age,
              and sex.
     """
 
     df_asthma = pd.DataFrame(
-        list(itertools.product(range(3, 111), ["F", "M"], range(min_year, max_year + 1))),
-        columns=["age", "sex", "year"]
+        list(itertools.product(
+            range(3, 111),
+            ["F", "M"],
+            list(date_range(min_timepoint, max_timepoint + time_delta, time_delta))
+        )),
+        columns=["age", "sex", "timepoint"]
     )
 
-    df_asthma["incidence"] = df_asthma.apply(
-        lambda x: get_asthma_occurrence_prediction(x["age"], x["sex"], x["year"], "incidence"),
-        axis=1
+    time_delta_tag = get_time_delta_tag(time_delta)
+    df_pred = pd.read_csv(
+        get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv"),
+        parse_dates=["timepoint"]
     )
-    df_asthma["prevalence"] = df_asthma.apply(
-        lambda x: get_asthma_occurrence_prediction(x["age"], x["sex"], x["year"], "prevalence"),
-        axis=1
-    )
-    df_asthma["incidence"] = df_asthma.apply(
-        lambda x: x["prevalence"] if x["age"] == 3 else x["incidence"],
-        axis=1
-    )
-    df_asthma["province"] = [province] * df_asthma.shape[0]
 
-    df_incidence = df_asthma[["year", "age", "sex", "incidence"]].copy()
-    df_prevalence = df_asthma[["year", "age", "sex", "prevalence"]].copy()
+    # Clip to the same bounds get_asthma_occurrence_prediction used to apply per-row
+    df_asthma["age_capped"] = df_asthma["age"].clip(upper=max_asthma_age)
+    df_asthma["timepoint_capped"] = df_asthma["timepoint"].clip(upper=stabilization_timepoint)
+
+    df_pred.rename(
+        columns={"age": "age_capped", "timepoint": "timepoint_capped"},
+        inplace=True
+    )
+
+    df_asthma = pd.merge(
+        df_asthma, df_pred, how="left", on=["age_capped", "sex", "timepoint_capped"]
+    )
+    df_asthma.drop(columns=["age_capped", "timepoint_capped"], inplace=True)
+
+    # At age 3, incidence == prevalence (no prior population to have "become incident" from)
+    df_asthma["incidence"] = df_asthma["prevalence"].where(df_asthma["age"] == 3, df_asthma["incidence"])
+    df_asthma["province"] = province
+
+    df_incidence = df_asthma[["timepoint", "age", "sex", "incidence"]].copy()
+    df_prevalence = df_asthma[["timepoint", "age", "sex", "prevalence"]].copy()
 
     return df_incidence, df_prevalence
 
 
 def load_reassessment_data(
+    time_delta: TimeDelta,
     province: str = PROVINCE
 ) -> pd.DataFrame:
     """Load the asthma reassessment data for the given province.
@@ -163,15 +155,19 @@ def load_reassessment_data(
         A DataFrame containing the reassessment data.
         Columns:
 
-        * ``year (int)``: The year of the reassessment.
+        * ``timepoint (dt.datetime)``: The date / time of the reassessment.
         * ``age (int)``: The age of the individual in years, a value in ``[4, 110]``.
         * ``sex (str)``: One of ``"M"`` or ``"F"``.
         * ``province (str)``: The two-letter code for the province, e.g. ``"CA"``.
         * ``prob (float)``: The probability that someone diagnosed with asthma previously
-          will maintain their asthma diagnosis in the given year; a value in ``[0, 1]``.
+          will maintain their asthma diagnosis in the given time interval, i.e. between
+          ``[timepoint, timepoint + time_delta]``; a value in ``[0, 1]``.
     """
-
-    df_reassessment = pd.read_csv(get_data_path("processed_data/asthma_reassessment.csv"))
+    time_delta_tag = get_time_delta_tag(time_delta)
+    df_reassessment = pd.read_csv(
+        get_data_path(f"processed_data/{time_delta_tag}/asthma_reassessment.csv"),
+        parse_dates=["timepoint"]
+    )
     df_reassessment = df_reassessment.loc[df_reassessment["province"] == province]
 
     df_reassessment = df_reassessment.drop(columns=["province"])
@@ -251,18 +247,20 @@ def load_abx_exposure_data(β_abx: Dict[str, float] | None = None) -> pd.DataFra
 
 
 def compute_antibiotic_dose_prob(
-    year: int,
+    birth_year: int,
     sex: str,
-    model_abx: GLMResultsWrapper
+    model_abx: GLMResultsWrapper,
+    time_delta: TimeDelta
 ) -> pd.DataFrame:
     """Compute the probability of number of courses of antibiotics during infancy.
 
     Args:
-        year: The birth year of the person.
+        birth_year: The birth year of the person.
         sex: The sex of the infant, one of ``"M"`` or ``"F"``.
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
             This model was fitted using BC Ministry of Health data on antibiotic prescriptions.
-    
+        time_delta: The duration of time between data points.
+
     Returns:
         A dataframe with the probability of the number of courses of antibiotics,
         ranging from ``0 - 5+``.
@@ -275,17 +273,18 @@ def compute_antibiotic_dose_prob(
     """
 
     if sex == "M":
-        year = min(2028 - 1, year)
+        birth_year = min(2028 - 1, birth_year)
     else:
-        year = min(2025 - 1, year)
+        birth_year = min(2025 - 1, birth_year)
 
     df = pd.DataFrame({
-        "year": [year], "sex": [sex], "n_abx": [1]
+        "timepoint": [dt.datetime(birth_year, 1, 1)], "sex": [sex], "n_abx": [1]
     })
 
     # Get the predicted average number of courses of antibiotics
     df = get_predicted_abx_data(
         model=model_abx,
+        time_delta=time_delta,
         df=df
     )
 
@@ -351,7 +350,7 @@ def calculate_odds_ratio_abx(
     if β_abx is None:
         β_abx = β_RISK_FACTORS["abx"]
 
-    if dose == 0:
+    if dose == 0 or age > MAX_ABX_AGE:
         return 1.0
     else:
         return np.exp(
@@ -438,17 +437,18 @@ def calculate_odds_ratio_risk_factors(
     
 
 def risk_factor_generator(
-    year: int,
+    timepoint: dt.datetime,
     age: int,
     sex: str,
     model_abx: GLMResultsWrapper,
+    time_delta: TimeDelta,
     β_fam_history: Dict[str, float] | None = None,
     β_abx: Dict[str, float] | None = None
 ) -> pd.DataFrame:
     """Compute the combined antibiotic exposure and family history odds ratio.
 
     Args:
-        year: The current year.
+        timepoint: The current timepoint.
         age: The age of the person in years.
         sex: One of ``"M"`` or ``"F"``.
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
@@ -463,6 +463,7 @@ def risk_factor_generator(
             * ``β_abx_0``: The beta parameter for the constant term in the equation.
             * ``β_abx_age``: The beta parameter for the age term in the equation.
             * ``β_abx_dose``: The beta parameter for the antibiotic dose term in the equation.
+        time_delta: The duration of time between data points.
 
     Returns:
         A dataframe with the combined probabilities and odds ratios for the antibiotic exposure
@@ -475,7 +476,7 @@ def risk_factor_generator(
           - ``1``: one or more parents has asthma
         * ``abx_exposure (int)``: The number of antibiotic courses taken in the first year of
           life; an integer in ``[0, 5]``, where 5 indicates 5 or more courses.
-        * ``year (int)``: The given year.
+        * ``timepoint (dt.datetime)``: The given timepoint.
         * ``sex (str)``: One of ``M`` or ``F``.
         * ``age (int)``: The age of the person in years.
         * ``prob (float)``: The probability of antibiotic exposure * probability of one or
@@ -488,8 +489,8 @@ def risk_factor_generator(
     """
 
 
-    birth_year = year - age
-    df_abx_prob = compute_antibiotic_dose_prob(max(birth_year, 2000), sex, model_abx)
+    birth_year = timepoint.year - age
+    df_abx_prob = compute_antibiotic_dose_prob(max(birth_year, 2000), sex, model_abx, time_delta)
 
     # combine n_abx = 3, 4, 5+ into 3+
     df_abx_prob.loc[df_abx_prob["n_abx"] == 3, "prob"] = df_abx_prob.loc[
@@ -522,7 +523,7 @@ def risk_factor_generator(
         list(itertools.product([0, 1], range(0, 4))),
         columns=["fam_history", "n_abx"]
     )
-    df_risk_factors["year"] = [year] * df_risk_factors.shape[0]
+    df_risk_factors["timepoint"] = [timepoint] * df_risk_factors.shape[0]
     df_risk_factors["sex"] = [sex] * df_risk_factors.shape[0]
     df_risk_factors["age"] = [age] * df_risk_factors.shape[0]
 
@@ -559,7 +560,7 @@ def risk_factor_generator(
         axis=1
     )
     df_risk_factors = df_risk_factors[
-        ["fam_history", "n_abx", "year", "sex", "age", "prob", "odds_ratio"]
+        ["fam_history", "n_abx", "timepoint", "sex", "age", "prob", "odds_ratio"]
     ]
     return df_risk_factors
 
@@ -575,13 +576,14 @@ ResultsPrevalence = TypedDict(
 )
 
 def calibrate_asthma_prevalence(
-    year: int,
+    timepoint: dt.datetime,
     sex: str,
     age: int,
     model_abx: GLMResultsWrapper,
-    df_prevalence: pd.DataFrame
+    df_prevalence: pd.DataFrame,
+    time_delta: TimeDelta
 ) -> ResultsPrevalence:
-    r"""Calibrate the asthma prevalence for the given year, age, and sex.
+    r"""Calibrate the asthma prevalence for the given timepoint, age, and sex.
 
     Our goal is to find the correction term for the asthma prevalence, :math:`\alpha`, which is
     given by:
@@ -641,42 +643,44 @@ def calibrate_asthma_prevalence(
 
     
     Args:
-        year: The integer year.
+        timepoint: The timepoint for the calibration.
         sex: One of ``M`` = male, ``F`` = female.
         age: The age in years.
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
         df_prevalence: A dataframe with the prevalence of asthma, with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``prevalence (float)``: the prevalence of asthma for the given year, age, and sex
+            * ``prevalence (float)``: the prevalence of asthma for the given timepoint, age, and sex
+        time_delta: The duration of time between data points.
 
     Returns:
-        A dictionary containing the calibrated asthma prevalence for the given year, age, and sex.
+        A dictionary containing the calibrated asthma prevalence for the given timepoint, age,
+        and sex.
         The dictionary has the following keys:
 
         * ``α (float)``: The prevalence correction factor.
         * ``β (list[float])``: A vector of the beta parameters for the risk factors.
         * ``φ_λ (list[float])``: A vector of the calibrated asthma prevalence for each risk
-          factor combination ``λ`` for the current year.
-        * ``φ (float)``: The calibrated asthma prevalence for the current year.
+          factor combination ``λ`` for the current timepoint.
+        * ``φ (float)``: The calibrated asthma prevalence for the current timepoint.
     """
 
-    risk_set = risk_factor_generator(year, age, sex, model_abx)
+    risk_set = risk_factor_generator(timepoint, age, sex, model_abx, time_delta)
 
     if age > MAX_ABX_AGE:
         # group the all the antibiotic levels into one
         # only two risk levels: family history = {0, 1}
-        risk_set = risk_set.groupby(["fam_history", "year", "sex", "age"]).agg(
+        risk_set = risk_set.groupby(["fam_history", "timepoint", "sex", "age"]).agg(
             prob=("prob", "sum"),
             odds_ratio=("odds_ratio", "mean")
         ).reset_index()
 
-    # target asthma prevalence from BC Ministry of Health
+    # target asthma prevalence from Model 1: BC Ministry of Health
     asthma_prev_target = df_prevalence.loc[
         (df_prevalence["age"] == age) &
-        (df_prevalence["year"] == year) &
+        (df_prevalence["timepoint"] == timepoint) &
         (df_prevalence["sex"] == sex)
     ]["prevalence"].iloc[0]
 
@@ -722,35 +726,37 @@ ResultsIncidence = TypedDict(
 
 
 def calibrate_asthma_incidence(
-    year: int,
+    timepoint: dt.datetime,
     sex: str,
-    age: int,
+    age: Age,
     model_abx: GLMResultsWrapper,
     df_incidence: pd.DataFrame,
     df_prevalence: pd.DataFrame,
+    time_delta: TimeDelta,
     β_risk_factors: Dict[str, Dict[str, float]] = β_RISK_FACTORS,
-    min_year: int = MIN_YEAR
+    min_timepoint: dt.datetime = MIN_TIMEPOINT
 ) -> ResultsIncidence:
-    """Calibrate the asthma incidence for the given year, age, and sex.
+    """Calibrate the asthma incidence for the given timepoint, age, and sex.
 
     Args:
-        year: The integer year.
-        age: The age in years.
+        timepoint: The timepoint for the calibration.
+        age: The age of the person. May be a non-integer number of years.
         sex: One of ``M`` = male, ``F`` = female.
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``incidence (float)``: the incidence of asthma for the given year, age, and sex.
+            * ``incidence (float)``: the incidence of asthma for the given timepoint, age, and sex.
 
         df_prevalence: A dataframe with the prevalence of asthma, with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``prevalence (float)``: the prevalence of asthma for the given year, age, and sex.
+            * ``prevalence (float)``: the prevalence of asthma for the given timepoint, age, and
+              sex.
 
         β_risk_factors: A dictionary of beta parameters for the risk factor equations:
             
@@ -760,25 +766,27 @@ def calibrate_asthma_incidence(
               odds ratio calculation. Must contain the keys ``β_abx_0``, ``β_abx_age``,
               and ``β_abx_dose``.
 
-        min_year: The minimum year to consider for the calibration.
+        min_timepoint: The minimum timepoint to consider for the calibration.
+        time_delta: The duration of time between data points.
 
     Returns:
-        A dictionary containing the calibrated asthma incidence for the given year, age, and sex.
+        A dictionary containing the calibrated asthma incidence for the given timepoint, age,
+        and sex.
         The dictionary has the following keys:
 
         * ``α``: The incidence correction factor.
         * ``φ_λ``: A vector of the calibrated asthma incidence for each risk factor
-          combination ``λ`` for the current year.
+          combination ``λ`` for the current timepoint.
         * ``φ_prev_λ``: A vector of the calibrated asthma prevalence for each risk factor
-          combination ``λ`` for the previous year.
+          combination ``λ`` for the previous timepoint.
         * ``risk_sets``: A dictionary with two keys:
 
           - ``inc``: A dataframe with the incidence risk factors and their probabilities.
           - ``past_prev``: A dataframe with the risk factors and their probabilities and
-            odds ratios for the previous year.
+            odds ratios for the previous timepoint.
     """
 
-    if year < BASELINE_YEAR or age == MIN_ASTHMA_AGE:
+    if timepoint < BASELINE_TIMEPOINT or age == MIN_ASTHMA_AGE:
         return {
             "α": np.nan,
             "φ_λ": [],
@@ -789,51 +797,56 @@ def calibrate_asthma_incidence(
             }
         }
 
-    risk_set = risk_factor_generator(year, age, sex, model_abx)
+    risk_set = risk_factor_generator(timepoint, age.years, sex, model_abx, time_delta)
 
     if age > MAX_ABX_AGE:
         # group the all the antibiotic levels into one
         # only two risk levels: family history = {0, 1}
-        risk_set = risk_set.groupby(["fam_history", "year", "sex", "age"]).agg(
+        risk_set = risk_set.groupby(["fam_history", "timepoint", "sex", "age"]).agg(
             prob=("prob", "sum"),
             odds_ratio=("odds_ratio", "mean")
         ).reset_index()
 
-    # target asthma incidence for current year and age from BC Ministry of Health data
+    # Previous age, one time step prior
+    age_prev = age - time_delta.total_years()
+
+    # target asthma incidence for current timepoint and age from BC Ministry of Health data
     risk_set["inc"] = [df_incidence.loc[
-        (df_incidence["age"] == age) &
-        (df_incidence["year"] == year) &
+        (df_incidence["age"] == age.years) &
+        (df_incidence["timepoint"] == timepoint) &
         (df_incidence["sex"] == sex)
     ]["incidence"].iloc[0]] * risk_set.shape[0]
 
-    # target asthma prevalence for the previous year and age from BC Ministry of Health data
+    # target asthma prevalence for the previous timepoint and age from BC Ministry of Health data
     past_asthma_prev_target = df_prevalence.loc[
-        (df_prevalence["age"] == age - 1) &
-        (df_prevalence["year"] == max(min_year, year - 1)) &
+        (df_prevalence["age"] == age_prev.years) &
+        (df_prevalence["timepoint"] == max(min_timepoint, timepoint - time_delta)) &
         (df_prevalence["sex"] == sex) 
     ]["prevalence"].iloc[0]
 
     past_risk_set = risk_factor_generator(
-        year=max(min_year, year - 1),
+        timepoint=max(min_timepoint, timepoint - time_delta),
         sex=sex,
-        age=age - 1,
-        model_abx=model_abx
+        age=age_prev.years,
+        model_abx=model_abx,
+        time_delta=time_delta
     )
 
-    if age - 1 > MAX_ABX_AGE:
+    if age_prev.years > MAX_ABX_AGE:
         # group the all the antibiotic levels into one
         # only two risk levels: family history = {0, 1}
         past_risk_set = past_risk_set.groupby(["fam_history"]).agg(
             prob=("prob", "sum"),
             odds_ratio=("odds_ratio", "mean")
         )
-    elif age - 1 == MAX_ABX_AGE:
+    elif age.years > MAX_ABX_AGE:
         prev_calibration_past = calibrate_asthma_prevalence(
-            year=max(min_year, year - 1),
+            timepoint=max(min_timepoint, timepoint - time_delta),
             sex=sex,
-            age=age - 1,
+            age=age_prev.years,
             model_abx=model_abx,
-            df_prevalence=df_prevalence
+            df_prevalence=df_prevalence,
+            time_delta=time_delta
         )
         past_risk_set["asthma_prev_cal_λ"] = prev_calibration_past["φ_λ"]
         past_risk_set["asthma_prev_cal"] = prev_calibration_past["φ"]
@@ -852,9 +865,9 @@ def calibrate_asthma_incidence(
         past_risk_set["odds_ratio"] = [1, odds_ratio_past]
 
 
-    inc_risk_set = risk_factor_generator(year, age, sex, model_abx)
+    inc_risk_set = risk_factor_generator(timepoint, age.years, sex, model_abx, time_delta)
 
-    if age > MAX_ABX_AGE:
+    if age.years > MAX_ABX_AGE:
         # select only antibiotic dose = 0
         inc_risk_set = inc_risk_set.loc[inc_risk_set["n_abx"] == 0]
 
@@ -869,7 +882,7 @@ def calibrate_asthma_incidence(
         axis=1
     )
     
-    if age <= MAX_ABX_AGE:
+    if age.years <= MAX_ABX_AGE:
         inc_risk_set["prob"] = inc_risk_set.apply(
             lambda x: x["prob"] / inc_risk_set["prob"].sum(),
             axis=1
@@ -902,7 +915,8 @@ def compute_mean_diff_log_OR(
     df_incidence: pd.DataFrame,
     df_prevalence: pd.DataFrame,
     df_reassessment: pd.DataFrame,
-    min_year: int = MIN_YEAR
+    time_delta: TimeDelta,
+    min_timepoint: dt.datetime = MIN_TIMEPOINT
 ) -> float:
 
     """Compute the mean difference in log odds ratio for the given model and data.
@@ -911,35 +925,36 @@ def compute_mean_diff_log_OR(
         β_risk_factors_age: A list of two beta parameters, ``β_fhx_age`` and ``β_abx_age``.
         df: A dataframe with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``index (int)``: the index of the row in the dataframe
 
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``incidence (float)``: the incidence of asthma for the given year, age, and sex.
+            * ``incidence (float)``: the incidence of asthma for the given timepoint, age, and sex.
 
         df_prevalence: A dataframe with the prevalence of asthma, with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``prevalence (float)``: the prevalence of asthma for the given year, age, and sex.
+            * ``prevalence (float)``: the prevalence of asthma for the given timepoint, age, and
+              sex.
 
         df_reassessment: A dataframe with the reassessment of asthma, with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
             * ``prob (float)``: the probability that someone diagnosed with asthma previously
-              will maintain their asthma diagnosis in the given year.
+              will maintain their asthma diagnosis at the given timepoint.
 
-        min_year: The minimum year to consider for the calibration.
+        min_timepoint: The minimum timepoint to consider for the calibration.
+        time_delta: The duration of time between data points.
 
     Returns:
         The mean difference in log odds ratio for the given model and data.
@@ -958,213 +973,335 @@ def compute_mean_diff_log_OR(
 
     inc_calibration_results = df.apply(
         lambda x: calibrate_asthma_incidence(
-            x["year"], x["sex"], x["age"], model_abx, df_incidence, df_prevalence,
-            β_risk_factors, min_year
+            x["timepoint"], x["sex"], Age(value=x["age"]), model_abx, df_incidence, df_prevalence,
+            time_delta, β_risk_factors, min_timepoint
         ),
         axis=1
     )
 
     df["mean_log_diff_OR"] = df.apply(
         lambda x: compute_odds_ratio_difference(
-            risk_factor_prob_past=inc_calibration_results[x["index"]]["risk_sets"]["past_prev"]["prob"].to_numpy(),
-            odds_ratio_target_past=inc_calibration_results[x["index"]]["risk_sets"]["past_prev"]["odds_ratio"].to_numpy(),
-            asthma_prev_calibrated_past=inc_calibration_results[x["index"]]["φ_prev_λ"],
-            asthma_inc_calibrated=inc_calibration_results[x["index"]]["φ_λ"],
-            odds_ratio_target=inc_calibration_results[x["index"]]["risk_sets"]["inc"]["odds_ratio"].to_numpy(),
+            risk_factor_prob_past=inc_calibration_results[x.name]["risk_sets"]["past_prev"]["prob"].to_numpy(),
+            odds_ratio_target_past=inc_calibration_results[x.name]["risk_sets"]["past_prev"]["odds_ratio"].to_numpy(),
+            asthma_prev_calibrated_past=inc_calibration_results[x.name]["φ_prev_λ"],
+            asthma_inc_calibrated=inc_calibration_results[x.name]["φ_λ"],
+            odds_ratio_target=inc_calibration_results[x.name]["risk_sets"]["inc"]["odds_ratio"].to_numpy(),
             ra_target=df_reassessment.loc[
                 (df_reassessment["age"] == x["age"]) &
-                (df_reassessment["year"] == x["year"]) &
+                (df_reassessment["timepoint"] == x["timepoint"]) &
                 (df_reassessment["sex"] == x["sex"])
             ]["prob"].iloc[0],
-            mis_dx=0, # target misdiagnosis
-            dx=1, # target diagnosis
         ),
         axis=1
     )
 
-    return df["mean_log_diff_OR"].mean()
+    mean_diff_log_OR = df["mean_log_diff_OR"].mean()
+    logger.info(
+        f"Tried β_fhx_age = {β_risk_factors_age[0]:.7f}, β_abx_age = {β_risk_factors_age[1]:.7f}: "
+        f"mean difference in log odds ratio = {mean_diff_log_OR:.7f}"
+    )
+    return mean_diff_log_OR
 
 
 def beta_params_age_optimizer(
+    time_delta: TimeDelta,
     model_abx: GLMResultsWrapper,
     df_incidence: pd.DataFrame,
     df_prevalence: pd.DataFrame,
     df_reassessment: pd.DataFrame,
-    baseline_year: int = BASELINE_YEAR,
-    stabilization_year: int = STABILIZATION_YEAR,
+    baseline_timepoint: dt.datetime = BASELINE_TIMEPOINT,
+    stabilization_timepoint: dt.datetime = STABILIZATION_TIMEPOINT,
     max_age: int = MAX_AGE,
-    min_year: int = MIN_YEAR,
+    min_timepoint: dt.datetime = MIN_TIMEPOINT,
     β_risk_factors_age: list[float] = [
         β_RISK_FACTORS["fam_history"]["β_fhx_age"], β_RISK_FACTORS["abx"]["β_abx_age"]
     ]
 ) -> None:
     """Optimize the risk factor beta parameters for the age terms.
 
+    Saves ``β_fhx_age`` and ``β_abx_age`` to the ``incidence`` parameters in
+    ``processed_data/{time_delta_tag}/config.json``.
+
     Args:
+        time_delta: The duration of time between data points.
         model_abx: The fitted ``Negative Binomial`` model for the number of courses of antibiotics.
         df_incidence: A dataframe with the incidence of asthma, with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``incidence (float)``: the incidence of asthma for the given year, age, and sex.
+            * ``incidence (float)``: the incidence of asthma for the given timepoint, age, and sex.
 
         df_prevalence: A dataframe with the prevalence of asthma, with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
-            * ``prevalence (float)``: the prevalence of asthma for the given year, age, and sex.
+            * ``prevalence (float)``: the prevalence of asthma for the given timepoint, age, and
+              sex.
 
         df_reassessment: A dataframe with the reassessment of asthma, with the following columns:
 
-            * ``year (int)``: the year
+            * ``timepoint (dt.datetime)``: the timepoint
             * ``age (int)``: the age in years
             * ``sex (str)``: ``M`` = male, ``F`` = female
             * ``prob (float)``: the probability that someone diagnosed with asthma previously
-              will maintain their asthma diagnosis in the given year.
+              will maintain their asthma diagnosis at the given timepoint.
 
-        baseline_year: The baseline year for the calibration.
-        stabilization_year: The stabilization year for the calibration.
+        baseline_timepoint: The baseline timepoint for the calibration.
+        stabilization_timepoint: The stabilization timepoint for the calibration.
         max_age: The maximum age to consider for the calibration.
-        min_year: The minimum year to consider for the calibration.
+        min_timepoint: The minimum timepoint to consider for the calibration.
         β_risk_factors_age: A list of two beta parameters, ``β_fhx_age`` and ``β_abx_age``, to be
             used as the initial values in the optimization.
     """
 
     df = pd.DataFrame(
         list(itertools.product(
-            range(baseline_year, stabilization_year + 2),
+            list(date_range(
+                baseline_timepoint, stabilization_timepoint + 2 * time_delta, time_delta
+            )),
             ["F", "M"],
             range(4, max_age + 1)
         )),
-        columns=["year", "sex", "age"]
+        columns=["timepoint", "sex", "age"]
+    )
+
+    logger.info(
+        f"Fitting β_fhx_age and β_abx_age using {df.shape[0]} combinations of timepoint, sex, and "
+        f"age ({df['timepoint'].min():%Y-%m-%d} to {df['timepoint'].max():%Y-%m-%d}, "
+        f"ages 4 to {max_age}). "
+        "This is slow: each pair of values tried is printed below."
     )
 
     res = optimize.minimize(
         fun=compute_mean_diff_log_OR,
         x0=β_risk_factors_age,
         args=(
-            df, model_abx, df_incidence, df_prevalence, df_reassessment, min_year
+            df, model_abx, df_incidence, df_prevalence, df_reassessment, time_delta,
+            min_timepoint
         ),
         method="BFGS",
-        options={"maxiter": 1, "disp": True, "gtol": 1e-2}
+        options={"maxiter": 1, "disp": False, "gtol": 1e-2}
     )
 
-    with open(get_data_path("processed_data/occurrence_calibration_parameters.json"), "w") as f:
-        json.dump(
-            {
-                "β_fhx_age": res.x[0],
-                "β_abx_age": res.x[1],
-            },
-            f, indent=4
-        )
+    logger.info(
+        f"Finished after {res.nfev} tries: {res.message}\n"
+        f"    β_fhx_age: {β_risk_factors_age[0]:.7f} -> {res.x[0]:.7f}\n"
+        f"    β_abx_age: {β_risk_factors_age[1]:.7f} -> {res.x[1]:.7f}\n"
+        f"    mean difference in log odds ratio: {res.fun:.7f}"
+    )
+
+    config_path = get_data_path(f"processed_data/{get_time_delta_tag(time_delta)}/config.json")
+    with open(config_path, "r", encoding="utf-8") as f:
+        config = json.load(f)
+
+    config["incidence"]["parameters"]["β_fam_hist"]["β_fhx_age"] = res.x[0]
+    config["incidence"]["parameters"]["β_abx"]["β_abx_age"] = res.x[1]
+
+    with open(config_path, "w", encoding="utf-8") as f:
+        json.dump(config, f, indent=4, ensure_ascii=False)
+
+
+def plot_calibrated_occurrence(time_delta: TimeDelta):
+    """Plot the calibrated incidence and prevalence for each risk factor level against Model 1.
+
+    Antibiotics only have an effect up to ``MAX_ABX_AGE``, so older ages are plotted separately.
+    The figures are saved to ``data_generation/figures/{time_delta_tag}/occurrence``.
+
+    Args:
+        time_delta: The duration of time between data points.
+    """
+    tag = get_time_delta_tag(time_delta)
+    with open(get_data_path(f"processed_data/{tag}/config.json"), "r", encoding="utf-8") as f:
+        config = json.load(f)
+    df = pd.read_csv(get_data_path(f"processed_data/{tag}/asthma_occurrence_predictions.csv"))
+    df = df.loc[
+        df["timepoint"].isin([f"{year}-01-01" for year in range(2000, 2026, 5)])
+        & df["age"].between(MIN_ASTHMA_AGE, MAX_AGE)
+    ]
+    df = df.merge(pd.DataFrame(
+        itertools.product(["no", "yes"], ["0", "1", "2", "3+"]),
+        columns=["family history", "antibiotic courses"]
+    ), how="cross")
+    is_abx_age = df["age"] <= MAX_ABX_AGE
+
+    for y, occurrence in [
+        ("incidence", Incidence(config["incidence"], time_delta=time_delta)),
+        ("prevalence", Prevalence(config["prevalence"], time_delta=time_delta))
+    ]:
+        df_calibrated = df.assign(**{y: df.apply(lambda x: occurrence.equation(
+            sex=x["sex"],
+            age=x["age"],
+            timepoint=pd.Timestamp(x["timepoint"]),
+            has_family_history=x["family history"] == "yes",
+            dose=int(x["antibiotic courses"][0])
+        ), axis=1)})
+        for sex, (ages, mask, color, facets) in itertools.product(["F", "M"], [
+            ("3_7", is_abx_age, "antibiotic courses", {"facet_row": "family history"}),
+            ("8_63", ~is_abx_age, "family history", {"facet_col_wrap": 2})
+        ]):
+            mask = mask & (df["sex"] == sex)
+            fig = px.scatter(
+                pd.concat([df.loc[mask].assign(**{color: "Model 1"}), df_calibrated.loc[mask]]),
+                x="age", y=y, color=color, facet_col="timepoint", **facets,
+                color_discrete_sequence=["#257de0", "#ee7733", "#228833", "#cc3377", "#55225f"],
+                title=f"Calibrated asthma {y}, {sex}", template="plotly_white"
+            )
+            fig.update_traces(
+                marker={"symbol": "circle-open", "size": 10}, selector={"name": "Model 1"}
+            )
+            fig.update_yaxes(rangemode="tozero")
+            fig.write_image(get_data_path(
+                f"data_generation/figures/{tag}/occurrence/asthma_{y}_calibrated_{sex}_{ages}.png",
+                mkdirs=True
+            ), width=1300, height=900, scale=2)
 
 
 def generate_occurrence_calibration_data(
+    time_delta: TimeDelta,
     province: str = PROVINCE,
-    min_year: int = MIN_YEAR,
-    max_year: int = MAX_YEAR,
-    baseline_year: int = BASELINE_YEAR,
-    stabilization_year: int = STABILIZATION_YEAR,
+    min_timepoint: dt.datetime = MIN_TIMEPOINT,
+    max_timepoint: dt.datetime = MAX_TIMEPOINT,
+    baseline_timepoint: dt.datetime = BASELINE_TIMEPOINT,
+    stabilization_timepoint: dt.datetime = STABILIZATION_TIMEPOINT,
     max_age: int = MAX_AGE,
     retrain_beta: bool = False
 ):
-    """Generate the occurrence calibration data for the given province and year range.
+    """Generate the occurrence calibration data for the given province and timepoint range.
 
     Saves the corrections to the ``alpha_incidence`` and ``alpha_prevalence`` columns of
     ``processed_data/asthma_occurrence_predictions.csv``.
 
     Args:
+        time_delta: The duration of time between data points.
         province: The province to load data for.
-        min_year: The minimum year to load data for.
-        max_year: The maximum year to load data for.
-        baseline_year: The baseline year for the calibration.
-        stabilization_year: The stabilization year for the calibration.
+        min_timepoint: The minimum timepoint to load data for.
+        max_timepoint: The maximum timepoint to load data for.
+        baseline_timepoint: The baseline timepoint for the calibration.
+        stabilization_timepoint: The stabilization timepoint for the calibration.
         max_age: The maximum age to consider for the calibration.
         retrain_beta: If ``True``, re-run the fit for the ``β_risk_factors``. Otherwise, load
-            the saved parameters from a ``json`` file.
+            the saved parameters from ``config.json``.
     """
 
+    max_timepoint = get_max_timepoint(min_timepoint, max_timepoint, time_delta)
     df_incidence, df_prevalence = load_occurrence_data(
+        time_delta=time_delta,
         province=province,
-        min_year=min_year,
-        max_year=max_year
+        min_timepoint=min_timepoint,
+        max_timepoint=max_timepoint,
+        stabilization_timepoint=stabilization_timepoint
     )
 
-    df_reassessment = load_reassessment_data(province=province)
+    df_reassessment = load_reassessment_data(time_delta=time_delta, province=province)
 
-    model_abx: GLMResultsWrapper = generate_antibiotic_data(return_type="model") # type: ignore
+    model_abx: GLMResultsWrapper = generate_antibiotic_data(
+        time_delta=time_delta, return_type="model"
+    ) # type: ignore
 
     if retrain_beta:
         beta_params_age_optimizer(
+            time_delta=time_delta,
             model_abx=model_abx,
             df_incidence=df_incidence,
             df_prevalence=df_prevalence,
             df_reassessment=df_reassessment,
-            baseline_year=baseline_year,
-            stabilization_year=stabilization_year,
+            baseline_timepoint=baseline_timepoint,
+            stabilization_timepoint=stabilization_timepoint,
             max_age=max_age
         )
     
-    with open(get_data_path("processed_data/occurrence_calibration_parameters.json"), "r") as f:
-        params = json.load(f)
+    time_delta_tag = get_time_delta_tag(time_delta)
+    with open(
+        get_data_path(f"processed_data/{time_delta_tag}/config.json"), "r", encoding="utf-8"
+    ) as f:
+        params = json.load(f)["incidence"]["parameters"]
 
     β_risk_factors = {
         "fam_history": {
             "β_fhx_0": BETA_FHX_0,
-            "β_fhx_age": params["β_fhx_age"]
+            "β_fhx_age": params["β_fam_hist"]["β_fhx_age"]
         },
         "abx": {
             "β_abx_0": BETA_ABX_0,
-            "β_abx_age": params["β_abx_age"],
+            "β_abx_age": params["β_abx"]["β_abx_age"],
             "β_abx_dose": BETA_ABX_DOSE
         }
     }
 
     # Fill in the corrections in the predictions dataframe
-    df = DF_OCC_PRED.astype({"alpha_incidence": float, "alpha_prevalence": float})
-    max_calibrated_year = stabilization_year + 1
-    mask = df["year"].between(baseline_year - 1, max_calibrated_year) & (df["age"] <= max_age)
+    df_occ_pred = pd.read_csv(
+        get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv"),
+        parse_dates=["timepoint"]
+    )
+    df = df_occ_pred.astype({"alpha_incidence": float, "alpha_prevalence": float})
+    max_calibrated_timepoint = stabilization_timepoint + time_delta
+    mask = df["timepoint"].between(baseline_timepoint - time_delta, max_calibrated_timepoint) & (df["age"] <= max_age)
 
     df.loc[mask, "alpha_prevalence"] = df.loc[mask].apply(
         lambda x: calibrate_asthma_prevalence(
-            year=x["year"],
+            timepoint=x["timepoint"],
             sex=x["sex"],
             age=x["age"],
             model_abx=model_abx,
             df_prevalence=df_prevalence,
+            time_delta=time_delta
         )["α"], axis=1
     )
 
+    # Split the ages so that age and time move forward together
+    df = split_ages(
+        df, time_delta, TIME_DELTA_OD, []
+    )
+
+    mask = df["timepoint"].between(baseline_timepoint, max_calibrated_timepoint) & (df["age"] < max_age + 1)
     df.loc[mask, "alpha_incidence"] = df.loc[mask].apply(
         lambda x: calibrate_asthma_incidence(
-            year=x["year"],
+            timepoint=x["timepoint"],
             sex=x["sex"],
             age=x["age"],
             model_abx=model_abx,
             df_incidence=df_incidence,
             df_prevalence=df_prevalence,
+            time_delta=time_delta,
             β_risk_factors=β_risk_factors,
-            min_year=min_year
+            min_timepoint=min_timepoint
         )["α"], axis=1
     )
 
     # Set incidence = prevalence for age = 3
-    mask = mask & (df["year"] >= BASELINE_YEAR) & (df["age"] == MIN_ASTHMA_AGE)
+    mask = mask & (df["timepoint"] >= BASELINE_TIMEPOINT) & (df["age"] == MIN_ASTHMA_AGE)
     df.loc[mask, "alpha_incidence"] = df.loc[mask, "alpha_prevalence"]
 
-    # Hold the corrections constant after the last calibrated year
-    columns = ["alpha_incidence", "alpha_prevalence"]
-    df[columns] = df[columns].where(df["year"] <= max_calibrated_year)
-    df[columns] = df.sort_values("year").groupby(["sex", "age"])[columns].ffill()
+    # Convert the ages back to integers
+    df = convert_age_to_int(
+        df, 
+        {
+            "incidence": "first",
+            "prevalence": "first",
+            "alpha_incidence": "mean",
+            "alpha_prevalence": "first"
+        },
+        ["timepoint", "sex"]
+    )
 
-    df.to_csv(get_data_path("processed_data/asthma_occurrence_predictions.csv"), index=False)
+    # Hold the corrections constant after the last calibrated timepoint
+    columns = ["alpha_incidence", "alpha_prevalence"]
+    df[columns] = df[columns].where(df["timepoint"] <= max_calibrated_timepoint)
+    df[columns] = df.sort_values("timepoint").groupby(["sex", "age"])[columns].ffill()
+
+    df.to_csv(
+        get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv"),
+        index=False
+    )
+
+    plot_calibrated_occurrence(time_delta=time_delta)
 
     
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    args = parser.add_argument_group("ARGUMENTS")
+    parser = get_parser()
+    args = next(g for g in parser._action_groups if g.title == "ARGUMENTS")
     args.add_argument(
         "-r",
         "--retrain-beta",
@@ -1180,4 +1317,7 @@ if __name__ == "__main__":
     logger.message(
         f"Calibrating the asthma occurrence model. Retrain beta parameters? {args.retrain_beta}"
     )
-    generate_occurrence_calibration_data(retrain_beta=args.retrain_beta)
+    generate_occurrence_calibration_data(
+        retrain_beta=args.retrain_beta,
+        time_delta=TimeDelta(iso_string=args.time_delta)
+    )

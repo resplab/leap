@@ -186,8 +186,6 @@ def compute_odds_ratio_difference(
         ra_target: The probability that an individual previously diagnosed with asthma will
             maintain their asthma diagnosis after reassessment in the current year.
             Range: ``[0, 1]``.
-        mis_dx: A numeric value representing the misdiagnosis rate.
-        dx: A numeric value representing the diagnosis rate.
 
     Returns:
         The sum of the difference in log odds ratios between the target and calibrated asthma
