@@ -234,13 +234,9 @@ def load_migration_data(
 
     # get the previous timepoint's cohort for each entry
     df["age_prev"] = df["age"] - time_delta.total_years()
-    df["timepoint_prev"] = df["timepoint"].apply(
-        lambda x: x - time_delta
-    )
-    df["projection_scenario_prev"] = df.apply(
-        lambda x: x["projection_scenario"]
-        if x["timepoint"] != CENSUS_TIMEPOINT + TIME_DELTA_OD else "past",
-        axis=1
+    df["timepoint_prev"] = df["timepoint"] - time_delta.to_dateoffset()
+    df["projection_scenario_prev"] = df["projection_scenario"].where(
+        df["timepoint"] != CENSUS_TIMEPOINT + TIME_DELTA_OD, "past"
     )
 
     df_prev = df[
