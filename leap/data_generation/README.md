@@ -576,6 +576,12 @@ filling in the `alpha_incidence` and `alpha_prevalence` columns. The file is for
 The correction terms are `0` for ages above 63 and for timepoints before 2000. After 2026, the
 incidence, prevalence, and correction terms are all held at their 2026 values.
 
+This will also create 8 figures comparing the calibrated values for each risk factor level with
+`Occurrence Model 1`, where `{y}` is `incidence` or `prevalence` and `{sex}` is `F` or `M`:
+
+1. `leap/data_generation/figures/{time_delta_tag}/occurrence/asthma_{y}_calibrated_{sex}_3_7.png`
+2. `leap/data_generation/figures/{time_delta_tag}/occurrence/asthma_{y}_calibrated_{sex}_8_63.png`
+
 If you want to rerun the optimization for the $\beta$ parameters, add the flag `--retrain-beta`:
 
 
