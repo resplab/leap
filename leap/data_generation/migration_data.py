@@ -238,7 +238,8 @@ def load_migration_data(
         lambda x: x - time_delta
     )
     df["projection_scenario_prev"] = df.apply(
-        lambda x: x["projection_scenario"] if x["timepoint"] != CENSUS_TIMEPOINT + time_delta else "past",
+        lambda x: x["projection_scenario"]
+        if x["timepoint"] != CENSUS_TIMEPOINT + TIME_DELTA_OD else "past",
         axis=1
     )
 
