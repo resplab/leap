@@ -1,11 +1,14 @@
 import pandas as pd
 import datetime as dt
 import json
+import pathlib
 import numpy as np
+import plotly.express as px
 from statsmodels.genmod.generalized_linear_model import GLMResultsWrapper
 from scipy import optimize
 import itertools
 from leap.utils import get_data_path, get_time_delta_tag, date_range, TimeDelta, Age
+from leap.occurrence import Incidence, Prevalence
 from leap.data_generation.prevalence_calibration import optimize_prevalence_β_parameters, \
     compute_asthma_prevalence_λ, get_asthma_prevalence_correction
 from leap.data_generation.incidence_calibration import inc_correction_calculator, \
@@ -1100,6 +1103,61 @@ def beta_params_age_optimizer(
         json.dump(config, f, indent=4, ensure_ascii=False)
 
 
+def plot_calibrated_occurrence(time_delta: TimeDelta):
+    """Plot the calibrated incidence and prevalence for each risk factor level against Model 1.
+
+    Antibiotics only have an effect up to ``MAX_ABX_AGE``, so older ages are plotted separately.
+    The figures are saved to ``data_generation/figures/{time_delta_tag}/occurrence``.
+
+    Args:
+        time_delta: The duration of time between data points.
+    """
+    tag = get_time_delta_tag(time_delta)
+    with open(get_data_path(f"processed_data/{tag}/config.json"), "r", encoding="utf-8") as f:
+        config = json.load(f)
+    df = pd.read_csv(get_data_path(f"processed_data/{tag}/asthma_occurrence_predictions.csv"))
+    df = df.loc[
+        df["timepoint"].isin([f"{year}-01-01" for year in range(2000, 2026, 5)])
+        & df["age"].between(MIN_ASTHMA_AGE, MAX_AGE)
+    ]
+    df = df.merge(pd.DataFrame(
+        itertools.product(["no", "yes"], ["0", "1", "2", "3+"]),
+        columns=["family history", "antibiotic courses"]
+    ), how="cross")
+    is_abx_age = df["age"] <= MAX_ABX_AGE
+
+    for y, occurrence in [
+        ("incidence", Incidence(config["incidence"], time_delta=time_delta)),
+        ("prevalence", Prevalence(config["prevalence"], time_delta=time_delta))
+    ]:
+        df_calibrated = df.assign(**{y: df.apply(lambda x: occurrence.equation(
+            sex=x["sex"],
+            age=x["age"],
+            timepoint=pd.Timestamp(x["timepoint"]),
+            has_family_history=x["family history"] == "yes",
+            dose=int(x["antibiotic courses"][0])
+        ), axis=1)})
+        for sex, (ages, mask, color, facets) in itertools.product(["F", "M"], [
+            ("3_7", is_abx_age, "antibiotic courses", {"facet_row": "family history"}),
+            ("8_63", ~is_abx_age, "family history", {"facet_col_wrap": 2})
+        ]):
+            mask = mask & (df["sex"] == sex)
+            fig = px.scatter(
+                pd.concat([df.loc[mask].assign(**{color: "Model 1"}), df_calibrated.loc[mask]]),
+                x="age", y=y, color=color, facet_col="timepoint", **facets,
+                color_discrete_sequence=["#257de0", "#ee7733", "#228833", "#cc3377", "#55225f"],
+                title=f"Calibrated asthma {y}, {sex}", template="plotly_white"
+            )
+            fig.update_traces(
+                marker={"symbol": "circle-open", "size": 10}, selector={"name": "Model 1"}
+            )
+            fig.update_yaxes(rangemode="tozero")
+            fig.write_image(get_data_path(
+                f"data_generation/figures/{tag}/occurrence/asthma_{y}_calibrated_{sex}_{ages}.png",
+                mkdirs=True
+            ), width=1300, height=900, scale=2)
+
+
 def generate_occurrence_calibration_data(
     time_delta: TimeDelta,
     province: str = PROVINCE,
@@ -1237,6 +1295,8 @@ def generate_occurrence_calibration_data(
         get_data_path(f"processed_data/{time_delta_tag}/asthma_occurrence_predictions.csv"),
         index=False
     )
+
+    plot_calibrated_occurrence(time_delta=time_delta)
 
     
 if __name__ == "__main__":
